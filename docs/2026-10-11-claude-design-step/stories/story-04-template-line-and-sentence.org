@@ -1,0 +1,71 @@
+#+title: Story 04 — Both CLAUDE.md templates carry the Design system line and the Workflow sentence
+#+date: 2026-10-11
+
+* Design
+
+Source: [[file:../DESIGN.org][DESIGN.org]] — §Key Behaviors / The declared line (gates everything); §Key Behaviors / Surfacing the step (SC-2), first bullet; §Key Behaviors / New projects (SC-5); §Files touched (one row).
+
+From §Key Behaviors / The declared line (gates everything) (verbatim):
+
+#+begin_quote
+Both CLAUDE.md templates gain an optional line beside ~Local review:~, in the same shape:
+
+#+begin_example
+Design system: <claude.ai/design project> via <re-sync command> (optional — if this project will ship a UI, establish a design system by running /design-sync, or point at an existing claude.ai/design design-system project, and fill this line; omit it when the project has no UI. Skills read this line: it enables the Claude Design prompt at the start of a design session and the re-sync step at the batch gate.)
+#+end_example
+
+Both parts must be named; a line naming only one, or no line, means the repo has no design system declared, and every behavior below is skipped silently. The line is read, never inferred from other prose — the same rule user-stories applies to ~Local review:~. bear-cub's would read ~Design system: claude.ai/design project "Bear Cub" via /design-sync (tokens-only, per .design-sync/NOTES.md)~.
+
+Gate semantics: the line is the gate, at every weight class, exactly as ~Local review:~ is. A repo of either weight class opts out by omitting it. Per-batch UI-ness is decided by the test user-stories already applies for its visual review item (a story's Design excerpt includes Screens content or specifies styling); no second definition is minted. Rationale: [[file:../decisions.org::#d3][D3]].
+#+end_quote
+
+From §Key Behaviors / Surfacing the step (SC-2) (verbatim, the lead-in and first bullet):
+
+#+begin_quote
+The brainstorm runs in a fresh session where only CLAUDE.md and skill descriptions are in context, so the trigger must be there:
+
+- Both templates' Workflow paragraph gains one sentence: when CLAUDE.md declares a ~Design system:~ line and the initiative changes what a user sees, the design session opens with ~/workflow-kit:claude-design-prompt~, visual decisions wait for the handoff, and the Superpowers visual companion is declined in favor of Claude Design.
+#+end_quote
+
+From §Key Behaviors / New projects (SC-5) (verbatim):
+
+#+begin_quote
+The template line's own text is the setup prompt: a person filling in a new repo's CLAUDE.md meets it beside ~Local review:~, is told to establish a design system with ~/design-sync~ or point at an existing one, and is told to omit it for a project with no UI. README install step 3 adds a clause naming the line. The kit does not create the design system or write its content.
+#+end_quote
+
+From §Files touched (verbatim, the row this story implements):
+
+#+begin_quote
+| ~project-setup/CLAUDE.md.{mvp,workgrade}~                | the line and the Workflow sentence, both together                 |
+#+end_quote
+
+README install step 3 is Story 05.
+
+* User Story
+
+As a person setting up a new repo that will ship a UI, I need the CLAUDE.md template to ask me to establish or point at a design system, and to tell the design session to open with the Claude Design prompt, so that the repo takes part in this workflow from its first UI initiative.
+
+* Acceptance Criteria
+
+** [ ] Both CLAUDE.md templates carry the optional ~Design system:~ line beside ~Local review:~, in the wording of the excerpt's example. (SC-5, SC-4)
+** [ ] The line's text tells a person to establish a design system with ~/design-sync~ or point at an existing claude.ai/design design-system project, and to omit the line when the project has no UI. (SC-5)
+** [ ] Both templates' Workflow paragraph carries one sentence saying that when CLAUDE.md declares a ~Design system:~ line and the initiative changes what a user sees, the design session opens with ~/workflow-kit:claude-design-prompt~, visual decisions wait for the handoff, and the Superpowers visual companion is declined in favor of Claude Design. (SC-2)
+** [ ] A repo filled from either template that omits the line reads no new instruction it must act on. (SC-4)
+
+* Definition of Done
+
+** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
+** [ ] Tests written and passing for the acceptance criteria in this story
+** [ ] Code follows style guidelines in CLAUDE.md
+** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+
+# GAP: CLAUDE.md declares weight class =tooling=, which matches neither Definition of Done variant in user-stories, and this repo declares no ~Verify command:~ line, so the block's ~mix~ defaults do not apply. The personal-mvp block is copied verbatim above as the lighter variant; this repo's actual check is ~./test/hooks_test.sh~ (CLAUDE.md Testing). Human to rule: accept this reading, or give the kit a tooling variant or this repo a ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
+
+* Technical Notes
+
+- The Design excerpt above is the source of truth for this story; [[file:../DESIGN.org][DESIGN.org]] is broader context only.
+- Before starting, read the Plan LOGBOOK entries of earlier stories in [[file:../PLAN.org][PLAN.org]] — notes earlier stories left for this one live there.
+- This story depends on Story 01 because the Workflow sentence names ~/workflow-kit:claude-design-prompt~, and on Story 03 because the line's text promises the re-sync step at the batch gate.
+- CLAUDE.md Layout: ~CLAUDE.md.mvp~ and ~CLAUDE.md.workgrade~ change together. Diff the two after editing; the new line and sentence should be identical in both.
+- The ~Local review:~ line sits at line 13 of each template; the new line goes directly after it, in the same parenthetical shape.
+- Whether ~copy-in-settings.json~ needs any change: it should not, since no hook changes. Confirm and note it in the close-out LOGBOOK.

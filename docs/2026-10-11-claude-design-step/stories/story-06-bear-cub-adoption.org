@@ -1,0 +1,61 @@
+#+title: Story 06 — bear-cub adopts the line and the sentence, and the kit is read through there
+#+date: 2026-10-11
+
+* Design
+
+Source: [[file:../DESIGN.org][DESIGN.org]] — §Key Behaviors / Surfacing the step (SC-2), the adoption bullet; §Key Behaviors / The declared line, bear-cub's example; §Testing, second bullet; §Overview / What bear-cub's record shows, the D115 bullet.
+
+From §Key Behaviors / Surfacing the step (SC-2) (verbatim, fourth bullet):
+
+#+begin_quote
+- *Adoption is a named step:* bear-cub's CLAUDE.md gains the line and the Workflow sentence in the same change, done in bear-cub as the kit's dry read-through. Without it nothing reaches the repo whose practice this is.
+#+end_quote
+
+From §Key Behaviors / The declared line (gates everything) (verbatim, bear-cub's example):
+
+#+begin_quote
+bear-cub's would read ~Design system: claude.ai/design project "Bear Cub" via /design-sync (tokens-only, per .design-sync/NOTES.md)~.
+#+end_quote
+
+From §Testing (verbatim, second bullet):
+
+#+begin_quote
+- Dry read-through in bear-cub (per this repo's CLAUDE.md): adopt the line and sentence, then read the next UI initiative's opening against the skill; confirm phase-close's step at that initiative's gate.
+#+end_quote
+
+From §Overview / What bear-cub's record shows (verbatim, last bullet):
+
+#+begin_quote
+- *bear-cub D115's promised CLAUDE.md note never landed.* A template edit does not reach an existing repo's CLAUDE.md; adoption needs its own step.
+#+end_quote
+
+* User Story
+
+As the human whose bear-cub practice this initiative names, I need bear-cub's CLAUDE.md to declare its design system and carry the Workflow sentence, and the new kit behavior read through against bear-cub, so that the step reaches the one repo already doing it and friction is found before the release.
+
+* Acceptance Criteria
+
+** [ ] bear-cub's CLAUDE.md declares a ~Design system:~ line naming the "Bear Cub" claude.ai/design project and its re-sync command, and carries the Workflow sentence from the templates, in one change. (SC-2)
+** [ ] The next bear-cub UI initiative's opening is read against ~/workflow-kit:claude-design-prompt~, and any friction found is fixed in the kit with its rationale held for the CHANGELOG entry. (SC-1, SC-2)
+** [ ] phase-close's new step is confirmed at that initiative's gate. (SC-3)
+
+# GAP: both read-through ACs above, worded as the DESIGN's Testing bullet words them, wait on a bear-cub UI initiative that has not started, so neither can finish in one session, and this repo's CLAUDE.md wants the read-through before the version bump. Proposal for the human to accept or reject: read both through now against streaks-and-stats, bear-cub's most recent UI initiative (its batch is gated), close this story on that, and record the live confirmation as a follow-up at bear-cub's next UI gate. The alternative is to hold this story and Story 07's bump until that gate.
+
+* Definition of Done
+
+** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
+** [ ] Tests written and passing for the acceptance criteria in this story
+** [ ] Code follows style guidelines in CLAUDE.md
+** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+
+# GAP: CLAUDE.md declares weight class =tooling=, which matches neither Definition of Done variant in user-stories, and this repo declares no ~Verify command:~ line, so the block's ~mix~ defaults do not apply. The personal-mvp block is copied verbatim above as the lighter variant; this repo's actual check is ~./test/hooks_test.sh~ (CLAUDE.md Testing). Human to rule: accept this reading, or give the kit a tooling variant or this repo a ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
+
+* Technical Notes
+
+- The Design excerpt above is the source of truth for this story; [[file:../DESIGN.org][DESIGN.org]] is broader context only.
+- Before starting, read the Plan LOGBOOK entries of earlier stories in [[file:../PLAN.org][PLAN.org]] — notes earlier stories left for this one live there.
+- This story depends on Stories 01, 03, and 04: it reads the skill and the phase-close step through, and copies the line's shape and the Workflow sentence from the templates.
+- This story writes outside this repo, in ~~/Code/bear-cub~. The CLAUDE.md edit is committed in bear-cub under bear-cub's own conventions, as its own commit; nothing in bear-cub's document chains is touched.
+- bear-cub's line follows the excerpt's example; check ~.design-sync/NOTES.md~ still exists before citing it.
+- Which material the read-throughs run against waits on the human's ruling on the GAP above.
+- Friction found here is fixed in this repo directly (CLAUDE.md Testing), in the story it belongs to, and the rationale goes into the CHANGELOG entry Story 07 writes. Note each fix in this story's Plan LOGBOOK so Story 07 finds it.

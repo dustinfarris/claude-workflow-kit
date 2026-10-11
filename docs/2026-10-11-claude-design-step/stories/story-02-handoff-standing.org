@@ -1,0 +1,55 @@
+#+title: Story 02 — Claude Design handoffs and canvases are scratch, and the September design is superseded
+#+date: 2026-10-11
+
+* Design
+
+Source: [[file:../DESIGN.org][DESIGN.org]] — §Key Behaviors / The handoff's standing (org-conventions, single source); §Files touched (three rows).
+
+From §Key Behaviors / The handoff's standing (org-conventions, single source) (verbatim):
+
+#+begin_quote
+org-conventions' Document chain & version control section, which already governs what a durable document may cite, gains one rule (outside every verbatim block): a Claude Design handoff bundle, and any Claude Design or Artifact canvas, is scratch — outside git, editable after the fact, cited by no chain document as something to follow. The brainstorm spec records each adopted visual decision as prose complete enough to implement from without the bundle. A durable document may name a handoff as provenance (as D-entries do now), never as a dependency. ~/workflow-kit:promote-design~ step 5 adds ~claude.ai/~ URLs to its scrub patterns. Rationale: [[file:../decisions.org::#d4][D4]].
+#+end_quote
+
+From §Files touched (verbatim, the rows this story implements):
+
+#+begin_quote
+| ~skills/org-conventions/SKILL.md~                        | handoff standing rule; re-sync field in the gate-record format    |
+| ~skills/promote-design/SKILL.md~                         | ~claude.ai/~ in the step 5 scrub patterns                         |
+| ~docs/2026-09-20-claude-design-in-brainstorm-design.org~ | Status: superseded                                                |
+#+end_quote
+
+Only the handoff standing rule of the org-conventions row belongs to this story; the re-sync field is Story 03.
+
+* User Story
+
+As a later session reading the document chain cold, I need the conventions to say that a Claude Design handoff or canvas is scratch and that every adopted visual decision lives in the chain as prose, so that no story depends on a bundle or a canvas URL that no repo holds.
+
+* Acceptance Criteria
+
+# GAP: D4 settles no Success Criterion, and neither the scrub pattern nor the September Status line traces to one. The nearest is SC-1 (the handoff lands in the design with little adaptation), which the prose-record rule supports only indirectly. Human to rule: accept SC-1 as the trace for this story, or treat it as kit hygiene the DESIGN carries outside the PRD's criteria.
+
+** [ ] org-conventions' Document chain & version control section states that a Claude Design handoff bundle, and any Claude Design or Artifact canvas, is scratch: outside git, editable after the fact, and cited by no chain document as something to follow. The rule sits outside every verbatim block. (SC-1, see GAP)
+** [ ] The same section states that the brainstorm spec records each adopted visual decision as prose complete enough to implement from without the bundle, and that a durable document may name a handoff as provenance but never as a dependency. (SC-1, see GAP)
+** [ ] promote-design's step 5 scrub patterns include ~claude.ai/~ URLs. (see GAP)
+** [ ] The 2026-09-20 Claude Design in brainstorm design document's Status line reads superseded. (see GAP)
+
+# GAP: the DESIGN says only "Status: superseded" for the September document. It does not say whether the Status line names what superseded it. The AC is written at that level; naming the superseding initiative is the human's call.
+
+* Definition of Done
+
+** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
+** [ ] Tests written and passing for the acceptance criteria in this story
+** [ ] Code follows style guidelines in CLAUDE.md
+** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+
+# GAP: CLAUDE.md declares weight class =tooling=, which matches neither Definition of Done variant in user-stories, and this repo declares no ~Verify command:~ line, so the block's ~mix~ defaults do not apply. The personal-mvp block is copied verbatim above as the lighter variant; this repo's actual check is ~./test/hooks_test.sh~ (CLAUDE.md Testing). Human to rule: accept this reading, or give the kit a tooling variant or this repo a ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
+
+* Technical Notes
+
+- The Design excerpt above is the source of truth for this story; [[file:../DESIGN.org][DESIGN.org]] is broader context only.
+- Before starting, read the Plan LOGBOOK entries of earlier stories in [[file:../PLAN.org][PLAN.org]] — notes earlier stories left for this one live there. This story depends on no earlier story. It edits org-conventions in a different section from Story 03, so the two do not collide.
+- Invariant "Verbatim crown jewels": the LOGBOOK format, the Decision Log and Advisories specs, the payload litmus, and the paired invariants in org-conventions are preserved word for word. The new rule goes into Document chain & version control as a new bullet; do not reword neighboring bullets while there.
+- Invariant "Single source of truth": the rule lives in org-conventions only. promote-design gains a scrub pattern, not a restatement of the rule.
+- Read promote-design's step 5 as it stands and add ~claude.ai/~ to its existing pattern list in the same form as the other patterns.
+- The September document is a kit design doc in ~docs/~, not a chain document, so editing its Status line needs no Advisory.

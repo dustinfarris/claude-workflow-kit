@@ -1,0 +1,42 @@
+#+title: Story 07 — CHANGELOG entry and minor version bump
+#+date: 2026-10-11
+
+* Design
+
+Source: [[file:../DESIGN.org][DESIGN.org]] — §Files touched (one row).
+
+From §Files touched (verbatim, the row this story implements):
+
+#+begin_quote
+| ~CHANGELOG.org~, ~.claude-plugin/plugin.json~            | entry and minor version bump                                      |
+#+end_quote
+
+* User Story
+
+As a consuming repo updating the plugin, I need a CHANGELOG entry and a new minor version, so that I can see what the Claude Design step adds and why before I adopt it.
+
+* Acceptance Criteria
+
+# GAP: the release traces to no Success Criterion; it is the repo's iteration-loop rule (CLAUDE.md), carried by the DESIGN's Files touched table. Human to confirm the story stays in the batch on that basis.
+
+** [ ] ~.claude-plugin/plugin.json~ carries the next minor version after 0.9.6. (see GAP)
+** [ ] CHANGELOG.org carries a newest-first heading for that version dated the release day, whose entry names the new skill, the ~Design system:~ line, the phase-close step, the handoff standing rule, the create-prd and README changes, and the superseded September design, each with its rationale. (see GAP)
+** [ ] The entry carries the rationale for each fix made from Story 06's bear-cub read-through. (see GAP)
+
+* Definition of Done
+
+** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
+** [ ] Tests written and passing for the acceptance criteria in this story
+** [ ] Code follows style guidelines in CLAUDE.md
+** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+
+# GAP: CLAUDE.md declares weight class =tooling=, which matches neither Definition of Done variant in user-stories, and this repo declares no ~Verify command:~ line, so the block's ~mix~ defaults do not apply. The personal-mvp block is copied verbatim above as the lighter variant; this repo's actual check is ~./test/hooks_test.sh~ (CLAUDE.md Testing). Human to rule: accept this reading, or give the kit a tooling variant or this repo a ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
+
+* Technical Notes
+
+- The Design excerpt above is the source of truth for this story; [[file:../DESIGN.org][DESIGN.org]] is broader context only.
+- Before starting, read the Plan LOGBOOK entries of earlier stories in [[file:../PLAN.org][PLAN.org]] — notes earlier stories left for this one live there, including Story 06's list of read-through fixes.
+- This story depends on every earlier story: the entry describes what they shipped, and CLAUDE.md wants the bear-cub read-through before a version bump.
+- The heading form is ~* X.Y.Z — [YYYY-MM-DD]~ (CLAUDE.md Iteration loop). The version lives only in ~.claude-plugin/plugin.json~.
+- CLAUDE.md describes a release as one commit carrying the bump, the CHANGELOG heading, and the change, with subject ~type(X.Y.Z): …~. A multi-story chain commits per story instead. The 0.8.0 release set the precedent: the change landed in several commits and a closing ~bump: 0.8.0~ commit carried the version. Follow that precedent unless the human rules otherwise.
+- Invariant "this kit should shrink over time": the entry should say what the initiative cost (a new skill, a model pin, a pin-table row) as the DESIGN does, not only what it adds.

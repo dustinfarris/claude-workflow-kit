@@ -1,0 +1,79 @@
+#+title: Story 03 — The batch gate brings the design-system re-sync to the human and records the outcome
+#+date: 2026-10-11
+
+* Design
+
+Source: [[file:../DESIGN.org][DESIGN.org]] — §Key Behaviors / The phase-close step (SC-3); §Key Behaviors / The declared line (gates everything), its gate semantics; §Data Model; §Files touched (two rows).
+
+From §Key Behaviors / The phase-close step (SC-3) (verbatim):
+
+#+begin_quote
+A new step before the gate record, gated on the line and on at least one story in the batch passing the visual test:
+
+1. List what the batch changed that the repo's hand-written design-system text may no longer describe — the audit phase-close already does, pointed at one more target. The session never edits that text: its content is the repo's (PRD Out of Scope), and phase-close audits rather than maintains.
+2. Present the drift list and the line's re-sync command, then STOP before the gate record. The re-sync is a user-started skill with its own build and plan prompt, so the human runs it — in this session or another — reviews its plan prompt against the drift list, fixes the text if needed, and tells phase-close the outcome.
+3. On the human's word, record the outcome in the gate record: re-synced, or deferred by the human with the reason. Never record a re-sync that did not run. org-conventions' gate-record format gains this field, since the format lives there.
+
+Human acts this adds at a UI gate: three — type the re-sync command, approve its plan prompt, report the outcome so the gate continues.
+
+A batch with no visual story skips the step without mention; a repo without the line never sees it. Rationale: [[file:../decisions.org::#d2][D2]].
+#+end_quote
+
+From §Key Behaviors / The declared line (gates everything) (verbatim, the gate rules):
+
+#+begin_quote
+Both parts must be named; a line naming only one, or no line, means the repo has no design system declared, and every behavior below is skipped silently. The line is read, never inferred from other prose — the same rule user-stories applies to ~Local review:~.
+
+Gate semantics: the line is the gate, at every weight class, exactly as ~Local review:~ is. A repo of either weight class opts out by omitting it. Per-batch UI-ness is decided by the test user-stories already applies for its visual review item (a story's Design excerpt includes Screens content or specifies styling); no second definition is minted. Rationale: [[file:../decisions.org::#d3][D3]].
+#+end_quote
+
+From §Data Model (verbatim):
+
+#+begin_quote
+No persistent data. The one new piece of declared configuration is the ~Design system:~ line in a consuming repo's CLAUDE.md, specified under Key Behaviors / The declared line. The gate-record format in org-conventions gains one field, the re-sync outcome, specified under Key Behaviors / The phase-close step.
+#+end_quote
+
+From §Files touched (verbatim, the rows this story implements):
+
+#+begin_quote
+| ~skills/phase-close/SKILL.md~                            | one gated step before the gate record                             |
+| ~skills/org-conventions/SKILL.md~                        | handoff standing rule; re-sync field in the gate-record format    |
+#+end_quote
+
+Only the re-sync field of the org-conventions row belongs to this story; the handoff standing rule is Story 02.
+
+* User Story
+
+As a human closing a batch that changed what a user sees, I need the gate to show me what the batch changed in the UI next to the re-sync command, wait while I run it, and record whether it ran, so that the Claude Design project reflects what shipped before the next design round.
+
+* Acceptance Criteria
+
+** [ ] At a gate in a repo declaring a ~Design system:~ line, when at least one story in the batch passes the user-stories visual test, phase-close lists what the batch changed that the repo's hand-written design-system text may no longer describe, before the gate record. (SC-3)
+** [ ] phase-close presents that list together with the line's re-sync command, then stops before writing the gate record. (SC-3)
+** [ ] phase-close never edits the repo's design-system text. (SC-3)
+** [ ] On the human's word, the gate record carries the re-sync outcome: re-synced, or deferred by the human with the reason. A re-sync the human did not report as run is never recorded as run. (SC-3)
+** [ ] org-conventions' gate-record format names the re-sync outcome field. (SC-3)
+** [ ] A batch with no story passing the visual test skips the step without mention, and a repo without the line, or with a half-named one, never sees it, at any weight class. (SC-4)
+** [ ] The step decides a batch's UI-ness with the visual test user-stories already applies, citing it rather than defining a second test. (SC-4)
+
+# GAP: the DESIGN says the gate-record format "gains this field" and that a skipped step passes "without mention", but it does not say whether a gate record for a skipped batch omits the field or carries it as not applicable. SC-4 (no new ceremony) suggests omission. Human to rule before org-conventions states the field.
+
+* Definition of Done
+
+** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
+** [ ] Tests written and passing for the acceptance criteria in this story
+** [ ] Code follows style guidelines in CLAUDE.md
+** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+
+# GAP: CLAUDE.md declares weight class =tooling=, which matches neither Definition of Done variant in user-stories, and this repo declares no ~Verify command:~ line, so the block's ~mix~ defaults do not apply. The personal-mvp block is copied verbatim above as the lighter variant; this repo's actual check is ~./test/hooks_test.sh~ (CLAUDE.md Testing). Human to rule: accept this reading, or give the kit a tooling variant or this repo a ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
+
+* Technical Notes
+
+- The Design excerpt above is the source of truth for this story; [[file:../DESIGN.org][DESIGN.org]] is broader context only.
+- Before starting, read the Plan LOGBOOK entries of earlier stories in [[file:../PLAN.org][PLAN.org]] — notes earlier stories left for this one live there. This story depends on no earlier story's output, but it follows Story 02 because both edit org-conventions and should land in order.
+- Invariant "Skills stop": the new STOP before the gate record is a STOP boundary. phase-close's existing STOPs stay as they are.
+- Invariant "Single source of truth": the gate-record field is specified in org-conventions' Batches and gates section. phase-close points at it and does not restate the format.
+- Invariant "Weight class stays the amplitude knob": the step is gated on the line, which every weight class can omit (D3). Do not add a weight-class condition.
+- Invariant "Conversation-born terms don't ship": "drift list" is a session term. If the skill uses it, the step first states what the list holds.
+- phase-close cannot invoke ~/design-sync~ or the ~DesignSync~ tool (D2). The step only presents the command; it never tries to run it.
+- Behavior is proven by a dry run of phase-close's new step against a batch with and without a visual story; the live confirmation at a bear-cub gate is flagged in Story 06.

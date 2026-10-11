@@ -1,0 +1,22 @@
+#+title: PLAN — Claude Design in the design step
+#+date: 2026-10-11
+
+# Mutability: execution state. Story status and implementation observations are recorded here as LOGBOOK entries per the workflow-kit org-conventions skill. By phase close, this file should read as an accurate record of what was actually built.
+
+Design: [[file:DESIGN.org]]
+
+* Batch 1
+
+# Stories in this batch nest below as org TODOs, listed in implementation order; status updates get LOGBOOK entries under the story heading. At phase-close the gate record for this batch lands here as a LOGBOOK entry on the batch heading — its presence marks the batch closed. At most one batch is open (has no gate record) at a time; new batches are appended by later user-stories runs, never over an open one.
+
+** TODO [[file:stories/story-01-claude-design-prompt-skill.org][Story 01 — The Claude Design prompt skill writes the paste-in prompt and stops]]
+** TODO [[file:stories/story-02-handoff-standing.org][Story 02 — Claude Design handoffs and canvases are scratch, and the September design is superseded]]
+** TODO [[file:stories/story-03-phase-close-resync.org][Story 03 — The batch gate brings the design-system re-sync to the human and records the outcome]]
+** TODO [[file:stories/story-04-template-line-and-sentence.org][Story 04 — Both CLAUDE.md templates carry the Design system line and the Workflow sentence]]
+** TODO [[file:stories/story-05-create-prd-and-readme.org][Story 05 — create-prd's hand-off and the README name the prompt skill]]
+** TODO [[file:stories/story-06-bear-cub-adoption.org][Story 06 — bear-cub adopts the line and the sentence, and the kit is read through there]]
+** TODO [[file:stories/story-07-release.org][Story 07 — CHANGELOG entry and minor version bump]]
+
+* Deferred
+
+# Out-of-scope discoveries land here during implementation instead of being fixed inline. Swept into the repo-level docs/backlog.org at the batch gate, copied forward with their file pointers and act-only-if conditions; this section stays as written.

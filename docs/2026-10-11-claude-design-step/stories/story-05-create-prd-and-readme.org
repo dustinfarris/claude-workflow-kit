@@ -1,0 +1,63 @@
+#+title: Story 05 — create-prd's hand-off and the README name the prompt skill
+#+date: 2026-10-11
+
+* Design
+
+Source: [[file:../DESIGN.org][DESIGN.org]] — §Key Behaviors / Surfacing the step (SC-2), second and third bullets; §Key Behaviors / New projects (SC-5), the README clause; §Screens / Interfaces, third bullet; §Files touched (two rows).
+
+From §Key Behaviors / Surfacing the step (SC-2) (verbatim, second and third bullets):
+
+#+begin_quote
+- create-prd's step 7 hand-off names the skill as the design session's first act when the line exists, so the human hears it at the moment they open that session.
+- README run step 3 and the pipeline table gain the skill; the README's design-iteration paragraph points at it.
+#+end_quote
+
+From §Key Behaviors / New projects (SC-5) (verbatim, the README clause):
+
+#+begin_quote
+README install step 3 adds a clause naming the line.
+#+end_quote
+
+From §Screens / Interfaces (verbatim, third bullet):
+
+#+begin_quote
+- *create-prd's step 7 hand-off* and the templates' Workflow sentence — where the human hears that the design session opens with the prompt skill.
+#+end_quote
+
+From §Files touched (verbatim, the rows this story implements):
+
+#+begin_quote
+| ~skills/create-prd/SKILL.md~                             | step 7 hand-off names the skill when the line exists              |
+| ~README.org~                                             | pipeline table, run step 3, install step 3, design-iteration note |
+#+end_quote
+
+* User Story
+
+As a human who has just locked a PRD for a UI initiative, I need the hand-off to tell me the design session opens with the Claude Design prompt, and the README to show where that step sits, so that I reach the handoff without having to remember it.
+
+* Acceptance Criteria
+
+** [ ] In a repo whose CLAUDE.md declares a ~Design system:~ line, create-prd's step 7 hand-off names ~/workflow-kit:claude-design-prompt~ as the design session's first act. (SC-2)
+** [ ] In a repo without the line, create-prd's step 7 hand-off reads as it does today. (SC-4)
+** [ ] README.org's pipeline table lists ~/workflow-kit:claude-design-prompt~. (SC-2)
+** [ ] README.org's run step 3 names the skill. (SC-2)
+** [ ] README.org's design-iteration paragraph points at the skill. (SC-2)
+** [ ] README.org's install step 3 carries a clause naming the ~Design system:~ line. (SC-5)
+
+* Definition of Done
+
+** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
+** [ ] Tests written and passing for the acceptance criteria in this story
+** [ ] Code follows style guidelines in CLAUDE.md
+** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+
+# GAP: CLAUDE.md declares weight class =tooling=, which matches neither Definition of Done variant in user-stories, and this repo declares no ~Verify command:~ line, so the block's ~mix~ defaults do not apply. The personal-mvp block is copied verbatim above as the lighter variant; this repo's actual check is ~./test/hooks_test.sh~ (CLAUDE.md Testing). Human to rule: accept this reading, or give the kit a tooling variant or this repo a ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
+
+* Technical Notes
+
+- The Design excerpt above is the source of truth for this story; [[file:../DESIGN.org][DESIGN.org]] is broader context only.
+- Before starting, read the Plan LOGBOOK entries of earlier stories in [[file:../PLAN.org][PLAN.org]] — notes earlier stories left for this one live there.
+- This story depends on Story 01 because every edit names the skill, and on Story 04 because the install clause points at the template line.
+- Invariant "Skills stop": create-prd's step 7 carries its stopping condition. Add the conditional clause to the hand-off sentence without moving or softening that STOP, and keep create-prd at outcome altitude: it names the next skill, it does not start the design session.
+- README.org is org: ~code~ for skill names and paths, no hard wrap.
+- The design-iteration paragraph already carries the ruling that a round runs before user-stories or between batches. Point at the skill; do not restate the ruling.

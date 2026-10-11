@@ -1,0 +1,87 @@
+#+title: Story 01 — The Claude Design prompt skill writes the paste-in prompt and stops
+#+date: 2026-10-11
+
+* Design
+
+Source: [[file:../DESIGN.org][DESIGN.org]] — §Key Behaviors / The prompt skill: ~/workflow-kit:claude-design-prompt~; §Key Behaviors / The declared line (the both-parts rule only); §Testing (first bullet); §Files touched (two rows).
+
+From §Key Behaviors / The prompt skill: ~/workflow-kit:claude-design-prompt~ (verbatim):
+
+#+begin_quote
+Pinned ~model: opus~. Description, pushy: use at the opening of a design session in a repo whose CLAUDE.md declares a ~Design system:~ line, when the initiative changes what a user sees, before the first visual question — and whenever the human asks for a Claude Design prompt.
+
+1. Read the ~Design system:~ line. Absent or half-named: say the repo declares no design system and STOP.
+2. Resolve the active initiative. No ~PRD.org~ (a draft only, or nothing): STOP — the problem and scope are not settled (SC-1). An open batch in PLAN.org: STOP — a design round runs before user-stories or between batches (README.org); finish or gate the batch first.
+3. Read PRD.org, the ~Local review:~ line, and ~docs/decisions.org~; then DESIGN.org if it exists (a between-batch round), otherwise SKETCH.org. Once DESIGN.org exists, SKETCH.org is never read: DESIGN.org superseded it, and the sketch is kept only as a historical record. From the decisions, list the shipped decisions about what the UI shows that this initiative's screens touch, and ask the human one question: which of these, if any, this round reopens.
+4. Write the prompt in chat as one fenced block for pasting into a Claude Design session on the declared project. It carries, in words the Claude Design agent can act on without the repo:
+   - the problem and the outcomes in user terms, restated from the PRD (no SC numbers, no file paths);
+   - what is out of scope;
+   - the instruction to build from the attached design system: use its named tokens and conventions, and where it needs a value the system lacks, name it as a proposed new token rather than writing a literal;
+   - the decided list (must not be contradicted) and the reopened list, from step 3;
+   - the frame: the viewport from ~Local review:~ when the line exists;
+   - the deliverable: a handoff whose README describes each direction in words, since the README, not the prototype, is what crosses back.
+   It carries no colors, sizes, fonts, or component choices of its own (PRD Out of Scope).
+5. Tell the human: the brainstorm continues on the non-visual decisions while the round runs; visual decisions are taken when the handoff returns; ~/workflow-kit:promote-design~ waits for it. STOP. The skill writes no file and never reads, ingests, or adapts a handoff — the brainstorm does that, under the repo's own adaptation rules.
+
+Rationale: [[file:../decisions.org::#d1][D1]].
+#+end_quote
+
+From §Key Behaviors / The declared line (gates everything) — the both-parts rule (verbatim):
+
+#+begin_quote
+Both parts must be named; a line naming only one, or no line, means the repo has no design system declared, and every behavior below is skipped silently. The line is read, never inferred from other prose — the same rule user-stories applies to ~Local review:~.
+#+end_quote
+
+From §Testing (verbatim, first bullet):
+
+#+begin_quote
+- ~test/hooks_test.sh~: the new skill passes the frontmatter lint, and its ~model: opus~ pin is added to the pin table.
+#+end_quote
+
+From §Files touched (verbatim, the rows this story implements):
+
+#+begin_quote
+| ~skills/claude-design-prompt/SKILL.md~                   | new                                                               |
+| ~test/hooks_test.sh~                                     | pin table row                                                     |
+#+end_quote
+
+* User Story
+
+As a human opening the design session for a UI initiative, I need a skill that turns the locked PRD and the repo's shipped decisions into one paste-in Claude Design prompt, so that the handoff comes back built from the design system and needs little adaptation.
+
+* Acceptance Criteria
+
+** [ ] In a repo whose CLAUDE.md has no ~Design system:~ line, or a line naming only the project or only the re-sync command, the skill says the repo declares no design system and stops. (SC-4)
+** [ ] When the active initiative has no ~PRD.org~ (only a draft, or nothing), the skill stops and says the problem and scope are not settled. (SC-1)
+** [ ] When PLAN.org has an open batch, the skill stops and says a design round runs before user-stories or between batches, so the batch must be finished or gated first. (SC-1)
+** [ ] The skill reads DESIGN.org when it exists and SKETCH.org only when it does not. (SC-1)
+** [ ] Before writing the prompt, the skill lists the shipped decisions about what the UI shows that this initiative's screens touch, and asks the human exactly one question: which of them, if any, this round reopens. (SC-1)
+** [ ] The skill emits the prompt in chat as one fenced block, carrying the problem and outcomes in user terms with no SC numbers and no file paths, and what is out of scope. (SC-1)
+** [ ] The prompt instructs the Claude Design agent to build from the attached design system's named tokens and conventions, and to name any value the system lacks as a proposed new token rather than writing a literal. (SC-1)
+** [ ] The prompt carries the decided list, marked as not to be contradicted, and the reopened list from the human's answer. (SC-1)
+** [ ] The prompt names the viewport from the ~Local review:~ line when that line exists. (SC-1)
+** [ ] The prompt asks for a handoff whose README describes each direction in words. (SC-1)
+** [ ] The prompt carries no colors, sizes, fonts, or component choices of its own. (SC-1)
+** [ ] After the prompt, the skill tells the human that the brainstorm continues on the non-visual decisions, that visual decisions wait for the handoff, and that ~/workflow-kit:promote-design~ waits for it; then it stops, having written no file and without reading, ingesting, or adapting any handoff. (SC-1)
+** [ ] The skill's description triggers it at the opening of a design session in a repo declaring a ~Design system:~ line, when the initiative changes what a user sees, before the first visual question, and whenever the human asks for a Claude Design prompt. (SC-2)
+** [ ] ~./test/hooks_test.sh~ passes with the new skill through the frontmatter lint and pinned to ~opus~ in its pin table. (SC-1, SC-2)
+
+* Definition of Done
+
+** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
+** [ ] Tests written and passing for the acceptance criteria in this story
+** [ ] Code follows style guidelines in CLAUDE.md
+** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+
+# GAP: CLAUDE.md declares weight class =tooling=, which matches neither Definition of Done variant in user-stories, and this repo declares no ~Verify command:~ line, so the block's ~mix~ defaults do not apply. The personal-mvp block is copied verbatim above as the lighter variant; this repo's actual check is ~./test/hooks_test.sh~ (CLAUDE.md Testing). Human to rule: accept this reading, or give the kit a tooling variant or this repo a ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
+
+* Technical Notes
+
+- The Design excerpt above is the source of truth for this story; [[file:../DESIGN.org][DESIGN.org]] is broader context only.
+- Before starting, read the Plan LOGBOOK entries of earlier stories in [[file:../PLAN.org][PLAN.org]] — notes earlier stories left for this one live there. This is the first story; it depends on none.
+- Red first: add the ~skills/claude-design-prompt/SKILL.md=opus~ row to the pin table in ~test/hooks_test.sh~ and watch the suite fail on the missing file, then write the skill.
+- The skill is markdown (Claude Code's native format), like the other SKILL.md files. Its description stays pushy: trigger conditions live in the description, not the body (CLAUDE.md Conventions).
+- Invariant "Skills stop": the skill ends with an explicit stopping condition, writes no file, and never reads a handoff. Every STOP in the five steps is a STOP boundary; keep each one.
+- Invariant "Conversation-born terms don't ship": "design round" is README.org's existing term. Any other compressed term (for instance "decided list", "reopened list") appears only after the skill states the rule it summarizes.
+- The "Read the line, never infer it" wording should mirror how user-stories phrases its ~Local review:~ gate, so the two gates read alike.
+- Behavior is proven by a dry run: invoke the skill in a scratch repo with and without the line, without PRD.org, and with an open batch, and record what it said in the close-out LOGBOOK. The bear-cub read-through is Story 06.
