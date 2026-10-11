@@ -4,7 +4,7 @@ Active initiative: docs/2026-10-11-claude-design-step/ (previous: none)
 
 ## Weight class
 
-tooling. This repo IS the workflow: skills, agents, hooks, and templates consumed by my project repos. There is no PRD/DESIGN chain here — the design rationale lives in docs/workflow-alignment-plan.org, and this file protects its invariants during iteration. The failure mode in this repo is not bugs; it is well-intentioned edits that sand off load-bearing constraints.
+tooling. This repo IS the workflow: skills, agents, hooks, and templates consumed by my project repos. Most changes run no PRD/DESIGN chain — the design rationale lives in docs/workflow-alignment-plan.org, and this file protects its invariants during iteration. A backlog entry promoted to initiative scale runs the kit's own chain in the initiative directory named by the `Active initiative:` line, under the same org-conventions rules a consuming repo follows. The failure mode in this repo is not bugs; it is well-intentioned edits that sand off load-bearing constraints.
 
 ## Invariants — never weaken these while editing
 
@@ -24,7 +24,7 @@ Hook changes require `./test/hooks_test.sh` green before commit — both the exi
 
 kit edit (from real project use) → CHANGELOG.org entry → version bump. Edits without an explicit rationale in the CHANGELOG are suspect — this kit should shrink over time, not grow. If a stage or rule has not been consulted to make a decision across two or three projects, propose cutting it rather than polishing it.
 
-The version lives only in `.claude-plugin/plugin.json`. A release is one commit: the version bump, a newest-first `* X.Y.Z — [YYYY-MM-DD]` CHANGELOG heading, and the change, with subject `type(X.Y.Z): …`. Kit design docs for a change go in `docs/YYYY-MM-DD-<topic>-design.org` (not `.work/`) and are committed with it.
+The version lives only in `.claude-plugin/plugin.json`. A release is one commit: the version bump, a newest-first `* X.Y.Z — [YYYY-MM-DD]` CHANGELOG heading, and the change, with subject `type(X.Y.Z): …`. Kit design docs for a change go in `docs/YYYY-MM-DD-<topic>-design.org` (not `.work/`) and are committed with it. A change that runs the chain is the exception: its brainstorm spec is scratch in `docs/superpowers/specs/`, gitignored and never committed, and the kept design is the initiative's DESIGN.org, written by `/workflow-kit:promote-design`.
 
 ## Layout
 
