@@ -1,0 +1,39 @@
+#+title: Decision Log
+#+startup: showall
+
+Repo-level decision log: one monotonic D-sequence across all initiatives, appended newest last — decision entries never live inside an initiative directory. Entry format (heading + CUSTOM_ID), citation links, chain-qualified pointers, the overrule protocol, and the append-only rule live in the workflow-kit org-conventions skill's Decision Log section. Entries are never edited or deleted; a reversal or overrule is a new entry citing the old.
+
+* D1 (2026-10-11) — A dedicated prompt skill owns the Claude Design prompt
+:PROPERTIES:
+:CUSTOM_ID: d1
+:END:
+
+The Claude Design prompt is written by a new skill, ~/workflow-kit:claude-design-prompt~, gated on the CLAUDE.md ~Design system:~ line, triggered at the opening of the design session by its description and one Workflow sentence; it writes the paste-in prompt from the locked PRD and the repo's decisions, writes no files, and stops. bear-cub's record ties adaptation cost to prompt content (restated literals, placeholder tokens, contradicted shipped decisions), not timing, so the content rules need an owner with a stopping condition. The same Workflow sentence declines the Superpowers visual companion in favor of Claude Design; the companion was never offered or used in three UI brainstorms and knows nothing of the synced design system. Rejected: (a) the line plus Workflow sentences only, carrying the prompt's content rules as a paragraph in both CLAUDE.md templates — cheapest and the kit should shrink, but a template paragraph is the weakest owner the kit has and has no stopping condition; (b) folding the prompt into create-prd's exit — create-prd holds outcome altitude and ends at the rename instruction, and the design session should meet the PRD fresh, as a contract, which applies to the prompt too. Cost accepted: a new skill, a model pin, and a pin-table row in ~test/hooks_test.sh~. Settles claude-design-step/SC-1, claude-design-step/SC-2. → claude-design-step/Key Behaviors / The prompt skill, claude-design-step/Key Behaviors / Surfacing the step.
+
+* D2 (2026-10-11) — The batch gate presents the design-system re-sync; the human runs it
+:PROPERTIES:
+:CUSTOM_ID: d2
+:END:
+
+phase-close gains one gated step before the gate record: it lists what the batch changed that the repo's hand-written design-system text may no longer describe, presents that drift list with the declared re-sync command, stops, and on the human's word records the outcome (re-synced, or deferred with the reason) in the gate record. It never edits the design-system text and never records a re-sync that did not run. Rejected: the batch gate invoking the repo's design-sync tool itself and reporting the result, so the human only reviews — not possible, because the ~DesignSync~ tool is restricted to the ~/design-sync~ skill, which only the user can start, and its plan step raises a permission prompt. Settles claude-design-step/SC-3 as amended 2026-10-11. → claude-design-step/Key Behaviors / The phase-close step.
+
+* D3 (2026-10-11) — The declared line alone is the gate, at every weight class
+:PROPERTIES:
+:CUSTOM_ID: d3
+:END:
+
+Every new behavior is gated on a ~Design system:~ line in CLAUDE.md naming both the claude.ai/design project and the re-sync command; no line, or a half-named one, skips everything silently. The line is read, never inferred from other prose, and applies at every weight class, exactly as ~Local review:~ does. Per-batch UI-ness reuses the test user-stories already applies for its visual review item (a story's Design excerpt includes Screens content or specifies styling); no second definition is minted. Rejected: gating additionally on weight class — read literally that excluded every personal-mvp repo, including bear-cub, whose practice is the reason for the step. Settles claude-design-step/SC-4 as amended 2026-10-11. → claude-design-step/Key Behaviors / The declared line.
+
+* D4 (2026-10-11) — Claude Design handoffs and canvases are scratch, recorded as prose
+:PROPERTIES:
+:CUSTOM_ID: d4
+:END:
+
+A Claude Design handoff bundle, and any Claude Design or Artifact canvas, is scratch: outside git, editable after the fact, and cited by no chain document as something to follow. Each adopted visual decision is recorded as prose complete enough to implement from without the bundle; a durable document may name a handoff as provenance, never as a dependency. The rule lives in org-conventions, and promote-design's scrub adds ~claude.ai/~ URLs. Rejected: the 2026-09-20 design's canvas inside the brainstorm with the design system attached — tried once and deleted by the human in favor of a paste-in prompt, and both Artifact quickstarts reported no attachable design system; bear-cub stories meanwhile cite bundle filenames that no repo holds. → claude-design-step/Key Behaviors / The handoff's standing.
+
+* D5 (2026-10-11) — No handoff intake check and no prompt-time freshness check
+:PROPERTIES:
+:CUSTOM_ID: d5
+:END:
+
+The kit adds neither a check that lists every literal and every contradicted decision in a returned handoff bundle, nor a check of design-system freshness when the prompt is written. Adaptation is the repo's own ruling and the brainstorm already does it; the gate step keeps the design project current, and the first round after adoption runs one re-sync by hand. Rejected: adding both now — useful, but unjustified until there is a recorded miss. Revive the intake check only if a retro records an adaptation miss the prompt's content rules did not prevent. → claude-design-step/Out of Scope for This Design.

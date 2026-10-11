@@ -1,0 +1,145 @@
+#+title: DESIGN — Claude Design in the design step: one declared line, one prompt skill, one gate step
+#+date: [2026-10-11 Sun]
+
+# Mutability: adaptive. Body edits are allowed when implementation surfaces new information, but every body edit is paired per the two-log rules in the workflow-kit org-conventions skill: a Decision Log entry when the edit records a judgment call, and an Advisory for every post-canon body edit. An Advisory without a body edit is never correct.
+
+PRD (invariant contract): [[file:PRD.org]]
+
+* Overview
+
+A repo that ships a UI already uses Claude Design during the design step, but the kit names none of it: the step is remembered rather than scheduled, Claude Design is prompted on a guess, and the design-system re-sync after the build is forgotten or stale. The PRD's five Success Criteria are the contract; this document only chooses mechanism.
+
+The mechanism is three pieces, all gated on one declared CLAUDE.md line: the ~Design system:~ line itself ([[file:../decisions.org::#d3][D3]]); a small skill, ~/workflow-kit:claude-design-prompt~, that writes the paste-in prompt from the locked PRD and the repo's decisions, writes no files, and stops ([[file:../decisions.org::#d1][D1]]); and one gated phase-close step that presents the declared re-sync to the human and records it ([[file:../decisions.org::#d2][D2]]). A Workflow sentence in the templates and the skill's description trigger the prompt at the opening of the design session. The cost the kit accepts: a new skill, a model pin, and a row in the pin table in ~test/hooks_test.sh~ — earned because prompt content, not timing, is what the evidence ties to adaptation cost (SC-1), and that content needs an owner that stops.
+
+** What bear-cub's record shows
+
+Gathered from bear-cub's decision log, ~.design-sync/~, git history and session transcripts, 2026-09-06 to 2026-10-10. These facts overturn two premises the earlier thinking rested on: that the brainstorm could host a Claude Design canvas with the design system attached, and that the batch gate could run the design-system sync itself.
+
+- *The practice.* bear-cub keeps a claude.ai/design design-system project ("Bear Cub") fed one way from the repo by the bundled ~/design-sync~ skill in tokens-only mode: the compiled stylesheet, fonts, the design-language guide, and a hand-written conventions header (~.design-sync/conventions.md~) that the Claude Design agent reads as part of its prompt. Design comes back only as a handoff bundle — the zip Claude Design exports, holding a README that describes the chosen direction and its HTML prototypes — recreated in the repo's own design tokens and components through a story and a D-entry (bear-cub D105, bear-cub D115). One prompt-to-handoff cycle is a design round, the README's existing term. Everything about that content is the repo's.
+- *~/design-sync~ is user-started.* The ~DesignSync~ tool's description restricts it to the ~/design-sync~ skill "which the user starts"; a bear-cub session told the human it could not invoke the skill; the skill is not in an agent's invocable skill list. A batch gate that invokes the repo's design-sync tool is therefore not possible. Its plan step also raises a permission prompt.
+- *Where the prompt landed.* Three initiatives in October: weather-indicator (after the PRD lock, one question into the brainstorm), bonus-countdown (after the lock, early in the brainstorm), streaks-and-stats (after the lock, before the brainstorm). In all three the human raised Claude Design; no session did. Placement did not predict adaptation cost.
+- *What adaptation cost came from.* Prompt content and a stale header, not timing. The countdown prompt restated literal hex values; the streaks prompt asked for placeholder variables and the handoff then named tokens that did not exist; the weather handoff drew a state that contradicted a shipped decision (bear-cub D107); the weather session found the header stale (the Night Owl pill was missing) and the human re-synced before prompting.
+- *Re-sync at the gate.* Of six batch gates since the project was created, one recorded a re-sync. The header went stale after night-owl and was caught at the next design session instead. Git undercounts syncs, because only the header is committed.
+- *Late handoffs.* Two streaks handoffs arrived after the stories commit and were folded into stories before implementation, against the effort-multiplier retro ruling that a round happens before user-stories or between batches (README.org already carries that ruling).
+- *The September design (docs/2026-09-20-claude-design-in-brainstorm-design.org) did not survive contact.* Its canvas was tried once (countdown, eight minutes); the human found it unfamiliar, preferred a paste-in prompt to explore freely, and had it deleted. Both Artifact quickstarts reported no attachable design system, so its "canvas with the design system attached" premise fails. The re-read rule was never exercised. bear-cub's streaks brainstorm spec linked a canvas URL anyway, and bear-cub stories cite bundle filenames that no repo holds: the October bundles survive only in ~~/Downloads~, the September ones are gone, and one story cites a name that never existed.
+- *Visual companion.* Never offered or used in the three brainstorms.
+- *bear-cub D115's promised CLAUDE.md note never landed.* A template edit does not reach an existing repo's CLAUDE.md; adoption needs its own step.
+
+* Data Model
+
+No persistent data. The one new piece of declared configuration is the ~Design system:~ line in a consuming repo's CLAUDE.md, specified under Key Behaviors / The declared line. The gate-record format in org-conventions gains one field, the re-sync outcome, specified under Key Behaviors / The phase-close step.
+
+* Screens / Interfaces
+
+The human meets this design at four surfaces, each specified under Key Behaviors:
+
+- *The ~Design system:~ line* in the CLAUDE.md templates, beside ~Local review:~ — the opt-in, and for a new project the setup prompt.
+- *~/workflow-kit:claude-design-prompt~* — invoked at the opening of a design session; asks one question, then emits one fenced paste-in prompt in chat.
+- *create-prd's step 7 hand-off* and the templates' Workflow sentence — where the human hears that the design session opens with the prompt skill.
+- *phase-close's re-sync step* — a drift list and the re-sync command, presented before the gate record, then a stop until the human reports the outcome.
+
+* Key Behaviors
+
+** The declared line (gates everything)
+
+Both CLAUDE.md templates gain an optional line beside ~Local review:~, in the same shape:
+
+#+begin_example
+Design system: <claude.ai/design project> via <re-sync command> (optional — if this project will ship a UI, establish a design system by running /design-sync, or point at an existing claude.ai/design design-system project, and fill this line; omit it when the project has no UI. Skills read this line: it enables the Claude Design prompt at the start of a design session and the re-sync step at the batch gate.)
+#+end_example
+
+Both parts must be named; a line naming only one, or no line, means the repo has no design system declared, and every behavior below is skipped silently. The line is read, never inferred from other prose — the same rule user-stories applies to ~Local review:~. bear-cub's would read ~Design system: claude.ai/design project "Bear Cub" via /design-sync (tokens-only, per .design-sync/NOTES.md)~.
+
+Gate semantics: the line is the gate, at every weight class, exactly as ~Local review:~ is. A repo of either weight class opts out by omitting it. Per-batch UI-ness is decided by the test user-stories already applies for its visual review item (a story's Design excerpt includes Screens content or specifies styling); no second definition is minted. Rationale: [[file:../decisions.org::#d3][D3]].
+
+** The prompt skill: ~/workflow-kit:claude-design-prompt~
+
+Pinned ~model: opus~. Description, pushy: use at the opening of a design session in a repo whose CLAUDE.md declares a ~Design system:~ line, when the initiative changes what a user sees, before the first visual question — and whenever the human asks for a Claude Design prompt.
+
+1. Read the ~Design system:~ line. Absent or half-named: say the repo declares no design system and STOP.
+2. Resolve the active initiative. No ~PRD.org~ (a draft only, or nothing): STOP — the problem and scope are not settled (SC-1). An open batch in PLAN.org: STOP — a design round runs before user-stories or between batches (README.org); finish or gate the batch first.
+3. Read PRD.org, the ~Local review:~ line, and ~docs/decisions.org~; then DESIGN.org if it exists (a between-batch round), otherwise SKETCH.org. Once DESIGN.org exists, SKETCH.org is never read: DESIGN.org superseded it, and the sketch is kept only as a historical record. From the decisions, list the shipped decisions about what the UI shows that this initiative's screens touch, and ask the human one question: which of these, if any, this round reopens.
+4. Write the prompt in chat as one fenced block for pasting into a Claude Design session on the declared project. It carries, in words the Claude Design agent can act on without the repo:
+   - the problem and the outcomes in user terms, restated from the PRD (no SC numbers, no file paths);
+   - what is out of scope;
+   - the instruction to build from the attached design system: use its named tokens and conventions, and where it needs a value the system lacks, name it as a proposed new token rather than writing a literal;
+   - the decided list (must not be contradicted) and the reopened list, from step 3;
+   - the frame: the viewport from ~Local review:~ when the line exists;
+   - the deliverable: a handoff whose README describes each direction in words, since the README, not the prototype, is what crosses back.
+   It carries no colors, sizes, fonts, or component choices of its own (PRD Out of Scope).
+5. Tell the human: the brainstorm continues on the non-visual decisions while the round runs; visual decisions are taken when the handoff returns; ~/workflow-kit:promote-design~ waits for it. STOP. The skill writes no file and never reads, ingests, or adapts a handoff — the brainstorm does that, under the repo's own adaptation rules.
+
+Rationale: [[file:../decisions.org::#d1][D1]].
+
+** The handoff's standing (org-conventions, single source)
+
+org-conventions' Document chain & version control section, which already governs what a durable document may cite, gains one rule (outside every verbatim block): a Claude Design handoff bundle, and any Claude Design or Artifact canvas, is scratch — outside git, editable after the fact, cited by no chain document as something to follow. The brainstorm spec records each adopted visual decision as prose complete enough to implement from without the bundle. A durable document may name a handoff as provenance (as D-entries do now), never as a dependency. ~/workflow-kit:promote-design~ step 5 adds ~claude.ai/~ URLs to its scrub patterns. Rationale: [[file:../decisions.org::#d4][D4]].
+
+** The phase-close step (SC-3)
+
+A new step before the gate record, gated on the line and on at least one story in the batch passing the visual test:
+
+1. List what the batch changed that the repo's hand-written design-system text may no longer describe — the audit phase-close already does, pointed at one more target. The session never edits that text: its content is the repo's (PRD Out of Scope), and phase-close audits rather than maintains.
+2. Present the drift list and the line's re-sync command, then STOP before the gate record. The re-sync is a user-started skill with its own build and plan prompt, so the human runs it — in this session or another — reviews its plan prompt against the drift list, fixes the text if needed, and tells phase-close the outcome.
+3. On the human's word, record the outcome in the gate record: re-synced, or deferred by the human with the reason. Never record a re-sync that did not run. org-conventions' gate-record format gains this field, since the format lives there.
+
+Human acts this adds at a UI gate: three — type the re-sync command, approve its plan prompt, report the outcome so the gate continues.
+
+A batch with no visual story skips the step without mention; a repo without the line never sees it. Rationale: [[file:../decisions.org::#d2][D2]].
+
+** Surfacing the step (SC-2)
+
+The brainstorm runs in a fresh session where only CLAUDE.md and skill descriptions are in context, so the trigger must be there:
+
+- Both templates' Workflow paragraph gains one sentence: when CLAUDE.md declares a ~Design system:~ line and the initiative changes what a user sees, the design session opens with ~/workflow-kit:claude-design-prompt~, visual decisions wait for the handoff, and the Superpowers visual companion is declined in favor of Claude Design.
+- create-prd's step 7 hand-off names the skill as the design session's first act when the line exists, so the human hears it at the moment they open that session.
+- README run step 3 and the pipeline table gain the skill; the README's design-iteration paragraph points at it.
+- *Adoption is a named step:* bear-cub's CLAUDE.md gains the line and the Workflow sentence in the same change, done in bear-cub as the kit's dry read-through. Without it nothing reaches the repo whose practice this is.
+
+Rationale: [[file:../decisions.org::#d1][D1]].
+
+** New projects (SC-5)
+
+The template line's own text is the setup prompt: a person filling in a new repo's CLAUDE.md meets it beside ~Local review:~, is told to establish a design system with ~/design-sync~ or point at an existing one, and is told to omit it for a project with no UI. README install step 3 adds a clause naming the line. The kit does not create the design system or write its content.
+
+* Testing
+
+- ~test/hooks_test.sh~: the new skill passes the frontmatter lint, and its ~model: opus~ pin is added to the pin table.
+- Dry read-through in bear-cub (per this repo's CLAUDE.md): adopt the line and sentence, then read the next UI initiative's opening against the skill; confirm phase-close's step at that initiative's gate.
+- No hook changes; prd-lock is untouched.
+
+* Files touched
+
+| File                                                     | Change                                                            |
+|----------------------------------------------------------+-------------------------------------------------------------------|
+| ~skills/claude-design-prompt/SKILL.md~                   | new                                                               |
+| ~skills/phase-close/SKILL.md~                            | one gated step before the gate record                             |
+| ~skills/create-prd/SKILL.md~                             | step 7 hand-off names the skill when the line exists              |
+| ~skills/org-conventions/SKILL.md~                        | handoff standing rule; re-sync field in the gate-record format    |
+| ~skills/promote-design/SKILL.md~                         | ~claude.ai/~ in the step 5 scrub patterns                         |
+| ~project-setup/CLAUDE.md.{mvp,workgrade}~                | the line and the Workflow sentence, both together                 |
+| ~README.org~                                             | pipeline table, run step 3, install step 3, design-iteration note |
+| ~test/hooks_test.sh~                                     | pin table row                                                     |
+| ~docs/2026-09-20-claude-design-in-brainstorm-design.org~ | Status: superseded                                                |
+| ~CHANGELOG.org~, ~.claude-plugin/plugin.json~            | entry and minor version bump                                      |
+
+* Out of Scope for This Design
+
+- A handoff intake check (list every literal and every contradiction of a decision in a returned bundle). Useful, but adaptation is the repo's ruling (bear-cub D105-style rules) and the brainstorm already does it; add only if a retro records an adaptation miss the prompt rules did not prevent. Rationale: [[file:../decisions.org::#d5][D5]].
+- A freshness check at prompt time. The gate step keeps the project current; the first round after adoption runs one re-sync by hand. Rationale: [[file:../decisions.org::#d5][D5]].
+- Any canvas inside the brainstorm, and any use of ~DesignSync~ by a kit skill. Rationale: [[file:../decisions.org::#d4][D4]], [[file:../decisions.org::#d2][D2]].
+
+* Decision Log
+
+# No entries live here. Judgments about the system being built are Dn-numbered entries in the repo-level shared log, one monotonic sequence across all initiatives — see the workflow-kit org-conventions skill. Design-time entries are minted there freely during promotion; post-canon entries pair with a body edit here and an Advisory below. Cite entries from this document as org links, e.g. [[file:../decisions.org::#d27][D27]]. The pointer below is the bare link: no D-number range and no entry list, since each entry names this chain in its settles and → § lines, and a range rots every time an entry is minted mid-batch.
+
+Decisions for this initiative: [[file:../decisions.org]]
+
+* Advisories
+
+# Active notices to future sessions: positions this document previously took
+# that no longer hold. Read before proposing changes. The payload is the
+# superseded position — the current position is in the body. Withdrawn
+# (deleted) at gates once no reader could plausibly reintroduce the old
+# position; git keeps the permanent record. Every advisory pairs with a body
+# edit; decision-driven advisories cite their D-number.
