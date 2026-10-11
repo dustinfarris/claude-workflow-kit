@@ -13,8 +13,8 @@ Consuming repos that ship a frontend UI already use Claude Design during the des
 
 1. On a UI initiative, Claude Design is prompted only after the problem and scope are settled, so the handoff bundle needs little adaptation to land in the design.
 2. The design step reaches the Claude Design handoff without the human having to remember it. The kit's flow surfaces the step at its place in the chain.
-3. When a batch closes on a UI initiative, the design project already reflects what shipped, and the human only reviews the result.
-4. Non-UI initiatives, and repos with no design sync, see no new ceremony. The step is gated on a CLAUDE.md declaration, so a backend-only round or a personal-mvp repo runs the chain exactly as today.
+3. When a batch closes on a UI initiative, the gate puts the design-system re-sync in front of the human together with what the batch changed in the UI, and records whether it ran, so the design project reflects what shipped before the next design round starts.
+4. Repos that declare no design system, and non-UI initiatives in repos that do, see no new ceremony. The step is gated on a CLAUDE.md declaration at every weight class, so a backend-only round, or any repo without the declaration, runs the chain exactly as today.
 5. A new project that will ship a UI is prompted, at setup, to establish a design system or point at an existing one, so it can take part in this workflow from its first UI initiative.
 
 * Out of Scope
@@ -27,4 +27,7 @@ Consuming repos that ship a frontend UI already use Claude Design during the des
 
 # Protocol: Amendments are human-only, rare, and deliberately expensive. Each amendment gets a timestamped entry below stating what outcome changed and why. An amendment invalidates downstream artifacts: DESIGN.org must be re-reviewed against the new criteria, and all open stories re-checked for AC traceability before implementation resumes.
 
-# (no amendments)
+- [2026-10-11 Sun 10:04] SC-3 and SC-4 reworded.
+  - SC-3 :: the design-system re-sync is a skill only the human can start, so no gate can leave the project synced with the human only reviewing. The gate now brings the re-sync to the human and records whether it ran.
+  - SC-4 :: read literally, it excluded every personal-mvp repo, including bear-cub, whose practice the Problem describes. The gate is the declaration alone, at every weight class.
+    - No downstream artifacts existed; DESIGN.org is written after this amendment.
