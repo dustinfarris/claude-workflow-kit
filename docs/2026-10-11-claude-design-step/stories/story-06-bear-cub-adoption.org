@@ -36,10 +36,11 @@ As the human whose bear-cub practice this initiative names, I need bear-cub's CL
 * Acceptance Criteria
 
 ** [ ] bear-cub's CLAUDE.md declares a ~Design system:~ line naming the "Bear Cub" claude.ai/design project and its re-sync command, and carries the Workflow sentence from the templates, in one change. (SC-2)
-** [ ] The next bear-cub UI initiative's opening is read against ~/workflow-kit:claude-design-prompt~, and any friction found is fixed in the kit with its rationale held for the CHANGELOG entry. (SC-1, SC-2)
-** [ ] phase-close's new step is confirmed at that initiative's gate. (SC-3)
+** [ ] The opening of streaks-and-stats, bear-cub's most recent UI initiative, is read against ~/workflow-kit:claude-design-prompt~, and any friction found is fixed in the kit with its rationale held for the CHANGELOG entry. (SC-1, SC-2)
+** [ ] phase-close's new step is read against streaks-and-stats' gated batch, with friction handled the same way. (SC-3)
+** [ ] The live confirmation at bear-cub's next UI initiative, its opening and its gate, is recorded as a follow-up under PLAN.org's Deferred section. (SC-2, SC-3)
 
-# GAP: both read-through ACs above, worded as the DESIGN's Testing bullet words them, wait on a bear-cub UI initiative that has not started, so neither can finish in one session, and this repo's CLAUDE.md wants the read-through before the version bump. Proposal for the human to accept or reject: read both through now against streaks-and-stats, bear-cub's most recent UI initiative (its batch is gated), close this story on that, and record the live confirmation as a follow-up at bear-cub's next UI gate. The alternative is to hold this story and Story 07's bump until that gate.
+# Ruled 2026-10-11 by the human: the DESIGN's Testing bullet names the next bear-cub UI initiative, which has not started. The read-through runs now against streaks-and-stats, this story closes on it, and the live confirmation waits as a follow-up for bear-cub's next UI gate. Story 07's bump does not wait for that gate.
 
 * Definition of Done
 
@@ -48,7 +49,7 @@ As the human whose bear-cub practice this initiative names, I need bear-cub's CL
 ** [ ] Code follows style guidelines in CLAUDE.md
 ** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
 
-# GAP: CLAUDE.md declares weight class =tooling=, which matches neither Definition of Done variant in user-stories, and this repo declares no ~Verify command:~ line, so the block's ~mix~ defaults do not apply. The personal-mvp block is copied verbatim above as the lighter variant; this repo's actual check is ~./test/hooks_test.sh~ (CLAUDE.md Testing). Human to rule: accept this reading, or give the kit a tooling variant or this repo a ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
+# Ruled 2026-10-11 by the human: the minimal (personal-mvp) block above is this repo's Definition of Done. Its verify item is met by ~./test/hooks_test.sh~ (CLAUDE.md Testing), since this repo declares no ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
 
 * Technical Notes
 
@@ -57,5 +58,5 @@ As the human whose bear-cub practice this initiative names, I need bear-cub's CL
 - This story depends on Stories 01, 03, and 04: it reads the skill and the phase-close step through, and copies the line's shape and the Workflow sentence from the templates.
 - This story writes outside this repo, in ~~/Code/bear-cub~. The CLAUDE.md edit is committed in bear-cub under bear-cub's own conventions, as its own commit; nothing in bear-cub's document chains is touched.
 - bear-cub's line follows the excerpt's example; check ~.design-sync/NOTES.md~ still exists before citing it.
-- Which material the read-throughs run against waits on the human's ruling on the GAP above.
+- streaks-and-stats supplies the material for both read-throughs: its PRD, its decisions, and its gated batch in bear-cub.
 - Friction found here is fixed in this repo directly (CLAUDE.md Testing), in the story it belongs to, and the rationale goes into the CHANGELOG entry Story 07 writes. Note each fix in this story's Plan LOGBOOK so Story 07 finds it.

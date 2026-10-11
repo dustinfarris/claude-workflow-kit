@@ -53,10 +53,10 @@ As a human closing a batch that changed what a user sees, I need the gate to sho
 ** [ ] phase-close never edits the repo's design-system text. (SC-3)
 ** [ ] On the human's word, the gate record carries the re-sync outcome: re-synced, or deferred by the human with the reason. A re-sync the human did not report as run is never recorded as run. (SC-3)
 ** [ ] org-conventions' gate-record format names the re-sync outcome field. (SC-3)
-** [ ] A batch with no story passing the visual test skips the step without mention, and a repo without the line, or with a half-named one, never sees it, at any weight class. (SC-4)
+** [ ] A batch with no story passing the visual test skips the step without mention and its gate record carries no re-sync field; a repo without the line, or with a half-named one, never sees the step, at any weight class. (SC-4)
 ** [ ] The step decides a batch's UI-ness with the visual test user-stories already applies, citing it rather than defining a second test. (SC-4)
 
-# GAP: the DESIGN says the gate-record format "gains this field" and that a skipped step passes "without mention", but it does not say whether a gate record for a skipped batch omits the field or carries it as not applicable. SC-4 (no new ceremony) suggests omission. Human to rule before org-conventions states the field.
+# Ruled 2026-10-11 by the human: a gate record for a batch that skips the step leaves the re-sync field out. org-conventions states the field as present only when the step ran.
 
 * Definition of Done
 
@@ -65,7 +65,7 @@ As a human closing a batch that changed what a user sees, I need the gate to sho
 ** [ ] Code follows style guidelines in CLAUDE.md
 ** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
 
-# GAP: CLAUDE.md declares weight class =tooling=, which matches neither Definition of Done variant in user-stories, and this repo declares no ~Verify command:~ line, so the block's ~mix~ defaults do not apply. The personal-mvp block is copied verbatim above as the lighter variant; this repo's actual check is ~./test/hooks_test.sh~ (CLAUDE.md Testing). Human to rule: accept this reading, or give the kit a tooling variant or this repo a ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
+# Ruled 2026-10-11 by the human: the minimal (personal-mvp) block above is this repo's Definition of Done. Its verify item is met by ~./test/hooks_test.sh~ (CLAUDE.md Testing), since this repo declares no ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
 
 * Technical Notes
 
