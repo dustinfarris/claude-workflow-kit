@@ -1,0 +1,9 @@
+#+title: SKETCH — Claude Design in the design step
+#+date: 2026-10-11
+
+# Scratch: mechanism material parked during the PRD conversation, one thought per line in the order it came up, and the starting material for the design brainstorm. No authority — no chain document cites this file, anyone may edit it, and DESIGN.org supersedes it on contact.
+
+- Re-sync runs inside phase-close: the batch gate invokes the repo's design-sync tool (bear-cub: ~/design-sync~ tokens-only) and reports the result, so the human only reviews.
+- Superpowers' brainstorming skill has its own just-in-time visual companion (a browser tab of agent-drawn mockups, ~skills/brainstorming/visual-companion.md~). It is not Claude Design and knows nothing about the synced design system; the kit's guidance must name how the two relate.
+- Claude Code exposes a deferred ~DesignSync~ tool in this session; worth checking whether it is the same sync the repo scripts by hand before building anything.
+- Gate the ceremony on a CLAUDE.md declaration (a design sync exists, the change touches frontend UI), per the backlog groom note.

@@ -1,0 +1,30 @@
+#+title: PRD — Claude Design in the design step
+#+date: 2026-10-11
+
+# IMMUTABLE: This document is the invariant contract for the project. Agents never edit this file (enforced by the prd-lock hook). Changes happen only through the Amendment protocol below, performed by a human.
+
+* Problem
+
+Consuming repos that ship a frontend UI already use Claude Design during the design step: a claude.ai/design project is synced from the repo's design system, it is prompted for a handoff bundle, and the bundle feeds the design and the stories. After the build, the design system is re-synced so the project stays true to what shipped. The kit names none of this. The step is remembered rather than scheduled, so it feels bolted on. Its place relative to the design brainstorm is undecided, so Claude Design is prompted on a guess rather than on a settled problem and the handoff needs more adaptation than it should. The re-sync after the build is a hand step that gets forgotten or leaves the project's conventions stale. Superpowers' brainstorming skill has its own ad hoc mockup companion, but it is not Claude Design, knows nothing about a synced design system, and produces no handoff, so it does not cover this.
+
+* Success Criteria
+
+# Numbers are stable handles (cited downstream as SC-1, SC-2, ...): never renumber. An amendment that removes a criterion retires its number rather than reassigning it.
+
+1. On a UI initiative, Claude Design is prompted only after the problem and scope are settled, so the handoff bundle needs little adaptation to land in the design.
+2. The design step reaches the Claude Design handoff without the human having to remember it. The kit's flow surfaces the step at its place in the chain.
+3. When a batch closes on a UI initiative, the design project already reflects what shipped, and the human only reviews the result.
+4. Non-UI initiatives, and repos with no design sync, see no new ceremony. The step is gated on a CLAUDE.md declaration, so a backend-only round or a personal-mvp repo runs the chain exactly as today.
+5. A new project that will ship a UI is prompted, at setup, to establish a design system or point at an existing one, so it can take part in this workflow from its first UI initiative.
+
+* Out of Scope
+
+- Authoring or owning the design system's content. The kit prompts for one and names where it lives; the tokens, guidelines, and conventions remain the repo's.
+- Tools other than Claude Design. No Figma or generic design-tool abstraction.
+- Any opinion on visual style, token naming, or component choices. Those stay in each repo's design-language doc and decision log.
+
+* Amendments
+
+# Protocol: Amendments are human-only, rare, and deliberately expensive. Each amendment gets a timestamped entry below stating what outcome changed and why. An amendment invalidates downstream artifacts: DESIGN.org must be re-reviewed against the new criteria, and all open stories re-checked for AC traceability before implementation resumes.
+
+# (no amendments)

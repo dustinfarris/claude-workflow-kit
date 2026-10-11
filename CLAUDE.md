@@ -1,5 +1,7 @@
 # claude-workflow-kit — Claude Guidelines
 
+Active initiative: docs/2026-10-11-claude-design-step/ (previous: none)
+
 ## Weight class
 
 tooling. This repo IS the workflow: skills, agents, hooks, and templates consumed by my project repos. There is no PRD/DESIGN chain here — the design rationale lives in docs/workflow-alignment-plan.org, and this file protects its invariants during iteration. The failure mode in this repo is not bugs; it is well-intentioned edits that sand off load-bearing constraints.
