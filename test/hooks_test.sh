@@ -338,6 +338,26 @@ check "org-conventions re-sync field values: re-synced, or deferred with the rea
 n="$(printf '%s\n' "$bg_section" | grep -c -i 'only when .*step ran\|absent when the step did not run' | tr -d ' ')"
 check "org-conventions re-sync field is present only when the step ran" "$n" 1
 
+echo "== CLAUDE.md templates: Design system line and Workflow sentence (both templates, together) =="
+ds_expected='Design system: <claude.ai/design project> via <re-sync command> (optional — if this project will ship a UI, establish a design system by running /design-sync, or point at an existing claude.ai/design design-system project, and fill this line; omit it when the project has no UI. Skills read this line: it enables the Claude Design prompt at the start of a design session and the re-sync step at the batch gate.)'
+for t in mvp workgrade; do
+  tpl="$ROOT/project-setup/CLAUDE.md.$t"
+  n="$(grep -c '^Design system: ' "$tpl" | tr -d ' ')"
+  check "CLAUDE.md.$t carries exactly one Design system: line" "$n" 1
+  lr="$(grep -n '^Local review: ' "$tpl" | cut -d: -f1)"
+  ds="$(grep -n '^Design system: ' "$tpl" | cut -d: -f1)"
+  check "CLAUDE.md.$t Design system: line is the paragraph directly after Local review:" "$(( ${ds:-0} == ${lr:-0} + 2 ))" 1
+  check "CLAUDE.md.$t Design system: line reads as the design's example" "$(grep '^Design system: ' "$tpl")" "$ds_expected"
+  wf="$(awk '/^## Workflow/{f=1;next} /^## /{f=0} f' "$tpl")"
+  n="$(printf '%s\n' "$wf" | grep -o 'When CLAUDE.md declares a `Design system:` line[^.]*/workflow-kit:claude-design-prompt`[^.]*handoff[^.]*Superpowers visual companion[^.]*Claude Design\.' | wc -l | tr -d ' ')"
+  check "CLAUDE.md.$t Workflow section has one conditional sentence opening the design session with the prompt skill" "$n" 1
+  n="$(grep -c 'claude-design-prompt' "$tpl" | tr -d ' ')"
+  check "CLAUDE.md.$t names the prompt skill only in that sentence" "$n" 1
+done
+ds_sentence() { awk '/^## Workflow/{f=1;next} /^## /{f=0} f' "$1" | grep -o 'When CLAUDE.md declares a `Design system:` line[^.]*Claude Design\.'; }
+check "Design system: line is identical in both templates" "$(grep '^Design system: ' "$ROOT/project-setup/CLAUDE.md.mvp")" "$(grep '^Design system: ' "$ROOT/project-setup/CLAUDE.md.workgrade")"
+check "Workflow sentence is identical in both templates" "$(ds_sentence "$ROOT/project-setup/CLAUDE.md.mvp")" "$(ds_sentence "$ROOT/project-setup/CLAUDE.md.workgrade")"
+
 echo "== no 'Changelog' stragglers in skills/templates/project-setup =="
 strays="$(grep -rl -e Changelog -e changelog "$ROOT/skills" "$ROOT/templates" "$ROOT/project-setup" 2>/dev/null | wc -l | tr -d ' ')"
 check "no Changelog/changelog strings" "$strays" 0
