@@ -17,11 +17,11 @@ As a consuming repo updating the plugin, I need a CHANGELOG entry and a new mino
 
 * Acceptance Criteria
 
-# GAP: the release traces to no Success Criterion; it is the repo's iteration-loop rule (CLAUDE.md), carried by the DESIGN's Files touched table. Human to confirm the story stays in the batch on that basis.
+# Ruled 2026-10-11 by the human: the release stays a story in this batch as kit housekeeping outside the PRD's Success Criteria, because it carries the bear-cub read-through fixes into the CHANGELOG.
 
-** [ ] ~.claude-plugin/plugin.json~ carries the next minor version after 0.9.6. (see GAP)
-** [ ] CHANGELOG.org carries a newest-first heading for that version dated the release day, whose entry names the new skill, the ~Design system:~ line, the phase-close step, the handoff standing rule, the create-prd and README changes, and the superseded September design, each with its rationale. (see GAP)
-** [ ] The entry carries the rationale for each fix made from Story 06's bear-cub read-through. (see GAP)
+** [ ] ~.claude-plugin/plugin.json~ carries the next minor version after 0.9.6. (housekeeping)
+** [ ] CHANGELOG.org carries a newest-first heading for that version dated the release day, whose entry names the new skill, the ~Design system:~ line, the phase-close step, the handoff standing rule, the create-prd and README changes, and the superseded September design, each with its rationale. (housekeeping)
+** [ ] The entry carries the rationale for each fix made from Story 06's bear-cub read-through. (housekeeping)
 
 * Definition of Done
 

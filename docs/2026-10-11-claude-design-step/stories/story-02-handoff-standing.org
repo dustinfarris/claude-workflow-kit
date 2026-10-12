@@ -27,14 +27,14 @@ As a later session reading the document chain cold, I need the conventions to sa
 
 * Acceptance Criteria
 
-# GAP: D4 settles no Success Criterion, and neither the scrub pattern nor the September Status line traces to one. The nearest is SC-1 (the handoff lands in the design with little adaptation), which the prose-record rule supports only indirectly. Human to rule: accept SC-1 as the trace for this story, or treat it as kit hygiene the DESIGN carries outside the PRD's criteria.
+# Ruled 2026-10-11 by the human: this story is kit housekeeping outside the PRD's Success Criteria. D4 settles no criterion, and its ACs carry no SC citation.
 
-** [ ] org-conventions' Document chain & version control section states that a Claude Design handoff bundle, and any Claude Design or Artifact canvas, is scratch: outside git, editable after the fact, and cited by no chain document as something to follow. The rule sits outside every verbatim block. (SC-1, see GAP)
-** [ ] The same section states that the brainstorm spec records each adopted visual decision as prose complete enough to implement from without the bundle, and that a durable document may name a handoff as provenance but never as a dependency. (SC-1, see GAP)
-** [ ] promote-design's step 5 scrub patterns include ~claude.ai/~ URLs. (see GAP)
-** [ ] The 2026-09-20 Claude Design in brainstorm design document's Status line reads superseded. (see GAP)
+** [ ] org-conventions' Document chain & version control section states that a Claude Design handoff bundle, and any Claude Design or Artifact canvas, is scratch: outside git, editable after the fact, and cited by no chain document as something to follow. The rule sits outside every verbatim block. (housekeeping)
+** [ ] The same section states that the brainstorm spec records each adopted visual decision as prose complete enough to implement from without the bundle, and that a durable document may name a handoff as provenance but never as a dependency. (housekeeping)
+** [ ] promote-design's step 5 scrub patterns include ~claude.ai/~ URLs. (housekeeping)
+** [ ] The 2026-09-20 Claude Design in brainstorm design document's Status line reads superseded and names the ~docs/2026-10-11-claude-design-step/~ initiative directory as what replaced it. (housekeeping)
 
-# GAP: the DESIGN says only "Status: superseded" for the September document. It does not say whether the Status line names what superseded it. The AC is written at that level; naming the superseding initiative is the human's call.
+# Ruled 2026-10-11 by the human: the Status line names the initiative directory that superseded it, so a reader has somewhere to go.
 
 * Definition of Done
 
