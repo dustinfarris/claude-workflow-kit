@@ -25,7 +25,11 @@ Design: [[file:DESIGN.org]]
 - Note taken on [2026-10-11 Sun 17:54] \\
   Implementation clarifies one point the design leaves implicit, without changing it. The templates' Workflow section holds several paragraphs, so "the Workflow paragraph" was read as the brainstorming paragraph: the sentence sits after "starts from SKETCH.org in the initiative directory." and before the Superpowers routing sentence, since that paragraph is where the design session is described. The ~Design system:~ line is its own paragraph after ~Local review:~, separated by a blank line as the template's other declared lines are. For Story 06: bear-cub's CLAUDE.md should take the sentence in the same paragraph. For Story 05 and any later wording change: ~test/hooks_test.sh~ matches the template line exactly against the design's example, so a change to the line's text must change the test with it.
 :END:
-** TODO [[file:stories/story-05-create-prd-and-readme.org][Story 05 — create-prd's hand-off and the README name the prompt skill]]
+** DONE [[file:stories/story-05-create-prd-and-readme.org][Story 05 — create-prd's hand-off and the README name the prompt skill]]
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  Implementation clarifies three points the design leaves implicit, without changing it. create-prd's "when the line exists" is read through §The declared line's both-parts rule: the clause fires only on a line naming both a project and a re-sync command, and tells create-prd to name the skill, not run it. README run step 3 carries the templates' second condition, that the initiative changes what a user sees, and its opening clause now reads "No slash command opens this stage" so it stays true once a skill can open the session. The pipeline table's new row is "Claude Design round", between Idea → PRD and Design brainstorm, and the whole table was realigned to the wider column. For Story 07: the CHANGELOG entry should name all four README touches and the create-prd clause. For Story 06: the bear-cub read-through is where the create-prd hand-off can be heard in a real PRD close, with and without the line.
+:END:
 ** TODO [[file:stories/story-06-bear-cub-adoption.org][Story 06 — bear-cub adopts the line and the sentence, and the kit is read through there]]
 ** TODO [[file:stories/story-07-release.org][Story 07 — CHANGELOG entry and minor version bump]]
 

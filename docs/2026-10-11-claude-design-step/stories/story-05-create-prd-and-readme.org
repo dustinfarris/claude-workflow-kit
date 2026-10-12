@@ -37,19 +37,59 @@ As a human who has just locked a PRD for a UI initiative, I need the hand-off to
 
 * Acceptance Criteria
 
-** [ ] In a repo whose CLAUDE.md declares a ~Design system:~ line, create-prd's step 7 hand-off names ~/workflow-kit:claude-design-prompt~ as the design session's first act. (SC-2)
-** [ ] In a repo without the line, create-prd's step 7 hand-off reads as it does today. (SC-4)
-** [ ] README.org's pipeline table lists ~/workflow-kit:claude-design-prompt~. (SC-2)
-** [ ] README.org's run step 3 names the skill. (SC-2)
-** [ ] README.org's design-iteration paragraph points at the skill. (SC-2)
-** [ ] README.org's install step 3 carries a clause naming the ~Design system:~ line. (SC-5)
+** [X] In a repo whose CLAUDE.md declares a ~Design system:~ line, create-prd's step 7 hand-off names ~/workflow-kit:claude-design-prompt~ as the design session's first act. (SC-2)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  Verified by the story-verifier pass over the final working tree: ~skills/create-prd/SKILL.md:51~ (step 7) carries the clause "If the repo's CLAUDE.md declares a ~Design system:~ line naming both a project and a re-sync command, add one sentence: that session's first act is ~/workflow-kit:claude-design-prompt~ … name it, do not run it." The condition reads the line's both-parts rule from DESIGN.org §The declared line rather than bare existence, which the verifier noted as stricter than the excerpt's wording. The ~test/hooks_test.sh~ checks "create-prd has one numbered hand-off step" and "create-prd hand-off names the prompt skill as the design session's first act, conditional on the Design system: line" passed.
+:END:
+** [X] In a repo without the line, create-prd's step 7 hand-off reads as it does today. (SC-4)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  Verified by the story-verifier pass by reading the diff: step 7's only change is the inserted conditional clause, which closes with "Without such a line, say nothing about it."; the ~/model opus~ reminder, the fresh-session phrasing and the promote-design sentence are untouched, and the STOP at ~skills/create-prd/SKILL.md:55~ is unchanged. The ~test/hooks_test.sh~ checks "create-prd hand-off reads as before when the line is absent", "create-prd names the prompt skill only in the hand-off", "create-prd hand-off still ends on promote-design following the brainstorm" and "create-prd STOP boundary is unchanged and follows the hand-off step" passed.
+:END:
+** [X] README.org's pipeline table lists ~/workflow-kit:claude-design-prompt~. (SC-2)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  Verified by the story-verifier pass: the table under ~* The pipeline~ has a "Claude Design round" row (~README.org:28~) between the Idea → PRD and Design brainstorm rows, naming the skill and the ~Design system:~ line; the table was realigned to the new column width. The ~test/hooks_test.sh~ checks "README pipeline table has one row for the prompt skill", "README pipeline row for the prompt skill sits between Idea → PRD and Design brainstorm" and "README pipeline row for the prompt skill names the Design system: line" passed.
+:END:
+** [X] README.org's run step 3 names the skill. (SC-2)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  Verified by the story-verifier pass: run step 3 (~README.org:50~) says that when CLAUDE.md declares a ~Design system:~ line and the initiative changes what a user sees, the session's first act is ~/workflow-kit:claude-design-prompt~, and that the brainstorm continues on the non-visual decisions while the round runs; its opening clause now reads "No slash command opens this stage" so the step stays truthful. The ~test/hooks_test.sh~ checks "README run step 3 names the prompt skill, conditional on the Design system: line" and "README run step 3 no longer claims the stage has no slash command" passed.
+:END:
+** [X] README.org's design-iteration paragraph points at the skill. (SC-2)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  Verified by the story-verifier pass: the paragraph beginning "Design iteration" (~README.org:40~) ends with one sentence naming ~/workflow-kit:claude-design-prompt~ as what opens a Claude Design round in a repo with the line, "which holds to this placement"; the placement ruling itself is not restated (Technical Notes). The ~test/hooks_test.sh~ check "README design-iteration paragraph points at the prompt skill" passed, and "README names the prompt skill in exactly the table row, run step 3 and the design-iteration paragraph" counts three mentions.
+:END:
+** [X] README.org's install step 3 carries a clause naming the ~Design system:~ line. (SC-5)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  Verified by the story-verifier pass: install step 3 (~README.org:9~) reads "fill in project name, stack, commands, and — if the project will ship a UI — the ~Design system:~ line (the line's own text says how; omit it for a project with no UI)". The ~test/hooks_test.sh~ check "README install step 3 carries a clause naming the Design system: line" passed.
+:END:
 
 * Definition of Done
 
-** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
-** [ ] Tests written and passing for the acceptance criteria in this story
-** [ ] Code follows style guidelines in CLAUDE.md
-** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+** [X] All acceptance criteria have been either met or have had a documented removal or deferral
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  All six Acceptance Criteria above are marked met on the story-verifier's pass; none was removed or deferred.
+:END:
+** [X] Tests written and passing for the acceptance criteria in this story
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  The "create-prd hand-off and README name the prompt skill" block in ~test/hooks_test.sh~ (fourteen checks) was written first and failed eleven checks before the edits; the verifier's run of the script ended "passed: 141  failed: 0". The checks are wording and structure greps over the skill and README, which is what a prose change admits.
+:END:
+** [X] Code follows style guidelines in CLAUDE.md
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  Verified by the story-verifier pass: no hard wrap (each addition is one line), ~=…=~ markup in README.org for skill names and the line, the test additions follow the existing ~check~ pattern, the create-prd STOP is unchanged, and the verifier found no coined term in the new text.
+:END:
+** [X] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:58] \\
+  This repo declares no ~Verify command:~ line; per the ruling below, ~./test/hooks_test.sh~ is the verify. The story-verifier ran it once for the whole pass: "passed: 141  failed: 0".
+:END:
 
 # Ruled 2026-10-11 by the human: the minimal (personal-mvp) block above is this repo's Definition of Done. Its verify item is met by ~./test/hooks_test.sh~ (CLAUDE.md Testing), since this repo declares no ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
 
