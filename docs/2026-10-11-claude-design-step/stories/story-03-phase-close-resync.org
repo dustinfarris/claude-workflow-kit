@@ -48,22 +48,66 @@ As a human closing a batch that changed what a user sees, I need the gate to sho
 
 * Acceptance Criteria
 
-** [ ] At a gate in a repo declaring a ~Design system:~ line, when at least one story in the batch passes the user-stories visual test, phase-close lists what the batch changed that the repo's hand-written design-system text may no longer describe, before the gate record. (SC-3)
-** [ ] phase-close presents that list together with the line's re-sync command, then stops before writing the gate record. (SC-3)
-** [ ] phase-close never edits the repo's design-system text. (SC-3)
-** [ ] On the human's word, the gate record carries the re-sync outcome: re-synced, or deferred by the human with the reason. A re-sync the human did not report as run is never recorded as run. (SC-3)
-** [ ] org-conventions' gate-record format names the re-sync outcome field. (SC-3)
-** [ ] A batch with no story passing the visual test skips the step without mention and its gate record carries no re-sync field; a repo without the line, or with a half-named one, never sees the step, at any weight class. (SC-4)
-** [ ] The step decides a batch's UI-ness with the visual test user-stories already applies, citing it rather than defining a second test. (SC-4)
+** [X] At a gate in a repo declaring a ~Design system:~ line, when at least one story in the batch passes the user-stories visual test, phase-close lists what the batch changed that the repo's hand-written design-system text may no longer describe, before the gate record. (SC-3)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Verifier pass over the final code: ~skills/phase-close/SKILL.md~ step 6 gates on the ~Design system:~ line and on at least one story passing the visual test, and clause (a) lists what the batch changed that the repo's hand-written design-system text may no longer describe; the step precedes the gate record (step 7). ~./test/hooks_test.sh~ cases "phase-close has one numbered step gated on the Design system: line that STOPs" and "re-sync step precedes the gate-record step" ok (115/115).
+:END:
+** [X] phase-close presents that list together with the line's re-sync command, then stops before writing the gate record. (SC-3)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Verifier pass: step 6 clause (b) presents the list with the line's re-sync command and reads "STOP before the gate record"; it states the skill cannot invoke the re-sync and never tries to. Same hooks_test case ok. Dry run against a scratch repo with a full line and a Screens-excerpt story presented the list and stopped.
+:END:
+** [X] phase-close never edits the repo's design-system text. (SC-3)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Verifier pass: step 6 clause (a) reads "the session never edits that text, whose content is the repo's, and this skill audits rather than maintains". hooks_test case "phase-close re-sync step never edits the design-system text" ok.
+:END:
+** [X] On the human's word, the gate record carries the re-sync outcome: re-synced, or deferred by the human with the reason. A re-sync the human did not report as run is never recorded as run. (SC-3)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Verifier pass: step 6 clause (c) records re-synced, or deferred by the human with the reason, and ends "Never record a re-sync that did not run"; step 7 carries it into the gate record. hooks_test case "phase-close never records a re-sync that did not run" ok.
+:END:
+** [X] org-conventions' gate-record format names the re-sync outcome field. (SC-3)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Verifier pass: ~skills/org-conventions/SKILL.md~ Batches and gates, the "Gate record format:" line names the design-system re-sync outcome and its two values. hooks_test cases "gate-record format names the re-sync outcome field" and "re-sync field values" ok.
+:END:
+** [X] A batch with no story passing the visual test skips the step without mention and its gate record carries no re-sync field; a repo without the line, or with a half-named one, never sees the step, at any weight class. (SC-4)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Verifier pass: step 6 skips silently on a missing or half-named line "at every weight class" and a batch with no visual story "skips the step without mention"; step 7 and org-conventions state a skipped batch carries no re-sync field (per the 2026-10-11 ruling). hooks_test cases "skipped silently without a visual story" and "re-sync field is present only when the step ran" ok. Dry run: half-named line, no line, and a full line with only a non-visual story all skipped.
+:END:
+** [X] The step decides a batch's UI-ness with the visual test user-stories already applies, citing it rather than defining a second test. (SC-4)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Verifier pass: step 6 applies "the test user-stories applies for its visual review item" (~skills/user-stories/SKILL.md:82~), restating it in a parenthetical and adding "do not define a second one". hooks_test case "re-sync step cites user-stories' visual test" ok.
+:END:
 
 # Ruled 2026-10-11 by the human: a gate record for a batch that skips the step leaves the re-sync field out. org-conventions states the field as present only when the step ran.
 
 * Definition of Done
 
-** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
-** [ ] Tests written and passing for the acceptance criteria in this story
-** [ ] Code follows style guidelines in CLAUDE.md
-** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+** [X] All acceptance criteria have been either met or have had a documented removal or deferral
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  All seven Acceptance Criteria met on the verifier's single pass; no deferral or removal.
+:END:
+** [X] Tests written and passing for the acceptance criteria in this story
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Nine new cases in ~test/hooks_test.sh~ (section "design-system re-sync at the gate"), written red first, then green; full script 115 passed, 0 failed.
+:END:
+** [X] Code follows style guidelines in CLAUDE.md
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Verifier pass: no hard-wrapped prose added, markdown kept for SKILL.md files, test additions follow the existing ~check~ pattern, verbatim crown jewels and STOP boundaries untouched, no weight-class condition added, "drift list" named only after the rule it compresses.
+:END:
+** [X] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Per the 2026-10-11 ruling this item is ~./test/hooks_test.sh~: run once by the verifier, 115 passed, 0 failed.
+:END:
 
 # Ruled 2026-10-11 by the human: the minimal (personal-mvp) block above is this repo's Definition of Done. Its verify item is met by ~./test/hooks_test.sh~ (CLAUDE.md Testing), since this repo declares no ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
 
@@ -76,4 +120,5 @@ As a human closing a batch that changed what a user sees, I need the gate to sho
 - Invariant "Weight class stays the amplitude knob": the step is gated on the line, which every weight class can omit (D3). Do not add a weight-class condition.
 - Invariant "Conversation-born terms don't ship": "drift list" is a session term. If the skill uses it, the step first states what the list holds.
 - phase-close cannot invoke ~/design-sync~ or the ~DesignSync~ tool (D2). The step only presents the command; it never tries to run it.
+- Deferred discovery: ~docs/wontdo.org:38~ says "phase-close step 7 writes retro.org"; with the re-sync step inserted, retro is step 8. Historical entry; act only if step numbers in that file are meant to stay current.
 - Behavior is proven by a dry run of phase-close's new step against a batch with and without a visual story; the live confirmation at a bear-cub gate is flagged in Story 06.

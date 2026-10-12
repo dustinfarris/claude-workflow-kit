@@ -15,7 +15,11 @@ Design: [[file:DESIGN.org]]
   Implementation clarifies three points the design leaves implicit, without changing it. A repo with no ~PLAN.org~ at all is the ordinary case, a round before user-stories, not a STOP. D-numbers appear in the chat list the human answers, while the prompt itself carries each decision in words only, which follows from the no-file-paths rule for an agent without the repo. Step 2's two STOPs each name what to tell the human, as step 1's does. For Story 06: the scratch-repo dry run never exercised the DESIGN.org-present branch (a between-batch round) or a repo with no ~Local review:~ line, where the prompt must omit the frame; the bear-cub read-through is the place to watch both.
 :END:
 ** DONE [[file:stories/story-02-handoff-standing.org][Story 02 — Claude Design handoffs and canvases are scratch, and the September design is superseded]]
-** TODO [[file:stories/story-03-phase-close-resync.org][Story 03 — The batch gate brings the design-system re-sync to the human and records the outcome]]
+** DONE [[file:stories/story-03-phase-close-resync.org][Story 03 — The batch gate brings the design-system re-sync to the human and records the outcome]]
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:49] \\
+  Implementation clarifies two points the design leaves implicit, without changing it. The re-sync is phase-close step 6, so the gate record, retro, and summary renumber to steps 7, 8, and 9, and step 3's cross-reference now names step 7; Story 07's CHANGELOG entry should mention the renumbering. The step names the repo's hand-written design-system text as the prose the declared re-sync command sends to the project alongside the compiled assets (a conventions header, notes), and restates the ~Design system:~ line's form and both-parts rule, as the prompt skill does, because Story 04's template line is not something phase-close can point at. For Story 06: the scratch dry run covered a full line with a visual story, a half-named line, no line, and a batch with no visual story; the human's three acts at a real gate (run the re-sync, approve its plan prompt, report the outcome) are only confirmable at a bear-cub gate.
+:END:
 ** TODO [[file:stories/story-04-template-line-and-sentence.org][Story 04 — Both CLAUDE.md templates carry the Design system line and the Workflow sentence]]
 ** TODO [[file:stories/story-05-create-prd-and-readme.org][Story 05 — create-prd's hand-off and the README name the prompt skill]]
 ** TODO [[file:stories/story-06-bear-cub-adoption.org][Story 06 — bear-cub adopts the line and the sentence, and the kit is read through there]]
@@ -24,3 +28,6 @@ Design: [[file:DESIGN.org]]
 * Deferred
 
 # Out-of-scope discoveries land here during implementation instead of being fixed inline. Swept into the repo-level docs/backlog.org at the batch gate, copied forward with their file pointers and act-only-if conditions; this section stays as written.
+
+** Phase-close step number cited in docs/wontdo.org
+~docs/wontdo.org:38~ says "phase-close step 7 writes retro.org"; Story 03 inserted the re-sync step, so retro is now step 8. Historical entry. Act only if step numbers in that file are meant to stay current.
