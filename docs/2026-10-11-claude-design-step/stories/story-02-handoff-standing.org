@@ -29,19 +29,51 @@ As a later session reading the document chain cold, I need the conventions to sa
 
 # Ruled 2026-10-11 by the human: this story is kit housekeeping outside the PRD's Success Criteria. D4 settles no criterion, and its ACs carry no SC citation.
 
-** [ ] org-conventions' Document chain & version control section states that a Claude Design handoff bundle, and any Claude Design or Artifact canvas, is scratch: outside git, editable after the fact, and cited by no chain document as something to follow. The rule sits outside every verbatim block. (housekeeping)
-** [ ] The same section states that the brainstorm spec records each adopted visual decision as prose complete enough to implement from without the bundle, and that a durable document may name a handoff as provenance but never as a dependency. (housekeeping)
-** [ ] promote-design's step 5 scrub patterns include ~claude.ai/~ URLs. (housekeeping)
-** [ ] The 2026-09-20 Claude Design in brainstorm design document's Status line reads superseded and names the ~docs/2026-10-11-claude-design-step/~ initiative directory as what replaced it. (housekeeping)
+** [X] org-conventions' Document chain & version control section states that a Claude Design handoff bundle, and any Claude Design or Artifact canvas, is scratch: outside git, editable after the fact, and cited by no chain document as something to follow. The rule sits outside every verbatim block. (housekeeping)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:44] \\
+  Verified by the verifier: the new bullet is ~skills/org-conventions/SKILL.md~ line 33, inside Document chain & version control, and the diff for that file is a single added line between the brainstorm-spec bullet and the SKETCH.org bullet, so no verbatim block and no neighboring bullet was touched. Test "org-conventions version-control section states handoff bundles and canvases are scratch" in ~test/hooks_test.sh~ passes, and was red before the edit.
+:END:
+** [X] The same section states that the brainstorm spec records each adopted visual decision as prose complete enough to implement from without the bundle, and that a durable document may name a handoff as provenance but never as a dependency. (housekeeping)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:44] \\
+  Verified by the verifier: the same bullet carries both sentences, with the design's parenthetical "as D-entries do now" written as "as Decision Log entries do" so the convention does not date. Test "org-conventions version-control section: provenance, never a dependency" passes, and was red before the edit.
+:END:
+** [X] promote-design's step 5 scrub patterns include ~claude.ai/~ URLs. (housekeeping)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:44] \\
+  Verified by the verifier: ~skills/promote-design/SKILL.md~ step 5 now greps for "spec §", "brainstorm", "SKETCH", "claude.ai/", and the spec filename pattern, in the same form as the existing patterns, with no restatement of the rule. Test "promote-design step 5 scrubs claude.ai/ URLs" passes, and was red before the edit.
+:END:
+** [X] The 2026-09-20 Claude Design in brainstorm design document's Status line reads superseded and names the ~docs/2026-10-11-claude-design-step/~ initiative directory as what replaced it. (housekeeping)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:44] \\
+  Verified by the verifier: line 4 of ~docs/2026-09-20-claude-design-in-brainstorm-design.org~ begins "Status: superseded by the initiative in ~docs/2026-10-11-claude-design-step/~". The verifier observed that the line's further claim, that the bear-cub trial did not run in the form described, was not backed by anything it read; DESIGN.org's Problem section (the September design "did not survive contact", its canvas tried once and deleted) backs it, so the line stands. Test "September Claude Design doc Status reads superseded and names the initiative directory" passes, and was red before the edit.
+:END:
 
 # Ruled 2026-10-11 by the human: the Status line names the initiative directory that superseded it, so a reader has somewhere to go.
 
 * Definition of Done
 
-** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
-** [ ] Tests written and passing for the acceptance criteria in this story
-** [ ] Code follows style guidelines in CLAUDE.md
-** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+** [X] All acceptance criteria have been either met or have had a documented removal or deferral
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:44] \\
+  Verified by the verifier's single pass: all four Acceptance Criteria met, none removed or deferred.
+:END:
+** [X] Tests written and passing for the acceptance criteria in this story
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:44] \\
+  Verified by the verifier: four new checks under the heading "Claude Design handoff standing" in ~test/hooks_test.sh~, one per Acceptance Criteria item, written before the edits (suite reported passed 102, failed 4) and green after (passed 106, failed 0).
+:END:
+** [X] Code follows style guidelines in CLAUDE.md
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:44] \\
+  Verified by the verifier: the new bullet and the Status line are single unwrapped lines matching their neighbors' form; the verbatim blocks (LOGBOOK format, Decision Log and Advisories specs, paired invariants) show no diff hunks; the rule lives only in org-conventions, promote-design gaining a pattern and not a restatement; no coined term, since "handoff bundle" and "canvas" come from the Design excerpt.
+:END:
+** [X] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:44] \\
+  Verified: this repo declares no ~Verify command:~ line; per the human's ruling in this story, ~./test/hooks_test.sh~ is the verify command. The verifier ran it once: exit 0, passed 106, failed 0.
+:END:
 
 # Ruled 2026-10-11 by the human: the minimal (personal-mvp) block above is this repo's Definition of Done. Its verify item is met by ~./test/hooks_test.sh~ (CLAUDE.md Testing), since this repo declares no ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
 
