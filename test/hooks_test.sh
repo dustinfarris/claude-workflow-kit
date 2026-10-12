@@ -185,6 +185,7 @@ for pair in \
   "skills/user-stories/SKILL.md=opus" \
   "skills/update-design/SKILL.md=opus" \
   "skills/phase-close/SKILL.md=opus" \
+  "skills/claude-design-prompt/SKILL.md=opus" \
   "agents/story-verifier.md=opus" \
   "agents/skeptic-reviewer.md=opus"; do
   rel="${pair%%=*}"; want="${pair##*=}"
