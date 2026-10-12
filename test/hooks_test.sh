@@ -314,6 +314,30 @@ check "promote-design step 6 scrubs claude.ai/ URLs" "$n" 1
 n="$(grep -c '^Status: superseded.*2026-10-11-claude-design-step/' "$ROOT/docs/2026-09-20-claude-design-in-brainstorm-design.org" | tr -d ' ')"
 check "September Claude Design doc Status reads superseded and names the initiative directory" "$n" 1
 
+echo "== design-system re-sync at the gate (phase-close step, org-conventions gate-record field) =="
+pc="$ROOT/skills/phase-close/SKILL.md"
+n="$(grep -c '^[0-9]*\. .*Design system:.*STOP' "$pc" | tr -d ' ')"
+check "phase-close has one numbered step gated on the Design system: line that STOPs" "$n" 1
+resync_step="$(grep '^[0-9]*\. .*Design system:.*STOP' "$pc")"
+gate_step="$(grep '^[0-9]*\. .*gate record on the batch heading' "$pc")"
+r="${resync_step%%.*}"; g="${gate_step%%.*}"
+check "phase-close re-sync step precedes the gate-record step" "$(( ${r:-0} > 0 && ${r:-0} < ${g:-0} ))" 1
+n="$(printf '%s\n' "$resync_step" | grep -c 'never edits' | tr -d ' ')"
+check "phase-close re-sync step never edits the design-system text" "$n" 1
+n="$(printf '%s\n' "$resync_step" | grep -c -i 'user-stories.*Screens.*styling' | tr -d ' ')"
+check "phase-close re-sync step cites user-stories' visual test" "$n" 1
+n="$(printf '%s\n' "$resync_step" | grep -c 'skips the step without mention' | tr -d ' ')"
+check "phase-close re-sync step is skipped silently without a visual story" "$n" 1
+n="$(grep -c 'Never record a re-sync that did not run' "$pc" | tr -d ' ')"
+check "phase-close never records a re-sync that did not run" "$n" 1
+bg_section="$(awk '/^## Batches and gates/{f=1;next} /^## /{f=0} f' "$ROOT/skills/org-conventions/SKILL.md")"
+n="$(printf '%s\n' "$bg_section" | grep -c 'Gate record format:.*re-sync outcome' | tr -d ' ')"
+check "org-conventions gate-record format names the re-sync outcome field" "$n" 1
+n="$(printf '%s\n' "$bg_section" | grep -c 're-synced, or deferred' | tr -d ' ')"
+check "org-conventions re-sync field values: re-synced, or deferred with the reason" "$n" 1
+n="$(printf '%s\n' "$bg_section" | grep -c -i 'only when .*step ran\|absent when the step did not run' | tr -d ' ')"
+check "org-conventions re-sync field is present only when the step ran" "$n" 1
+
 echo "== no 'Changelog' stragglers in skills/templates/project-setup =="
 strays="$(grep -rl -e Changelog -e changelog "$ROOT/skills" "$ROOT/templates" "$ROOT/project-setup" 2>/dev/null | wc -l | tr -d ' ')"
 check "no Changelog/changelog strings" "$strays" 0
