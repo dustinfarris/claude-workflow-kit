@@ -20,7 +20,11 @@ Design: [[file:DESIGN.org]]
 - Note taken on [2026-10-11 Sun 17:49] \\
   Implementation clarifies two points the design leaves implicit, without changing it. The re-sync is phase-close step 6, so the gate record, retro, and summary renumber to steps 7, 8, and 9, and step 3's cross-reference now names step 7; Story 07's CHANGELOG entry should mention the renumbering. The step names the repo's hand-written design-system text as the prose the declared re-sync command sends to the project alongside the compiled assets (a conventions header, notes), and restates the ~Design system:~ line's form and both-parts rule, as the prompt skill does, because Story 04's template line is not something phase-close can point at. For Story 06: the scratch dry run covered a full line with a visual story, a half-named line, no line, and a batch with no visual story; the human's three acts at a real gate (run the re-sync, approve its plan prompt, report the outcome) are only confirmable at a bear-cub gate.
 :END:
-** TODO [[file:stories/story-04-template-line-and-sentence.org][Story 04 — Both CLAUDE.md templates carry the Design system line and the Workflow sentence]]
+** DONE [[file:stories/story-04-template-line-and-sentence.org][Story 04 — Both CLAUDE.md templates carry the Design system line and the Workflow sentence]]
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:54] \\
+  Implementation clarifies one point the design leaves implicit, without changing it. The templates' Workflow section holds several paragraphs, so "the Workflow paragraph" was read as the brainstorming paragraph: the sentence sits after "starts from SKETCH.org in the initiative directory." and before the Superpowers routing sentence, since that paragraph is where the design session is described. The ~Design system:~ line is its own paragraph after ~Local review:~, separated by a blank line as the template's other declared lines are. For Story 06: bear-cub's CLAUDE.md should take the sentence in the same paragraph. For Story 05 and any later wording change: ~test/hooks_test.sh~ matches the template line exactly against the design's example, so a change to the line's text must change the test with it.
+:END:
 ** TODO [[file:stories/story-05-create-prd-and-readme.org][Story 05 — create-prd's hand-off and the README name the prompt skill]]
 ** TODO [[file:stories/story-06-bear-cub-adoption.org][Story 06 — bear-cub adopts the line and the sentence, and the kit is read through there]]
 ** TODO [[file:stories/story-07-release.org][Story 07 — CHANGELOG entry and minor version bump]]

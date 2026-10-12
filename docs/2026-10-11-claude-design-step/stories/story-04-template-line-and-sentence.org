@@ -47,17 +47,49 @@ As a person setting up a new repo that will ship a UI, I need the CLAUDE.md temp
 
 * Acceptance Criteria
 
-** [ ] Both CLAUDE.md templates carry the optional ~Design system:~ line beside ~Local review:~, in the wording of the excerpt's example. (SC-5, SC-4)
-** [ ] The line's text tells a person to establish a design system with ~/design-sync~ or point at an existing claude.ai/design design-system project, and to omit the line when the project has no UI. (SC-5)
-** [ ] Both templates' Workflow paragraph carries one sentence saying that when CLAUDE.md declares a ~Design system:~ line and the initiative changes what a user sees, the design session opens with ~/workflow-kit:claude-design-prompt~, visual decisions wait for the handoff, and the Superpowers visual companion is declined in favor of Claude Design. (SC-2)
-** [ ] A repo filled from either template that omits the line reads no new instruction it must act on. (SC-4)
+** [X] Both CLAUDE.md templates carry the optional ~Design system:~ line beside ~Local review:~, in the wording of the excerpt's example. (SC-5, SC-4)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:53] \\
+  Verified by the story-verifier pass over the final working tree: the line is ~project-setup/CLAUDE.md.mvp:15~ and ~project-setup/CLAUDE.md.workgrade:15~, the paragraph directly after ~Local review:~ at line 13 in both. The ~test/hooks_test.sh~ checks "carries exactly one Design system: line", "is the paragraph directly after Local review:", "reads as the design's example" (an exact string match against the excerpt's example) and "Design system: line is identical in both templates" all passed.
+:END:
+** [X] The line's text tells a person to establish a design system with ~/design-sync~ or point at an existing claude.ai/design design-system project, and to omit the line when the project has no UI. (SC-5)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:53] \\
+  Verified by the story-verifier pass: the line at line 15 of each template reads "establish a design system by running /design-sync, or point at an existing claude.ai/design design-system project, and fill this line; omit it when the project has no UI"; the exact-match test in ~test/hooks_test.sh~ passed for both templates.
+:END:
+** [X] Both templates' Workflow paragraph carries one sentence saying that when CLAUDE.md declares a ~Design system:~ line and the initiative changes what a user sees, the design session opens with ~/workflow-kit:claude-design-prompt~, visual decisions wait for the handoff, and the Superpowers visual companion is declined in favor of Claude Design. (SC-2)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:53] \\
+  Verified by the story-verifier pass: the sentence closes the brainstorming paragraph of ~## Workflow~ (line 25 of each template) and reads as the excerpt states, with ~Design system:~ and ~/workflow-kit:claude-design-prompt~ in backticks. The ~test/hooks_test.sh~ checks "Workflow section has one conditional sentence opening the design session with the prompt skill", "names the prompt skill only in that sentence" and "Workflow sentence is identical in both templates" passed.
+:END:
+** [X] A repo filled from either template that omits the line reads no new instruction it must act on. (SC-4)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:53] \\
+  Verified by the story-verifier pass by reading the diff: the only additions are the ~Design system:~ line itself and the Workflow sentence, and the sentence opens with "When CLAUDE.md declares a ~Design system:~ line", so it binds nothing in a repo that omits the line. The sentence's mention of the line is in backticks and mid-line, so it cannot be misread as the declaration. No filled-in template was run; the evidence is the diff plus the placement and wording tests.
+:END:
 
 * Definition of Done
 
-** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
-** [ ] Tests written and passing for the acceptance criteria in this story
-** [ ] Code follows style guidelines in CLAUDE.md
-** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+** [X] All acceptance criteria have been either met or have had a documented removal or deferral
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:53] \\
+  All four Acceptance Criteria above are marked met on the story-verifier's pass; none was removed or deferred.
+:END:
+** [X] Tests written and passing for the acceptance criteria in this story
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:53] \\
+  Verified by the story-verifier pass: the section "CLAUDE.md templates: Design system line and Workflow sentence (both templates, together)" in ~test/hooks_test.sh~ (lines 252–271) holds twelve checks covering AC 1–3 and the identical-in-both-templates rule; it was written before the template edits and failed ten checks, and all twelve pass on the final tree.
+:END:
+** [X] Code follows style guidelines in CLAUDE.md
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:54] \\
+  Verified by the story-verifier pass against the repo CLAUDE.md: the two templates changed together (Layout) and differ only in their five pre-existing lines; the additions are unwrapped single lines; no skill, hook, or conventions file was touched, so the single-source-of-truth and verbatim invariants are untouched. ~project-setup/copy-in-settings.json~ needs no change: ~hooks/hooks.json~ is unchanged and neither file mentions the design system or the prompt skill.
+:END:
+** [X] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 17:54] \\
+  This repo declares no ~Verify command:~ line; per the ruling below, ~./test/hooks_test.sh~ is the verify command. The story-verifier ran it once for the whole pass: "passed: 127  failed: 0", exit code 0.
+:END:
 
 # Ruled 2026-10-11 by the human: the minimal (personal-mvp) block above is this repo's Definition of Done. Its verify item is met by ~./test/hooks_test.sh~ (CLAUDE.md Testing), since this repo declares no ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
 
