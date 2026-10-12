@@ -19,16 +19,44 @@ As a consuming repo updating the plugin, I need a CHANGELOG entry and a new mino
 
 # Ruled 2026-10-11 by the human: the release stays a story in this batch as kit housekeeping outside the PRD's Success Criteria, because it carries the bear-cub read-through fixes into the CHANGELOG.
 
-** [ ] ~.claude-plugin/plugin.json~ carries the next minor version after 0.9.6. (housekeeping)
-** [ ] CHANGELOG.org carries a newest-first heading for that version dated the release day, whose entry names the new skill, the ~Design system:~ line, the phase-close step, the handoff standing rule, the create-prd and README changes, and the superseded September design, each with its rationale. (housekeeping)
-** [ ] The entry carries the rationale for each fix made from Story 06's bear-cub read-through. (housekeeping)
+** [X] ~.claude-plugin/plugin.json~ carries the next minor version after 0.9.6. (housekeeping)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:15] \\
+  Verified by the story-verifier: ~.claude-plugin/plugin.json~ line 3 reads ="version": "0.10.0"=, the next minor after 0.9.6, and the new check in ~test/hooks_test.sh~ (release section) passed: =ok: plugin.json version (0.10.0) is the newest CHANGELOG heading (0.10.0)=. The version appears in no other file.
+:END:
+** [X] CHANGELOG.org carries a newest-first heading for that version dated the release day, whose entry names the new skill, the ~Design system:~ line, the phase-close step, the handoff standing rule, the create-prd and README changes, and the superseded September design, each with its rationale. (housekeeping)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:15] \\
+  Verified by the story-verifier reading the entry text: ~CHANGELOG.org~ line 3 is =* 0.10.0 — [2026-10-11]=, above 0.9.6; the heading-form check in ~test/hooks_test.sh~ passed. The entry carries one paragraph each for the prompt skill (pinned opus), the ~Design system:~ line and Workflow sentence, the phase-close step 6 with the gate-record field and the renumbering to 7, 8, 9, the handoff standing rule with the promote-design scrub pattern, the create-prd clause and the four README touches, and the superseded September design, each with its rationale from DESIGN §What bear-cub's record shows; an opening paragraph names the cost (a new skill, a model pin, a pin-table row).
+:END:
+** [X] The entry carries the rationale for each fix made from Story 06's bear-cub read-through. (housekeeping)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:15] \\
+  Verified by the story-verifier: the entry's "Two fixes from the bear-cub read-through" paragraph names both fixes recorded in Story 06's Plan LOGBOOK entry with their rationale: the prompt skill's step 3 reading any record CLAUDE.md names as binding and listing a ruling without a D-number by its heading (the badge-tap ruling that lives only in bear-cub's ~docs/design-language.org~), and phase-close step 6's example naming the text the re-sync sends rather than ~.design-sync/NOTES.md~. It also names bear-cub's adoption commit 8f9a054 and the streaks-gate evidence. The verifier checked the entry's descriptions against the entry, not against the skill files; those files were verified at Story 06's close-out (commit 448eba7).
+:END:
 
 * Definition of Done
 
-** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
-** [ ] Tests written and passing for the acceptance criteria in this story
-** [ ] Code follows style guidelines in CLAUDE.md
-** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+** [X] All acceptance criteria have been either met or have had a documented removal or deferral
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:15] \\
+  All three Acceptance Criteria items above are marked met on the verifier's pass; none was removed or deferred.
+:END:
+** [X] Tests written and passing for the acceptance criteria in this story
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:15] \\
+  Verified by the story-verifier: ~test/hooks_test.sh~ gains a release section with two checks, the plugin version equals the newest CHANGELOG heading and that heading has the =* X.Y.Z — [YYYY-MM-DD]= form; both were red after the bump alone and passed in the full run (146/146). The entry's prose content (criteria 2 and 3) has no automated test and was verified by reading.
+:END:
+** [X] Code follows style guidelines in CLAUDE.md
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:15] \\
+  Verified by the story-verifier reading the diff: org format, each CHANGELOG paragraph one unwrapped line, the heading form from CLAUDE.md Iteration loop, the version kept only in ~plugin.json~, ~code~ and =verbatim= markup per the inline rule. The verifier ran no lint beyond ~./test/hooks_test.sh~, which includes the frontmatter and JSON lints.
+:END:
+** [X] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:15] \\
+  Verified by the story-verifier running ~./test/hooks_test.sh~ once for the whole pass, this repo's verify command per the ruling below: exit 0, =passed: 146  failed: 0=.
+:END:
 
 # Ruled 2026-10-11 by the human: the minimal (personal-mvp) block above is this repo's Definition of Done. Its verify item is met by ~./test/hooks_test.sh~ (CLAUDE.md Testing), since this repo declares no ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
 
