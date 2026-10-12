@@ -36,6 +36,13 @@ for j in "$ROOT/hooks/hooks.json" "$ROOT/.claude-plugin/plugin.json" "$ROOT/.cla
   if jq empty "$j" 2>/dev/null; then check "valid JSON $(basename "$j")" 0 0; else check "valid JSON $(basename "$j")" 1 0; fi
 done
 
+echo "== release: plugin version matches the newest CHANGELOG heading =="
+plugin_version="$(jq -r .version "$ROOT/.claude-plugin/plugin.json")"
+changelog_version="$(grep -m1 -E '^\* [0-9]+\.[0-9]+\.[0-9]+ ' "$ROOT/CHANGELOG.org" | sed -E 's/^\* ([0-9]+\.[0-9]+\.[0-9]+) .*/\1/')"
+check "plugin.json version ($plugin_version) is the newest CHANGELOG heading ($changelog_version)" "$changelog_version" "$plugin_version"
+n="$(grep -c -E "^\* $(printf '%s' "$plugin_version" | sed 's/\./\\./g') — \[[0-9]{4}-[0-9]{2}-[0-9]{2}\]\$" "$ROOT/CHANGELOG.org" | tr -d ' ')"
+check "newest CHANGELOG heading has the form '* X.Y.Z — [YYYY-MM-DD]'" "$n" 1
+
 echo "== prd-lock: file tools =="
 check "Edit PRD.org blocked"        "$(hook_exit prd-lock.sh '{"tool_name":"Edit","tool_input":{"file_path":"/repo/PRD.org"}}')" 2
 check "Write PRD.org blocked"       "$(hook_exit prd-lock.sh '{"tool_name":"Write","tool_input":{"file_path":"PRD.org"}}')" 2
