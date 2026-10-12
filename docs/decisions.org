@@ -37,3 +37,10 @@ A Claude Design handoff bundle, and any Claude Design or Artifact canvas, is scr
 :END:
 
 The kit adds neither a check that lists every literal and every contradicted decision in a returned handoff bundle, nor a check of design-system freshness when the prompt is written. Adaptation is the repo's own ruling and the brainstorm already does it; the gate step keeps the design project current, and the first round after adoption runs one re-sync by hand. Rejected: adding both now — useful, but unjustified until there is a recorded miss. Revive the intake check only if a retro records an adaptation miss the prompt's content rules did not prevent. → claude-design-step/Out of Scope for This Design.
+
+* D6 (2026-10-11) — The decided list draws on every record CLAUDE.md names as binding for what the UI shows
+:PROPERTIES:
+:CUSTOM_ID: d6
+:END:
+
+The prompt skill's decided list is built from ~docs/decisions.org~ and any further record the repo's CLAUDE.md names as binding for what the UI shows; a ruling there that carries no D-number is listed by its own heading. Found in the bear-cub read-through: the one conflict the streaks design session caught before prompting, a sketched entry point against a ruling that the points badge's tap stays unbound, lives in bear-cub's ~docs/design-language.org~, which its CLAUDE.md names as binding, and has no D-entry; a skill reading only the decision log would have let the prompt contradict it. Rejected: reading ~docs/decisions.org~ alone and expecting a repo to mint a D-entry for every visual ruling — the kit's own decision-log scope, and the simplest read, but it asks an existing repo to restructure its records before the skill is of any use, and the miss is silent. → claude-design-step/Key Behaviors / The prompt skill.

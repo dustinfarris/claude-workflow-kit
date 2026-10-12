@@ -35,19 +35,51 @@ As the human whose bear-cub practice this initiative names, I need bear-cub's CL
 
 * Acceptance Criteria
 
-** [ ] bear-cub's CLAUDE.md declares a ~Design system:~ line naming the "Bear Cub" claude.ai/design project and its re-sync command, and carries the Workflow sentence from the templates, in one change. (SC-2)
-** [ ] The opening of streaks-and-stats, bear-cub's most recent UI initiative, is read against ~/workflow-kit:claude-design-prompt~, and any friction found is fixed in the kit with its rationale held for the CHANGELOG entry. (SC-1, SC-2)
-** [ ] phase-close's new step is read against streaks-and-stats' gated batch, with friction handled the same way. (SC-3)
-** [ ] The live confirmation at bear-cub's next UI initiative, its opening and its gate, is recorded as a follow-up under PLAN.org's Deferred section. (SC-2, SC-3)
+** [X] bear-cub's CLAUDE.md declares a ~Design system:~ line naming the "Bear Cub" claude.ai/design project and its re-sync command, and carries the Workflow sentence from the templates, in one change. (SC-2)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:09] \\
+  Verifier read bear-cub commit ~8f9a054~ (~git show~): it touches only ~CLAUDE.md~, adding ~Design system: claude.ai/design project "Bear Cub" via /design-sync (tokens-only, per .design-sync/NOTES.md)~ as the paragraph after ~Local review:~, character-identical to the excerpt's example, and the Workflow sentence in the brainstorming paragraph, word-identical to ~project-setup/CLAUDE.md.mvp~. ~.design-sync/NOTES.md~ exists (3537 bytes). One signed commit, bear-cub tree clean.
+:END:
+** [X] The opening of streaks-and-stats, bear-cub's most recent UI initiative, is read against ~/workflow-kit:claude-design-prompt~, and any friction found is fixed in the kit with its rationale held for the CHANGELOG entry. (SC-1, SC-2)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:09] \\
+  Read against the streaks design session's transcript (bear-cub, 2026-10-09 22:54): the human asked for the Claude Design prompt in the first message, the skill's trigger. The one conflict that session caught (the SKETCH's badge-tap entry point against the badge's tap staying unbound) lives in bear-cub ~docs/design-language.org:39~, named binding by bear-cub's CLAUDE.md and carrying no D-entry; step 3 read only ~docs/decisions.org~ and would have missed it. Fix in ~skills/claude-design-prompt/SKILL.md~ step 3: read any further record CLAUDE.md names as binding for what the UI shows, list from those records, and name a ruling without a D-number by its heading. Verifier confirmed the edit is generic, coins no term, and leaves the STOP, the one question and the two lists untouched; ~test/hooks_test.sh~ gained two checks on the phrases, green. Rationale is in the implement turn's report for update-design and Story 07.
+:END:
+** [X] phase-close's new step is read against streaks-and-stats' gated batch, with friction handled the same way. (SC-3)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:09] \\
+  Read against bear-cub ~docs/2026-10-09-streaks-and-stats/PLAN.org~'s gate record and ~.design-sync/~: both gates hold (stories 04–06 excerpt Screens content). The step's example "(a conventions header, notes)" pointed at ~.design-sync/NOTES.md~, which ~/design-sync~ never sends; ~config.json~ names ~conventions.md~ as the header and ~build.mjs~ renders ~docs/design-language.org~ as the guide. Fix in ~skills/phase-close/SKILL.md~ step 6: a conventions header and a rendered guide, what the command's configuration names as sent, not operator notes kept beside it. Verifier confirmed the two gates, the STOP before the gate record and step 7 are unchanged; one new ~test/hooks_test.sh~ check on the phrase, green.
+:END:
+** [X] The live confirmation at bear-cub's next UI initiative, its opening and its gate, is recorded as a follow-up under PLAN.org's Deferred section. (SC-2, SC-3)
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:09] \\
+  Verifier read the new last entry under PLAN.org's Deferred section, "Live confirmation of the prompt skill and the gate step at bear-cub's next UI initiative": it names the opening (the one question, the decided list, the ~Local review:~ frame), the gate (the drift list against ~conventions.md~, the human's three acts, the re-sync field), the two unexercised branches, and an act-only-when condition.
+:END:
 
 # Ruled 2026-10-11 by the human: the DESIGN's Testing bullet names the next bear-cub UI initiative, which has not started. The read-through runs now against streaks-and-stats, this story closes on it, and the live confirmation waits as a follow-up for bear-cub's next UI gate. Story 07's bump does not wait for that gate.
 
 * Definition of Done
 
-** [ ] All acceptance criteria have been either met or have had a documented removal or deferral
-** [ ] Tests written and passing for the acceptance criteria in this story
-** [ ] Code follows style guidelines in CLAUDE.md
-** [ ] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+** [X] All acceptance criteria have been either met or have had a documented removal or deferral
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:09] \\
+  All four Acceptance Criteria marked met above on the verifier's single pass; none deferred or removed.
+:END:
+** [X] Tests written and passing for the acceptance criteria in this story
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:09] \\
+  ~test/hooks_test.sh~ section "bear-cub read-through" adds three checks matching the two skill edits' exact phrases; verifier confirmed they fail if the phrases are removed. Full run: 144 passed, 0 failed.
+:END:
+** [X] Code follows style guidelines in CLAUDE.md
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:09] \\
+  Verifier: SKILL.md files stay markdown, PLAN.org org, no hard-wrapping, no STOP boundary changed, no coined term, no new ceremony; the bear-cub commit uses the Doom type vocabulary and footer trailers.
+:END:
+** [X] The repo's declared ~Verify command:~ (CLAUDE.md; default ~mix format --check-formatted~ and ~mix test~) passes without errors
+:LOGBOOK:
+- Note taken on [2026-10-11 Sun 18:09] \\
+  Per the human's ruling below, ~./test/hooks_test.sh~ is this repo's verify command; the verifier ran it once from the repo root: ~passed: 144  failed: 0~, exit 0.
+:END:
 
 # Ruled 2026-10-11 by the human: the minimal (personal-mvp) block above is this repo's Definition of Done. Its verify item is met by ~./test/hooks_test.sh~ (CLAUDE.md Testing), since this repo declares no ~Verify command:~ line. No visual review item: this repo declares no ~Local review:~ line.
 

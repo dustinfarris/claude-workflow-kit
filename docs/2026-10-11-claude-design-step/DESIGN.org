@@ -58,7 +58,7 @@ Pinned ~model: opus~. Description, pushy: use at the opening of a design session
 
 1. Read the ~Design system:~ line. Absent or half-named: say the repo declares no design system and STOP.
 2. Resolve the active initiative. No ~PRD.org~ (a draft only, or nothing): STOP — the problem and scope are not settled (SC-1). An open batch in PLAN.org: STOP — a design round runs before user-stories or between batches (README.org); finish or gate the batch first.
-3. Read PRD.org, the ~Local review:~ line, and ~docs/decisions.org~; then DESIGN.org if it exists (a between-batch round), otherwise SKETCH.org. Once DESIGN.org exists, SKETCH.org is never read: DESIGN.org superseded it, and the sketch is kept only as a historical record. From the decisions, list the shipped decisions about what the UI shows that this initiative's screens touch, and ask the human one question: which of these, if any, this round reopens.
+3. Read PRD.org, the ~Local review:~ line, ~docs/decisions.org~, and any further record CLAUDE.md names as binding for what the UI shows ([[file:../decisions.org::#d6][D6]]); then DESIGN.org if it exists (a between-batch round), otherwise SKETCH.org. Once DESIGN.org exists, SKETCH.org is never read: DESIGN.org superseded it, and the sketch is kept only as a historical record. From those records, list the shipped decisions about what the UI shows that this initiative's screens touch, a ruling with no D-number listed by its heading, and ask the human one question: which of these, if any, this round reopens.
 4. Write the prompt in chat as one fenced block for pasting into a Claude Design session on the declared project. It carries, in words the Claude Design agent can act on without the repo:
    - the problem and the outcomes in user terms, restated from the PRD (no SC numbers, no file paths);
    - what is out of scope;
@@ -143,3 +143,9 @@ Decisions for this initiative: [[file:../decisions.org]]
 # (deleted) at gates once no reader could plausibly reintroduce the old
 # position; git keeps the permanent record. Every advisory pairs with a body
 # edit; decision-driven advisories cite their D-number.
+
+** [2026-10-11 Sun 18:10] §The prompt skill no longer draws the decided list from ~docs/decisions.org~ alone (D6)
+
+/Sections affected: Key Behaviors / The prompt skill, step 3/
+
+This document previously had step 3 read PRD.org, the ~Local review:~ line and ~docs/decisions.org~ only, and build the decided list "from the decisions". It still looks right, since the kit's own convention puts every judgment in the shared log, but a repo that keeps visual rulings in a file its CLAUDE.md names as binding would have those rulings left off the list silently: bear-cub's ruling that the points badge's tap stays unbound lives only in ~docs/design-language.org~. Do not narrow the sources back to the decision log. Rationale: [[file:../decisions.org::#d6][D6]].
