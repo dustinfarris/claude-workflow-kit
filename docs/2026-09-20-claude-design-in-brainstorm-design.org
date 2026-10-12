@@ -1,7 +1,7 @@
 #+title: Design — Claude Design in the design brainstorm: visual decisions are seen before they harden
 #+date: [2026-09-20 Sun]
 
-Status: sequence approved in session 2026-09-20. Nothing ships in the kit until the bear-cub trial (step 2 below) has run; this document fixes what is settled and names what the trial must answer.
+Status: superseded by the initiative in ~docs/2026-10-11-claude-design-step/~, whose PRD.org and DESIGN.org carry the design that shipped. The bear-cub trial this document waited on did not run in the form described here; the document stays as the record of the September sequence and is not edited further.
 
 * Problem
 

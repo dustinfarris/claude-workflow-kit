@@ -303,6 +303,17 @@ check "run-batch dry-run skips a ticked story's closeout" "$(echo "$RBOUT" | sed
 check "run-batch dry-run first stage is update-design"  "$(echo "$RBOUT" | grep -c '^first stage: update-design (story-04-shows-weather-flag)$')" 1
 rm -rf "$RBHOME"
 
+echo "== Claude Design handoff standing (org-conventions, promote-design, superseded September design) =="
+vc_section="$(awk '/^## Document chain & version control/{f=1;next} /^## /{f=0} f' "$ROOT/skills/org-conventions/SKILL.md")"
+n="$(printf '%s\n' "$vc_section" | grep -c 'Claude Design handoff bundle.*Artifact canvas.*scratch' | tr -d ' ')"
+check "org-conventions version-control section states handoff bundles and canvases are scratch" "$n" 1
+n="$(printf '%s\n' "$vc_section" | grep -c 'provenance.*never as a dependency' | tr -d ' ')"
+check "org-conventions version-control section: provenance, never a dependency" "$n" 1
+n="$(grep -c '^6\. .*claude\.ai/' "$ROOT/skills/promote-design/SKILL.md" | tr -d ' ')"
+check "promote-design step 6 scrubs claude.ai/ URLs" "$n" 1
+n="$(grep -c '^Status: superseded.*2026-10-11-claude-design-step/' "$ROOT/docs/2026-09-20-claude-design-in-brainstorm-design.org" | tr -d ' ')"
+check "September Claude Design doc Status reads superseded and names the initiative directory" "$n" 1
+
 echo "== no 'Changelog' stragglers in skills/templates/project-setup =="
 strays="$(grep -rl -e Changelog -e changelog "$ROOT/skills" "$ROOT/templates" "$ROOT/project-setup" 2>/dev/null | wc -l | tr -d ' ')"
 check "no Changelog/changelog strings" "$strays" 0
