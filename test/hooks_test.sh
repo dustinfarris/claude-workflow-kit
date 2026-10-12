@@ -358,6 +358,46 @@ ds_sentence() { awk '/^## Workflow/{f=1;next} /^## /{f=0} f' "$1" | grep -o 'Whe
 check "Design system: line is identical in both templates" "$(grep '^Design system: ' "$ROOT/project-setup/CLAUDE.md.mvp")" "$(grep '^Design system: ' "$ROOT/project-setup/CLAUDE.md.workgrade")"
 check "Workflow sentence is identical in both templates" "$(ds_sentence "$ROOT/project-setup/CLAUDE.md.mvp")" "$(ds_sentence "$ROOT/project-setup/CLAUDE.md.workgrade")"
 
+echo "== create-prd hand-off and README name the prompt skill =="
+cp="$ROOT/skills/create-prd/SKILL.md"
+handoff="$(grep '^[0-9]*\. .*let'"'"'s design <initiative>' "$cp")"
+n="$(printf '%s\n' "$handoff" | wc -l | tr -d ' ')"
+check "create-prd has one numbered hand-off step (the one naming the design session)" "$n" 1
+n="$(printf '%s\n' "$handoff" | grep -o 'If the repo'"'"'s CLAUDE.md declares a `Design system:` line[^.]*/workflow-kit:claude-design-prompt`' | wc -l | tr -d ' ')"
+check "create-prd hand-off names the prompt skill as the design session's first act, conditional on the Design system: line" "$n" 1
+n="$(printf '%s\n' "$handoff" | grep -c 'Without such a line, say nothing about it' | tr -d ' ')"
+check "create-prd hand-off reads as before when the line is absent" "$n" 1
+n="$(grep -c 'claude-design-prompt' "$cp" | tr -d ' ')"
+check "create-prd names the prompt skill only in the hand-off" "$n" 1
+n="$(printf '%s\n' "$handoff" | grep -c 'promote-design` follows the brainstorm, and refuses to run until `PRD.org` exists' | tr -d ' ')"
+check "create-prd hand-off still ends on promote-design following the brainstorm" "$n" 1
+h="$(grep -n '^[0-9]*\. .*let'"'"'s design <initiative>' "$cp" | cut -d: -f1)"
+st="$(grep -n '^STOP\. You are done when the rename instruction and the hand-off have been given' "$cp" | cut -d: -f1)"
+check "create-prd STOP boundary is unchanged and follows the hand-off step" "$(( ${st:-0} > ${h:-0} ))" 1
+rd="$ROOT/README.org"
+rows="$(awk '/^\* The pipeline/{f=1;next} /^\* /{f=0} f' "$rd" | grep '^| ')"
+n="$(printf '%s\n' "$rows" | grep -c '=/workflow-kit:claude-design-prompt=' | tr -d ' ')"
+check "README pipeline table has one row for the prompt skill" "$n" 1
+prd_row="$(printf '%s\n' "$rows" | grep -n 'workflow-kit:create-prd=' | cut -d: -f1)"
+cd_row="$(printf '%s\n' "$rows" | grep -n 'claude-design-prompt=' | cut -d: -f1)"
+bs_row="$(printf '%s\n' "$rows" | grep -n '^| Design brainstorm' | cut -d: -f1)"
+check "README pipeline row for the prompt skill sits between Idea → PRD and Design brainstorm" "$(( ${prd_row:-0} < ${cd_row:-0} && ${cd_row:-0} < ${bs_row:-0} ))" 1
+n="$(printf '%s\n' "$rows" | grep '=/workflow-kit:claude-design-prompt=' | grep -c '=Design system:=' | tr -d ' ')"
+check "README pipeline row for the prompt skill names the Design system: line" "$n" 1
+run3="$(awk '/^\* A run, end to end/{f=1;next} /^\* /{f=0} f' "$rd" | grep '^3\. ')"
+n="$(printf '%s\n' "$run3" | grep -o '=Design system:=[^.]*=/workflow-kit:claude-design-prompt=' | wc -l | tr -d ' ')"
+check "README run step 3 names the prompt skill, conditional on the Design system: line" "$n" 1
+n="$(printf '%s\n' "$run3" | grep -c 'No slash command exists for this stage' | tr -d ' ')"
+check "README run step 3 no longer claims the stage has no slash command" "$n" 0
+di="$(grep '^Design iteration ' "$rd")"
+n="$(printf '%s\n' "$di" | grep -c '=/workflow-kit:claude-design-prompt=' | tr -d ' ')"
+check "README design-iteration paragraph points at the prompt skill" "$n" 1
+inst3="$(awk '/^\* Install \(plugin, recommended\)/{f=1;next} /^\* /{f=0} f' "$rd" | grep '^3\. ')"
+n="$(printf '%s\n' "$inst3" | grep -c '=Design system:=' | tr -d ' ')"
+check "README install step 3 carries a clause naming the Design system: line" "$n" 1
+n="$(grep -c 'claude-design-prompt' "$rd" | tr -d ' ')"
+check "README names the prompt skill in exactly the table row, run step 3 and the design-iteration paragraph" "$n" 3
+
 echo "== no 'Changelog' stragglers in skills/templates/project-setup =="
 strays="$(grep -rl -e Changelog -e changelog "$ROOT/skills" "$ROOT/templates" "$ROOT/project-setup" 2>/dev/null | wc -l | tr -d ' ')"
 check "no Changelog/changelog strings" "$strays" 0
