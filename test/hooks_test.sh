@@ -338,6 +338,16 @@ check "org-conventions re-sync field values: re-synced, or deferred with the rea
 n="$(printf '%s\n' "$bg_section" | grep -c -i 'only when .*step ran\|absent when the step did not run' | tr -d ' ')"
 check "org-conventions re-sync field is present only when the step ran" "$n" 1
 
+echo "== bear-cub read-through: the decided list's sources and the text the re-sync sends =="
+cdp="$ROOT/skills/claude-design-prompt/SKILL.md"
+step3="$(grep '^3\. ' "$cdp")"
+n="$(printf '%s\n' "$step3" | grep -c 'docs/decisions.org`, and any further record CLAUDE.md names as binding for what the UI shows' | tr -d ' ')"
+check "claude-design-prompt step 3 draws the decided list from decisions.org and any record CLAUDE.md names as binding" "$n" 1
+n="$(printf '%s\n' "$step3" | grep -c "or the ruling's own heading when it carries none" | tr -d ' ')"
+check "claude-design-prompt step 3 lists a ruling without a D-number by its heading" "$n" 1
+n="$(printf '%s\n' "$resync_step" | grep -c 'not operator notes kept beside it' | tr -d ' ')"
+check "phase-close re-sync step audits the text the command sends, not operator notes" "$n" 1
+
 echo "== CLAUDE.md templates: Design system line and Workflow sentence (both templates, together) =="
 ds_expected='Design system: <claude.ai/design project> via <re-sync command> (optional — if this project will ship a UI, establish a design system by running /design-sync, or point at an existing claude.ai/design design-system project, and fill this line; omit it when the project has no UI. Skills read this line: it enables the Claude Design prompt at the start of a design session and the re-sync step at the batch gate.)'
 for t in mvp workgrade; do
