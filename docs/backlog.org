@@ -96,11 +96,13 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
   The same batch had a second stall the table could not show at all: Story 04's implement turn spans 85 minutes of wall clock for 14 active, and 70.9 of the difference is one gap between an API request and the next event, in an unattended driver run. The Impl column is right to leave it out; whether the retro should name stalls as their own figure is open.
 :END:
 
-* TODO story-metrics: work after the gate is counted in the last story's row
+* TODO story-metrics: work outside any story is counted in a story's row
 :PROPERTIES:
 :CREATED:  [2026-11-16 Mon 13:47]
 :END:
 :LOGBOOK:
+- Note taken on [2026-11-25 Wed 12:35] \\
+  Second batch of evidence, different timing (galileo pre-event-competitor-pricing retro, Batch 1, consultant session). Title widened from "work after the gate is counted in the last story's row": this time the work came before the gate and after the last closeout. The story-04 row reads Δcode 99 and Δtest 145 although Story 04 was deferred unstarted and its session closed no criteria. The lines are the review fix ~56840da~ (the 14-day lead cap and form-on-error fix, found by a self-review after Stories 01–03 closed) and the README commit ~e68b61e~. Why that session was matched to Story 04 was not checked; the whole-session rule below is the likely cause. phase-close's observation explained the row correctly, so the retro is not wrong. Human ruling at the retro: record the evidence, fix waits for a groom. The smallest shape below would not have caught this one, since no ~phase-close~ invocation or story commit precedes the work; a shape that covers both counts only commits made between a story's implement start and its closeout.
 - Note taken on [2026-11-16 Mon 13:47] \\
   Retro-born (galileo event-oos-trends retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Run again on 2026-11-16 with the same nine story files, the script prints a different Story 09 row from the one ~retro.org~ froze at the gate on 2026-11-14: Update-design 1 → 96 min, test runs 13 → 24, output tokens 81.1k → 346.2k, Δcode 111 → 215, and every total with it. Cause: the session that implemented Story 09 went on to run phase-close and then two more days of work outside any story (seeding a local database, a post-gate fix committed as ~fae3d48~, a later ~/workflow-kit:update-design~), and a session is attributed whole to the story its first prompt names. The frozen table is correct and org-conventions already makes it append-only, so no retro is wrong today. The risk is the correction path: a "corrected table as a new note beneath the old" would carry the inflated row. Smallest shape: stop counting a story's session at the first ~phase-close~ skill invocation, or at the story's commit when the driver made one. Act only if a second batch shows the drift or a correction note is ever needed.
 :END:
@@ -139,4 +141,13 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
 :LOGBOOK:
 - Note taken on [2026-11-21 Sat 09:41] \\
   Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: fix this with context at the implement stage, not with more verification. Evidence: in five of ten stories (02, 03, 04, 08, 10) the docs or comments describing replaced behaviour were corrected only at closeout, and in four the verifier's finding forced a second pass. Smallest shape: one line in the driver's implement brief (~tools/run-batch.py~) or the story template's Definition of Done: before finishing, grep the repo for every name this story removed or renamed and bring comments, docstrings and ~CLAUDE.md~ into line. Pairs with the re-verify entry above; this one removes the cause, that one the cost.
+:END:
+
+* TODO user-stories: a launch story cannot close inside its batch
+:PROPERTIES:
+:CREATED:  [2026-11-25 Wed 12:35]
+:END:
+:LOGBOOK:
+- Note taken on [2026-11-25 Wed 12:35] \\
+  Retro-born (galileo pre-event-competitor-pricing retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: record and wait; act only if a second batch holds a story that could never close inside its batch. Evidence: Story 04 of four was the prod launch (deploy of the PR, live-data check, admin setup, flag rollout, send confirmations). All of it is work the human does in prod, and its send-continuity criterion cannot close before 2026-11-30, five days after the batch's deadline. It was deferred unstarted by human ruling at the gate, and the next user-stories run carries it forward as a batch of its own. The deferral path worked as written and cost one ruling. What is open is whether user-stories should emit such a story at all, or hold launch steps somewhere that does not block the gate. The one human question asked in planning was also about this story (its delivery start time) and resolved as "decide at launch".
 :END:
