@@ -151,3 +151,12 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
 - Note taken on [2026-11-25 Wed 12:35] \\
   Retro-born (galileo pre-event-competitor-pricing retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: record and wait; act only if a second batch holds a story that could never close inside its batch. Evidence: Story 04 of four was the prod launch (deploy of the PR, live-data check, admin setup, flag rollout, send confirmations). All of it is work the human does in prod, and its send-continuity criterion cannot close before 2026-11-30, five days after the batch's deadline. It was deferred unstarted by human ruling at the gate, and the next user-stories run carries it forward as a batch of its own. The deferral path worked as written and cost one ruling. What is open is whether user-stories should emit such a story at all, or hold launch steps somewhere that does not block the gate. The one human question asked in planning was also about this story (its delivery start time) and resolved as "decide at launch".
 :END:
+
+* TODO promote-design / user-stories: keep human-only work out of the stories
+:PROPERTIES:
+:CREATED:  [2026-11-25 Wed 15:13]
+:END:
+:LOGBOOK:
+- Note taken on [2026-11-25 Wed 15:13] \\
+  Captured mid-session from the human's account of real use, not from a retro. Untriaged: no priority or size tag until a groom. The Superpowers brainstorm tends to write process into the design that is not implementation: data validations that belong to the design phase itself (check the source data, confirm a field's coverage), and rollout and launch steps (deploy, flag rollout, prod checks, admin setup). When user-stories turns that into stories or acceptance criteria, ~tools/run-batch.py~ hands the implement turn work only a human can do, and the turn stalls or fakes it. Human ruling: such content may be stripped from DESIGN.org or left in it, but it must not reach a story. Where the filter lives is open: promote-design (strip or fence it off when the brainstorm is promoted, so the design body is about the implementation), user-stories (refuse to emit a story or criterion an unattended turn cannot close), or both. Whatever survives in the design needs a home that does not block the gate. Pairs with "user-stories: a launch story cannot close inside its batch" above, which is one instance of this; that entry's wait-for-a-second-instance ruling stands on its own evidence, and this capture is the broader ask.
+:END:
