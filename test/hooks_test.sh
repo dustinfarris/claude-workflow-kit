@@ -229,6 +229,59 @@ git -c init.defaultBranch=main init -q "$SMTMP/main" && git -C "$SMTMP/main" -c 
 SMWT="$(cd "$SMTMP/wt" && pwd -P)"; SMMAIN="$(cd "$SMTMP/main" && pwd -P)"
 check "story-metrics counts a live worktree outside the repo" "$(sm_moved "$SMWT" "$SMMAIN")" "5/3/3"
 rm -rf "$SMTMP"
+# A batch run in a sibling worktree that was removed after the merge (dotfiles
+# rust-backends, batch 2). The worktree fixture's sessions ran in /fixture/wt,
+# which does not exist; a session in another removed directory names one of the
+# batch's stories by an absolute path outside its own cwd, and must not match.
+WTFIX="$ROOT/test/fixtures/story-metrics/worktree"
+WTS="docs/2026-12-04-demo/stories"
+sm_col() { # sm_col <row label> <column> — one cell of the table on stdin
+  grep "^| $1 |" | awk -F'|' -v c="$2" '{gsub(/^ +| +$/,"",$c); print $c}'
+}
+WTOUT="$(python3 "$ROOT/tools/story-metrics.py" --repo /fixture/repo --projects-dir "$WTFIX/projects" --no-git "$WTS/story-29c-writes.org" "$WTS/story-29b-claim.org" "$WTS/story-29a-settings.org" 2>/dev/null)"
+check "story-metrics counts a removed sibling worktree whose sessions name the batch's stories" "$(echo "$WTOUT" | sm_col story-29a 3)/$(echo "$WTOUT" | sm_col story-29a 4)" "6/6"
+check "story-metrics keeps lettered stories apart, in order" "$(echo "$WTOUT" | grep -o '^| story-29[a-c] ' | tr -d '| ' | tr '\n' ' ')" "story-29a story-29b story-29c "
+check "story-metrics does not match a removed directory naming a story outside its cwd" "$(echo "$WTOUT" | sm_col story-29c 8)" "0.3k"
+check "story-metrics counts cargo and make test runners, not build or lint" "$(echo "$WTOUT" | sm_col story-29a 6)" 2
+check "story-metrics Note never lists the row's own story" "$(echo "$WTOUT" | sm_col story-29a 11)" ""
+check "story-metrics leaves a TDD-only session that names no story out of the story's row" "$(echo "$WTOUT" | sm_col story-29a 8)" "1.0k"
+check "story-metrics gives that session an outside-any-story row" "$(echo "$WTOUT" | sm_col 'outside any story' 3)/$(echo "$WTOUT" | sm_col 'outside any story' 8)" "20/4.0k"
+check "story-metrics total includes the outside row" "$(echo "$WTOUT" | sm_col total 3)" 31
+SMA="$(mktemp -d)"; cp -R "$WTFIX/projects" "$SMA/projects"
+for f in $(find "$SMA/projects" -name '*.jsonl'); do sed -i.bak 's#@docs/#@/fixture/wt/docs/#g; s#: docs/#: /fixture/wt/docs/#g' "$f" && rm "$f.bak"; done
+check "story-metrics matches a removed worktree named only by absolute paths under it" "$(python3 "$ROOT/tools/story-metrics.py" --repo /fixture/repo --projects-dir "$SMA/projects" --no-git "$WTS/story-29a-settings.org" 2>/dev/null | sm_col story-29a 3)" 6
+rm -rf "$SMA"
+check "story-metrics needs the initiative path to match a removed worktree" "$(python3 "$ROOT/tools/story-metrics.py" --repo /fixture/repo --projects-dir "$WTFIX/projects" --no-git story-29a-settings 2>/dev/null | grep -c '^| story-29a .*no transcript')" 1
+# Commit deltas against a real git repo whose commits carry the fixture's times:
+# each commit belongs to the session whose git commit call last preceded it
+# (a subagent's call counts for its parent), merges count for nobody, and a
+# commit no story's session made lands in the outside row.
+SMG="$(mktemp -d)"; SMR="$SMG/repo"; mkdir -p "$SMR"; SMR="$(cd "$SMR" && pwd -P)"
+smg() { git -C "$SMR" -c core.hooksPath=/dev/null -c user.name=f -c user.email=f@example.invalid "$@" >/dev/null; }
+smc() { # smc <author time> <message> [committer date, when rebased later]
+  smg add -A && GIT_AUTHOR_DATE="2026-12-07T$1Z" GIT_COMMITTER_DATE="${3:-2026-12-07T$1Z}" smg commit -q -m "$2"
+}
+lines() { mkdir -p "$(dirname "$SMR/$2")"; seq 1 "$1" > "$SMR/$2"; }
+git -c init.defaultBranch=main init -q "$SMR" && git -C "$SMR" config user.email f@example.invalid
+lines 30 pipelines/old.sh; smc 09:00:00 base
+smg checkout -q -b side; lines 50 pipelines/side.rs; smc 09:30:00 side; smg checkout -q main
+lines 10 pipelines/src/settings.rs; lines 4 pipelines/tests/settings.rs; lines 3 "$WTS/../PLAN.org"; smc 10:11:03 c1 2026-12-09T08:00:00Z
+lines 10 pipelines/old.sh; lines 6 doom/lisp/pr-prep-test.el; smc 10:40:04 c2
+lines 7 doom/lisp/pr-prep-claim.el; lines 5 tools/test_claim.py; smc 11:05:03 c3
+GIT_AUTHOR_DATE=2026-12-07T11:05:30Z GIT_COMMITTER_DATE=2026-12-07T11:05:30Z smg merge -q --no-ff -m merge side
+lines 1 README.md; smc 11:30:00 by-hand
+lines 40 lib/teammate.ex; smg add -A && GIT_AUTHOR_DATE=2026-12-07T11:45:00Z GIT_COMMITTER_DATE=2026-12-07T11:45:00Z smg -c user.name=t -c user.email=teammate@example.invalid commit -q -m "a teammate's commit, pulled in"
+printf 'Verify command: `./bin/check-all`\n' > "$SMR/CLAUDE.local.md"
+cp -R "$WTFIX/projects" "$SMG/projects"
+for f in $(find "$SMG/projects" -name '*.jsonl'); do sed -i.bak "s#/fixture/wt#$SMR-wt#g" "$f" && rm "$f.bak"; done
+GOUT="$(python3 "$ROOT/tools/story-metrics.py" --repo "$SMR" --projects-dir "$SMG/projects" "$WTS/story-29a-settings.org" "$WTS/story-29b-claim.org" "$WTS/story-29c-writes.org" 2>/dev/null)"
+check "story-metrics Δ counts the story session's own commit by author time (rebased since), docs excluded" "$(echo "$GOUT" | sm_col story-29a 9)/$(echo "$GOUT" | sm_col story-29a 10)" "10/4"
+check "story-metrics Δ leaves a merge out and reads test_*.py as test" "$(echo "$GOUT" | sm_col story-29b 9)/$(echo "$GOUT" | sm_col story-29b 10)" "7/5"
+check "story-metrics Δ nets deletions and gives unclaimed commits of the repo's user to the outside row" "$(echo "$GOUT" | sm_col 'outside any story' 9)/$(echo "$GOUT" | sm_col 'outside any story' 10)" "-19/6"
+check "story-metrics Δ total is the sum of the rows" "$(echo "$GOUT" | sm_col total 9)/$(echo "$GOUT" | sm_col total 10)" "-2/15"
+check "story-metrics counts the declared Verify command as a test run" "$(echo "$GOUT" | sm_col story-29a 6)" 3
+check "story-metrics outside row names its sessions and commits" "$(echo "$GOUT" | sm_col 'outside any story' 11)" "1 session, 2 commits"
+rm -rf "$SMG"
 
 echo "== run-batch driver =="
 # Fixtures are bear-cub's weather-indicator PLAN and stories at real commits;

@@ -3,10 +3,10 @@
 
 Reads the JSONL session transcripts Claude Code keeps under
 ~/.claude/projects/, keeps the sessions whose recorded working directory is
-this repo or a worktree of it, attributes each to the story its prompts and
-tool calls name, and prints an org table (one row per story, a totals row)
-followed by a per-story event timeline for the phase-close session to write
-observations from.
+this repo or a worktree of it, attributes each to the story its prompts name,
+and prints an org table (one row per story, a row for work outside any story,
+a totals row) followed by a per-story event timeline for the phase-close
+session to write observations from.
 
 Usage:
   story-metrics.py [--repo PATH] [--projects-dir DIR] [--no-git] STORY...
@@ -17,15 +17,30 @@ several initiatives does not fold same-numbered stories from earlier chains into
 this batch's rows. Attribution is heuristic: a session belongs to the
 story named in its user prompts (first one wins); a session whose prompts name
 no story falls back to the first story its tool calls reference, but only if it
-ran an implementation skill (TDD or story-closeout) — a user-stories run or a
-design-time update-design pass that touches every story file is attributed to
-none of them. Sessions that touch
-several stories are flagged in the Note column.
+ran story-closeout, whose subject is one story. A session that only read a
+story file, a TDD run among them (a whole-branch review that reads every story
+it fixes), a user-stories run, or a design-time update-design pass is
+attributed to none of them; between the batch's first and last story session
+it goes to the outside-any-story row. Sessions that touch several stories are
+flagged in the Note column.
+
+Commits are given to the session whose `git commit` call (its own or a
+subagent's) last preceded the commit's author time, within 15 minutes; merges
+are skipped, so each commit is counted once and a merge's whole-branch diff
+not at all. A commit in the batch's range that no story's session made goes
+to the outside row.
+
+A session whose working directory no longer exists (a worktree removed after
+the merge) counts as the repo's when one of its sessions names a batch story
+by its initiative path, relative or under that directory; pass story file
+paths, not bare stems, for this to apply.
 Python 3 standard library only.
 """
 import argparse
+import bisect
 import datetime as dt
 import functools
+import glob
 import json
 import os
 import re
@@ -34,8 +49,18 @@ import sys
 from collections import defaultdict
 
 IDLE_GAP = 600  # seconds; gaps longer than this are not active time
-TEST_RE = re.compile(r"\bmix (test|precommit|check)\b")
-STORY_RE = re.compile(r"stories/(story-(\d+)-[a-z][\w.-]*)")
+COMMIT_LAG = 900  # seconds; a commit this long after a git commit call is not its
+# a test runner at command position: line start or after ; & | ( or a backtick,
+# past any VAR=value prefixes
+TEST_RE = re.compile(
+    r"(?:^|[\n;&|(`])\s*(?:\w+=\S*\s+)*(?:"
+    r"mix\s+(?:test|precommit|check)|cargo\s+(?:test|nextest)|(?:python3?\s+-m\s+)?pytest|python3?\s+-m\s+unittest"
+    r"|go\s+test|(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?test|bats|\S*emacs\b[^\n;&|]*ert-run-tests"
+    r"|make\b[^\n;&|]*?\s(?:test|check)[\w-]*)\b")
+GIT_COMMIT_RE = re.compile(r"\bgit\b(?:\s+-[cC]\s+\S+)*\s+commit\b")
+# the stem stops before any extension, so "story-16-x.org." is story-16-x
+STORY_RE = re.compile(r"stories/(story-(\d+[a-z]?)-[a-z][\w-]*)")
+OUTSIDE = "outside any story"
 PHASE_SKILLS = {
     "superpowers:test-driven-development": "implement",
     "workflow-kit:story-closeout": "closeout",
@@ -69,7 +94,8 @@ def main_checkout(path):
 def same_repo(cwd, repo):
     """True when a session ran in repo or in a worktree of it. A claude
     --worktree worktree sits under repo/.claude/worktrees/, which still matches
-    after it is removed; any other worktree matches while it exists."""
+    after it is removed; any other worktree matches while it exists (a removed
+    one is found by names_story_under)."""
     def eq(x, y):
         x, y = os.path.realpath(x), os.path.realpath(y)
         return x == y or x.lower() == y.lower()
@@ -80,6 +106,73 @@ def same_repo(cwd, repo):
         return True
     main = main_checkout(cwd)
     return bool(main) and eq(main, repo)
+
+
+def initiative_path(arg):
+    """<initiative>/stories/<stem> for a story file path, or None for a bare
+    stem: the needle a removed worktree's sessions are searched for."""
+    m = re.search(r"([^/]+/stories/story-[^/]+?)(?:\.org)?$", arg)
+    return m.group(1) if m else None
+
+
+PATH_STOP = set(" \t\n\"'`@[(<>=,;:")
+
+
+def names_story_under(path, cwd, needles):
+    """True when the session at path names one of needles relative to its
+    working directory or by an absolute path under it. An absolute path
+    elsewhere (another repo's session reading this repo's stories) does not
+    count."""
+    with open(path) as f:
+        raw = f.read()
+    if not any(n in raw for n in needles):
+        return False
+    root = cwd.rstrip("/") + "/"
+    for e in load_session(path):
+        for text in strings(e):
+            for n in needles:
+                for m in re.finditer(re.escape(n), text):
+                    i = m.start()
+                    while i and text[i - 1] not in PATH_STOP:
+                        i -= 1
+                    prefix = text[i:m.start()]
+                    if not prefix.startswith(("/", "~")) or os.path.expanduser(prefix).startswith(root):
+                        return True
+    return False
+
+
+def strings(e):
+    """The prompt text and tool-call input strings of an event."""
+    m = e.get("message") or {}
+    if e["type"] == "user" and isinstance(m.get("content"), str):
+        yield m["content"]
+    for tu in tool_uses(e):
+        stack = [tu.get("input", {})]
+        while stack:
+            v = stack.pop()
+            if isinstance(v, str):
+                yield v
+            elif isinstance(v, dict):
+                stack.extend(v.values())
+            elif isinstance(v, list):
+                stack.extend(v)
+
+
+def verify_command(repo):
+    """The repo's declared Verify command: CLAUDE.local.md, else CLAUDE.md, in
+    the main checkout. A backticked command is taken from its backticks."""
+    for root in filter(None, (main_checkout(repo), repo)):
+        for name in ("CLAUDE.local.md", "CLAUDE.md"):
+            try:
+                with open(os.path.join(root, name)) as f:
+                    for line in f:
+                        if line.startswith("Verify command:"):
+                            rest = line.split(":", 1)[1].strip()
+                            tick = re.match(r"`([^`]+)`", rest)
+                            return " ".join((tick.group(1) if tick else rest).split()) or None
+            except OSError:
+                continue
+    return None
 
 
 def session_cwd(path):
@@ -121,13 +214,16 @@ def story_key(name):
 
 
 def short(key):
-    """story-NN, the table label; the full stem stays the attribution key."""
-    m = re.match(r"(story-\d+)", key)
+    """story-NN or story-NNa, the table label; the full stem stays the
+    attribution key."""
+    m = re.match(r"(story-\d+[a-z]?)(?=-)", key)
     return m.group(1) if m else key
 
 
-def story_ref(name):
-    return name[:-4] if name.endswith(".org") else name
+def story_order(key):
+    """Sort key: number, then letter, so 29a, 29b, 29c precede 30."""
+    m = re.match(r"story-(\d+)([a-z]?)", key)
+    return (int(m.group(1)), m.group(2), key) if m else (float("inf"), "", key)
 
 
 def stories_in(e):
@@ -135,11 +231,11 @@ def stories_in(e):
     m = e.get("message") or {}
     prompt, tool = [], []
     if e["type"] == "user" and isinstance(m.get("content"), str) and not m["content"].startswith("<"):
-        prompt = [story_ref(n) for n, _ in STORY_RE.findall(m["content"])]
+        prompt = [n for n, _ in STORY_RE.findall(m["content"])]
     if e["type"] == "assistant":
         for c in m.get("content") or []:
             if isinstance(c, dict) and c.get("type") == "tool_use":
-                tool += [story_ref(n) for n, _ in STORY_RE.findall(json.dumps(c.get("input", {})))]
+                tool += [n for n, _ in STORY_RE.findall(json.dumps(c.get("input", {})))]
     return prompt, tool
 
 
@@ -179,7 +275,7 @@ def tool_uses(e):
             yield c
 
 
-def analyse(events, key):
+def analyse(events, verify=None):
     """Return metrics and timeline for one story from its (sorted) events."""
     phase = "implement"
     starts = {}
@@ -225,7 +321,7 @@ def analyse(events, key):
                 timeline.append((t, f"question: {q[:100]}"))
             elif name == "Bash":
                 cmd = inp.get("command", "")
-                if TEST_RE.search(cmd):
+                if TEST_RE.search(cmd) or (verify and verify in " ".join(cmd.split())):
                     tests += 1
                 if "git commit" in cmd:
                     timeline.append((t, "commit"))
@@ -285,43 +381,122 @@ def analyse(events, key):
         "verifier": verifier,
         "out_tokens": out_tokens,
         "timeline": timeline,
-        "window": (events[0]["_t"], events[-1]["_t"]) if events else None,
     }
 
 
-def git_delta(repo, windows):
-    """(code, test) net line deltas for commits authored inside the session windows."""
-    code = test = 0
-    seen = set()
-    for a, b in windows:
-        try:
-            out = subprocess.run(
-                ["git", "-C", repo, "log", "--format=%H", f"--since={a.isoformat()}", f"--until={b.isoformat()}"],
-                capture_output=True, text=True, check=True).stdout.split()
-        except (subprocess.CalledProcessError, FileNotFoundError):
-            return None
-        for h in out:
-            if h in seen:
-                continue
-            seen.add(h)
-            ns = subprocess.run(["git", "-C", repo, "show", "--numstat", "--format=", h],
-                                capture_output=True, text=True).stdout
-            for line in ns.splitlines():
-                parts = line.split("\t")
-                if len(parts) != 3 or parts[0] == "-":
+TEST_DIRS = {"test", "tests", "spec", "__tests__"}
+TEST_FILE_RE = re.compile(r"^test_.*\.py$|[-_.](?:test|spec)\.[^/]+$")
+
+
+def is_test_path(path):
+    """test/, tests/ or spec/ anywhere in the path, or a test-named file:
+    *_test.*, *-test.*, *.test.*, *_spec.*, test_*.py."""
+    parts = path.replace("{", "/").replace("}", "/").split("/")
+    return bool(TEST_DIRS & set(parts[:-1]) or TEST_FILE_RE.search(parts[-1]))
+
+
+def commit_calls(path):
+    """Times of the git commit Bash calls a session made, its subagents'
+    included (they sit in <session>/subagents/)."""
+    files = [path] + sorted(glob.glob(os.path.join(path[:-6], "subagents", "*.jsonl")))
+    times = []
+    for fp in files:
+        with open(fp) as f:
+            for line in f:
+                if "commit" not in line:
                     continue
-                add, rm, path = int(parts[0]), int(parts[1]), parts[2]
-                if path.startswith("docs/"):
+                try:
+                    e = json.loads(line)
+                except ValueError:
                     continue
-                if path.startswith("test/") or "_test." in path:
-                    test += add - rm
-                else:
-                    code += add - rm
-    return code, test
+                if not e.get("timestamp"):
+                    continue
+                e.setdefault("type", "other")
+                if any(tu["name"] == "Bash" and GIT_COMMIT_RE.search(tu.get("input", {}).get("command", ""))
+                       for tu in tool_uses(e)):
+                    times.append(parse_ts(e["timestamp"]).timestamp())
+    return times
+
+
+def git_delta(repo, span, calls, owner_of):
+    """{row: (code, test)} net lines for the non-merge commits authored inside
+    span. A commit belongs to the session whose git commit call last preceded
+    it (a call stamped up to 10 s after the author time included, since an
+    entry is stamped once its message is written), within COMMIT_LAG; its row
+    is owner_of(session). A commit no session claims is the outside row's when
+    the repo's user.email authored it, so a teammate's commit pulled into a
+    shared repo is not counted. None when git fails."""
+    a, b = (t.timestamp() for t in span)
+    me = subprocess.run(["git", "-C", repo, "config", "user.email"], capture_output=True, text=True).stdout.strip()
+    try:
+        out = subprocess.run(
+            ["git", "-C", repo, "log", "--no-merges", "--numstat", "--format=@%H %at %ae",
+             f"--since={dt.datetime.fromtimestamp(a - 86400, dt.timezone.utc).isoformat()}"],
+            capture_output=True, text=True, check=True).stdout
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return None
+    calls = sorted(calls)  # (time, session path)
+    times = [t for t, _ in calls]
+    delta = defaultdict(lambda: [0, 0, 0])  # row -> [code, test, commits]
+    row = None
+    for line in out.splitlines():
+        if line.startswith("@"):
+            _, at, email = (line.split() + [""])[:3]
+            at = int(at)
+            row = None
+            if a <= at <= b:
+                i = bisect.bisect_right(times, at + 10) - 1
+                if i >= 0 and at - times[i] <= COMMIT_LAG:
+                    row = owner_of(calls[i][1])
+                elif not me or email.lower() == me.lower():
+                    row = OUTSIDE
+                if row is not None:
+                    delta[row][2] += 1
+            continue
+        parts = line.split("\t")
+        if row is None or len(parts) != 3 or parts[0] == "-":
+            continue
+        add, rm, path = int(parts[0]), int(parts[1]), parts[2]
+        if path.startswith("docs/"):
+            continue
+        delta[row][1 if is_test_path(path) else 0] += add - rm
+    return delta
 
 
 def fmt_k(n):
     return f"{n/1000:.1f}k"
+
+
+def find_sessions(projects_dir, repo, needles):
+    """Transcripts of sessions that ran in repo or a worktree of it, a removed
+    worktree included when one of its sessions names a batch story under it."""
+    by_cwd = defaultdict(list)
+    for d in sorted(os.listdir(projects_dir)) if os.path.isdir(projects_dir) else []:
+        dd = os.path.join(projects_dir, d)
+        if not os.path.isdir(dd):
+            continue
+        for fn in sorted(os.listdir(dd)):
+            if fn.endswith(".jsonl"):
+                path = os.path.join(dd, fn)
+                cwd = session_cwd(path)
+                if cwd:
+                    by_cwd[cwd].append(path)
+    sessions = []
+    for cwd, paths in by_cwd.items():
+        if same_repo(cwd, repo) or (needles and not os.path.isdir(cwd)
+                                    and any(names_story_under(p, cwd, needles) for p in paths)):
+            sessions += paths
+    return sorted(sessions)
+
+
+FOOTNOTE = (
+    "Minutes are active time (idle gaps over 10 min excluded). Test runs count the repo's declared Verify command and common"
+    " test runners in the sessions' own Bash calls, not a verifier's. Verifier is dispatch count (total minutes)."
+    " Δ is net lines (added minus deleted) in the non-merge commits the row's sessions made, each commit counted once:"
+    " a commit is the session's whose git commit call last preceded it. docs/ is excluded, and test/, tests/, spec/,"
+    " *_test.*, *-test.*, *.test.* and test_*.py count as Δtest. The outside-any-story row holds the sessions that"
+    " named no story and the commits no story's session made, between the batch's first and last story session; the"
+    " total includes it. Note lists other story files the sessions referenced — reads count, so it is not evidence of edits.")
 
 
 def main():
@@ -333,25 +508,19 @@ def main():
     ap.add_argument("--list-sessions", action="store_true", help="print session -> story attribution and exit")
     args = ap.parse_args()
 
-    keys = [story_key(s) for s in args.stories]
-    sessions = []
-    for d in sorted(os.listdir(args.projects_dir)) if os.path.isdir(args.projects_dir) else []:
-        dd = os.path.join(args.projects_dir, d)
-        if not os.path.isdir(dd):
-            continue
-        for fn in sorted(os.listdir(dd)):
-            if not fn.endswith(".jsonl"):
-                continue
-            path = os.path.join(dd, fn)
-            cwd = session_cwd(path)
-            if cwd and same_repo(cwd, args.repo):
-                sessions.append(path)
+    keys = sorted({story_key(s) for s in args.stories}, key=story_order)
+    needles = sorted(filter(None, (initiative_path(s) for s in args.stories)))
+    sessions = find_sessions(args.projects_dir, args.repo, needles)
 
-    by_story = defaultdict(list)   # key -> events
+    events_of = {}                 # session path -> events
+    owner = {}                     # session path -> story key, or None
     flagged = defaultdict(set)     # key -> other stories seen in the same session
-    orphan_updates = []            # (start, events) of update-design-only sessions
+    orphan_updates = []            # (start, path) of update-design-only sessions
     for path in sessions:
         events = load_session(path)
+        if not events:
+            continue
+        events_of[path] = events
         prompt_refs, tool_refs = [], []
         phases_run = set()
         for e in events:
@@ -364,53 +533,66 @@ def main():
             for tu in tool_uses(e):
                 if tu["name"] == "Skill" and phase_of(tu.get("input", {}).get("skill")):
                     phases_run.add(phase_of(tu.get("input", {}).get("skill")))
-        anchored = bool(phases_run & {"implement", "closeout"})
-        refs = prompt_refs or (tool_refs if anchored else [])
+        # a story-closeout run is about one story, so the story it reads is its
+        # own; a TDD run that only read a story file (a whole-branch review
+        # reading what it fixes) is not that story's work
+        refs = prompt_refs or (tool_refs if "closeout" in phases_run else [])
+        owner[path] = refs[0] if refs else None
         if not refs:
             if "update-design" in phases_run:
                 # standalone update-design pass: scope is the most recently
                 # closed-out story, per the skill's own definition
-                orphan_updates.append((events[0]["_t"], events))
+                orphan_updates.append((events[0]["_t"], path))
             continue
-        owner = refs[0]
         if args.list_sessions:
-            print(f"{os.path.basename(path)[:8]}  {events[0]['_t']:%m-%d %H:%M}→{events[-1]['_t']:%H:%M}  {len(events):5} events  owner {owner}  prompts {prompt_refs}  tools {tool_refs[:6]}")
-        by_story[owner].extend(events)
+            print(f"{os.path.basename(path)[:8]}  {events[0]['_t']:%m-%d %H:%M}→{events[-1]['_t']:%H:%M}  {len(events):5} events  owner {owner[path]}  prompts {prompt_refs}  tools {tool_refs[:6]}")
         for other in prompt_refs[1:] + tool_refs:
-            if other != owner:
-                flagged[owner].add(other)
+            if other != owner[path]:
+                flagged[owner[path]].add(other)
 
     closeouts = {}  # key -> time of the latest closeout invocation
-    for k, evs in by_story.items():
-        for e in evs:
+    for path, k in owner.items():
+        if k is None:
+            continue
+        for e in events_of[path]:
             sk = slash_skill(e)
             names = [sk] if sk else [tu.get("input", {}).get("skill") for tu in tool_uses(e) if tu["name"] == "Skill"]
             if any(phase_of(n) == "closeout" for n in names):
                 closeouts[k] = max(closeouts.get(k, e["_t"]), e["_t"])
-    for start, evs in orphan_updates:
+    for start, path in orphan_updates:
         prior = [(t, k) for k, t in closeouts.items() if t <= start]
         if prior:
-            k = max(prior)[1]
-            by_story[k].extend(evs)
+            owner[path] = max(prior)[1]
             if args.list_sessions:
-                print(f"{'':8}  standalone update-design {start:%m-%d %H:%M} attributed to {k} (most recent close-out)")
+                print(f"{'':8}  standalone update-design {start:%m-%d %H:%M} attributed to {owner[path]} (most recent close-out)")
+
+    batch = [p for p, k in owner.items() if k in keys]
+    span = (min(events_of[p][0]["_t"] for p in batch), max(events_of[p][-1]["_t"] for p in batch)) if batch else None
+    outside = [p for p, k in owner.items() if k is None and span and span[0] <= events_of[p][0]["_t"] <= span[1]]
     if args.list_sessions:
+        for p in outside:
+            evs = events_of[p]
+            print(f"{os.path.basename(p)[:8]}  {evs[0]['_t']:%m-%d %H:%M}→{evs[-1]['_t']:%H:%M}  {len(evs):5} events  owner none ({OUTSIDE})")
         return 0
+
+    delta = None
+    if span and not args.no_git:
+        calls = [(t, p) for p in events_of for t in commit_calls(p)]
+        delta = git_delta(args.repo, span, calls,
+                          lambda p: owner[p] if owner.get(p) in keys else (OUTSIDE if owner.get(p) is None else None))
+    verify = verify_command(args.repo)
+
     rows = []
     totals = defaultdict(float)
     timelines = {}
-    for k in keys:
-        events = sorted(by_story.get(k, []), key=lambda e: e["_t"])
-        if not events:
-            rows.append(f"| {short(k)} | - | - | - | - | - | - | - | - | no transcript on this machine |")
-            continue
-        r = analyse(events, k)
-        delta = None if args.no_git else git_delta(args.repo, [r["window"]])
-        code, test = (delta if delta else ("-", "-"))
+
+    def row(label, k, paths, note):
+        events = sorted((e for p in paths for e in events_of[p]), key=lambda e: e["_t"])
+        r = analyse(events, verify)
+        code, test = (delta[k][0], delta[k][1]) if delta is not None else ("-", "-")
         v = r["verifier"]
-        note = f"also read {', '.join(sorted(short(o) for o in flagged[k]))}" if flagged.get(k) else ""
         rows.append(
-            f"| {short(k)} | {r['active']['implement']:.0f} | {r['active']['closeout']:.0f} | {r['active']['update-design']:.0f}"
+            f"| {label} | {r['active']['implement']:.0f} | {r['active']['closeout']:.0f} | {r['active']['update-design']:.0f}"
             f" | {r['tests']} | {v['count']}({v['ms']/60000:.1f}m) | {fmt_k(r['out_tokens'])} | {code} | {test} | {note} |")
         for p in PHASES:
             totals[p] += r["active"][p]
@@ -418,23 +600,38 @@ def main():
         totals["vcount"] += v["count"]
         totals["vms"] += v["ms"]
         totals["tok"] += r["out_tokens"]
-        if delta:
+        if delta is not None:
             totals["code"] += code
             totals["test"] += test
-        timelines[k] = r["timeline"]
+        return r["timeline"]
+
+    for k in keys:
+        paths = [p for p in batch if owner[p] == k]
+        if not paths:
+            rows.append(f"| {short(k)} | - | - | - | - | - | - | - | - | no transcript on this machine |")
+            continue
+        others = sorted({short(o) for o in flagged[k]}, key=story_order)
+        timelines[k] = row(short(k), k, paths, f"also read {', '.join(others)}" if others else "")
+    commits = delta[OUTSIDE][2] if delta is not None and OUTSIDE in delta else 0
+    if outside or commits:
+        n = len(outside)
+        note = f"{n} session{'s' if n != 1 else ''}" + (f", {commits} commit{'s' if commits != 1 else ''}" if delta is not None else "")
+        tl = row(OUTSIDE, OUTSIDE, outside, note)
+        tl += [(events_of[p][0]["_t"], f"session {os.path.basename(p)[:8]} starts") for p in outside]
+        timelines[OUTSIDE] = sorted(tl, key=lambda x: x[0])
 
     print("| Story | Impl min | Closeout min | Update-design min | Test runs | Verifier | Out tokens | Δcode | Δtest | Note |")
     print("|-------+----------+--------------+-------------------+-----------+----------+------------+-------+-------+------|")
-    for row in rows:
-        print(row)
+    for r in rows:
+        print(r)
     print(f"| total | {totals['implement']:.0f} | {totals['closeout']:.0f} | {totals['update-design']:.0f} | {totals['tests']:.0f}"
           f" | {totals['vcount']:.0f}({totals['vms']/60000:.1f}m) | {fmt_k(totals['tok'])}"
-          f" | {'-' if args.no_git else int(totals['code'])} | {'-' if args.no_git else int(totals['test'])} | |")
+          f" | {'-' if delta is None else int(totals['code'])} | {'-' if delta is None else int(totals['test'])} | |")
     print()
-    print("Minutes are active time (idle gaps over 10 min excluded). Verifier is dispatch count (total minutes). Δ is net lines in commits inside the session window, docs/ excluded. Note lists other story files the sessions referenced — reads count, so it is not evidence of edits.")
+    print(FOOTNOTE)
     print()
     print("Timeline (for writing observations — not for pasting into retro.org):")
-    for k in keys:
+    for k in keys + [OUTSIDE]:
         if k not in timelines:
             continue
         print(f"\n{k}")
