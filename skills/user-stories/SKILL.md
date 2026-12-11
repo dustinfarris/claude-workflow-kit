@@ -14,6 +14,8 @@ Create user stories to implement the design in a `stories/` sub-directory adjace
 
 User stories should be small and focused — each completable in one focused session ending in a demoable, test-passing state. Stories may bundle adjacent edits when they share an insertion point or are reviewed together (co-located AGENTS.md edits, for example). Order the set so the app is runnable (even if ugly) as early as possible. Target 6–10 stories for an MVP-class project; if you're producing many more, the stories are too small or the design is too big.
 
+At work-grade, a contract that DESIGN.org states between two processes is built, both sides, by one story. The story whose excerpt carries the contract implements the side that writes each field or exit code and the side that reads it, and its Acceptance Criteria cover both. Split across two stories, each side passes its own review while the seam between them belongs to neither.
+
 The Acceptance Criteria should be clear, verifiable, and center around the user experience, without delving into system internals or implementation details.
 
 ## AC drift guard

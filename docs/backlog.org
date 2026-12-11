@@ -84,6 +84,15 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
   Retro-born (bear-cub gamification retro, 2026-07-17): ~update-design~'s checklist gains — if the pivot touches anything recorded in ~design-language.org~ or ~learnings.org~, correct that recording in the same pass. ~design-language.org~ went stale against D51/D52 within a day this batch.
 :END:
 
+* TODO user-stories / phase-close: plan the whole-branch review before a switch or merge
+:PROPERTIES:
+:CREATED:  [2026-12-10 Thu 20:50]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-10 Thu 20:50] \\
+  Retro-born (dotfiles rust-backends retro, Batch 2, consultant session). Untriaged: no priority or size tag until a groom. Proposed and not ruled in at 0.9.15, so parked here with its evidence. The proposal: a whole-branch review is a planned story before a switch or merge, not unplanned rework, and its fixes run as stories through story-closeout, so they get a verifier and a metrics row. Evidence: after all 25 stories closed, two whole-branch review rounds made 66 commits. The overnight round on 2026-12-08 (session ~446970a6~, 33 commits) executed a review plan; the 2026-12-09 round (~8eb46f38~, ~review-fixes.org~, 33 commits between 19:25 and 23:58) ran subagent-driven from a plan. Neither had a verifier or a type review. Three of the second round's findings were against the first round's exit 2 and ~gave up~ changes, and several commits fix a commit made an hour earlier. Neither round had a row until story-metrics 0.9.14 added the =outside any story= row. Open questions for a groom: the review story's Acceptance Criteria cannot list findings before the review runs, so its fixes arrive as inserted stories, and user-stories already requires the human's authorization for an insertion into an open batch; and Superpowers already owns code review, so the kit would own only the planning and the close-out.
+:END:
+
 * TODO story-metrics: verifier minutes count API stalls as work
 :PROPERTIES:
 :CREATED:  [2026-11-16 Mon 13:47]
