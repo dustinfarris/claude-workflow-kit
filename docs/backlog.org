@@ -5,18 +5,10 @@
 Repo-level backlog, cumulative across initiatives. Items land here from PLAN Deferred sections at the batch gate, from ad-hoc discovery (org-capture or mid-session), and from work surfaced out of scope during execution. Items leave by being done, claimed by an initiative, or deliberately dropped. Rule [2026-10-10 Sat]: DONE entries do not stay here and are not pruned — at each backlog review, move every DONE entry to docs/completed.org (heading, properties, and full capture/triage/done trail intact), so this file only ever holds open work. KILL entries likewise move to docs/wontdo.org with their full trail, where they still fence off relitigation.
 
 Size tags: oneshot (compiled single-session prompt), hand (inert edit, no session), promote (candidate for initiative-scale work). Untagged means untriaged — sizing happens at review or pull time, not capture time.
-* TODO [#B] leverage Claude Design during the design step :promote:
-:PROPERTIES:
-:CREATED:  [2026-10-11 Sun 07:32]
-:END:
-:LOGBOOK:
-- Note taken on [2026-10-11 Sun 08:05] \\
-  Groom [2026-10-11 Sun], human ruling: TRIAGED [#B], tagged promote. A live practice run by hand on every UI initiative since D115, with a stale-header risk on each re-sync, so above the [#C] entries. Initiative-scale rather than oneshot: it touches two stages (create-prd's hand-off to the brainstorm, and a re-sync after the batch gate), its place relative to the brainstorm is open, and the ceremony must be gated on a CLAUDE.md declaration (a design sync exists, the change touches frontend UI) so personal-mvp and non-UI work opt out. Wants a kit design doc before any build.
-- Note taken on [2026-10-11 Sun 07:55] \\
-  Evidence (groom 2026-10-11): bear-cub already runs this practice by hand, and the kit names none of it. D115 (2026-09-26) set it up: a claude.ai/design project synced from the repo by ~/design-sync~ in tokens-only mode (compiled ~app.css~, fonts, ~docs/design-language.org~ as a guideline, a hand-written ~.design-sync/conventions.md~ header), truth flowing one way into the project, and design flowing back only as a handoff bundle recreated in the token block through a story and a D-entry under D105's adaptation rules. Rounds since: D105 (routine card), D116/D117 (count panel, extras), weather-indicator, bonus-countdown (cc9a686 promote) and streaks-and-stats; re-syncs land as hand ~dev:~ commits (e9e77a7, 8a09867, 0429ede). The kit's create-prd hands off straight to the brainstorm, and phase-close has no re-sync step.
-:END:
-There should be guidance around providing a prompt for Claude Design, using a design system if applicable, to put together a hand-off for the rest of the design step; and (re)syncing the design system after everything is built.  I'm not sure how this fits in with the =brainstorm= superpower skill, but it is an important part of the overall process when the change impacts the frontend UI.
+
 * [2026-07-13 Mon]
+Groomed [2026-12-11 Fri 13:07]: fifth manual groom, at 0.9.16. Every open entry walked against kit source and the seven retros in dotfiles and galileo since the last groom. bear-cub is not on this machine, so the three entries resting on it (Claude Design, dev server, governance-file) were kept without new evidence. Two DONE entries moved to docs/completed.org with their trails: story-metrics test runs (0.9.14, b740078) and the launch story (0.9.16, 74d6d57). Rulings: seven untriaged captures triaged. [#B]: whole-branch review (promote), stale prose at the implement stage (hand), builder's readings at the gate (oneshot), story-metrics session tail (oneshot, retitled). [#C]: prose-only re-verify (oneshot), Verifier column (oneshot, retitled), design-phase validations (retitled, act-only-if). The Claude Design entry stays [#B] with its triage note corrected: a kit design doc has existed since 2026-09-20. One remainder of the moved test-runs entry is carried to the Verifier column entry and the other dropped. No KILLs. Layout: this log now sits above the entries, which are in priority order.
+
 Groomed [2026-10-11 Sun 07:55]: fourth manual groom, at 0.9.6. Every open entry walked against kit source and bear-cub's history and retros (night-owl-bonus through streaks-and-stats, the four batches since 0.8.9). Rulings: two KILLs moved to docs/wontdo.org with their trails — registrar files vs. branches (no second appearance in three months; bear-cub is trunk-only) and AC altitude + TDD proportionality (no recurrence in nine initiatives). Session-owned dev server lowered to [#C] behind an act-only-if condition. Governance-file reconciliation narrowed to ~docs/learnings.org~. Backlog-grooming skill kept with this run's shakedown finding. The preamble's "at initiative close" now reads "at the batch gate", after 0.9.5. The Claude Design capture (77ae982, committed before this groom) carries its evidence and is triaged [#B] promote. Nothing DONE, so nothing moved to docs/completed.org.
 
 Groomed [2026-10-11 Sun 06:58]: ruling on the initiative-close promotion candidate — KILL the skill as designed, moved to docs/wontdo.org with its trail (nine bear-cub initiatives closed since its spec, each at a single-batch gate, with no skill; the spec's steps now sit in phase-close, org-conventions, create-prd and the repo-level decisions.org). Two remainders captured below as new entries: the PLAN template's Deferred comment (hand) and the ownerless CLAUDE.md retirement edits. The governance-file reconciliation entry is decoupled from the dissolved bundle and stands alone. The empty Promotion candidates subheading is gone with its only child.
@@ -27,11 +19,115 @@ Groomed [2026-07-22 Wed 21:20]: second manual groom (spec shakedown for the back
 
 Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipped in 0.5.0 (commit 2969141), each verified against the kit source at groom time; full entry text remains in this file's git history at d0599f2 and in CHANGELOG.org. Dispositions below carry their evidence in per-entry LOGBOOK notes.
 
+* TODO [#B] user-stories / phase-close: plan the whole-branch review before a switch or merge :promote:
+:PROPERTIES:
+:CREATED:  [2026-12-10 Thu 20:50]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: TRIAGED [#B], tagged promote. Two batches of evidence (dotfiles rust-backends Batch 2, review-lifecycle Batch 1). Declined at 0.9.15 and again at the review-lifecycle retro on the same two open questions, so it wants a kit design doc that answers them before any build, not a oneshot. 0.9.15's old-code review and process contracts address two causes of the reviews' findings, and 0.9.14's =outside any story= row gives a review run in its own session a metrics row; neither plans the review or closes out its fixes.
+- Note taken on [2026-12-11 Fri 12:20] \\
+  Second batch of evidence (dotfiles review-lifecycle retro, Batch 1), recorded without a ruling: a five-agent review of the whole chain ran inside Story 08's session on 2026-12-10, between the story's first close-out (18:36) and its second (22:40), with two fix commits (~0b2e247~, ~fecafbc~). It has no row of its own because it ran in a story's session, so its minutes and tokens are in Story 08's row (88 implementation minutes, 934.8k output tokens, 44% of the batch).
+- Note taken on [2026-12-10 Thu 20:50] \\
+  Retro-born (dotfiles rust-backends retro, Batch 2, consultant session). Untriaged: no priority or size tag until a groom. Proposed and not ruled in at 0.9.15, so parked here with its evidence. The proposal: a whole-branch review is a planned story before a switch or merge, not unplanned rework, and its fixes run as stories through story-closeout, so they get a verifier and a metrics row. Evidence: after all 25 stories closed, two whole-branch review rounds made 66 commits. The overnight round on 2026-12-08 (session ~446970a6~, 33 commits) executed a review plan; the 2026-12-09 round (~8eb46f38~, ~review-fixes.org~, 33 commits between 19:25 and 23:58) ran subagent-driven from a plan. Neither had a verifier or a type review. Three of the second round's findings were against the first round's exit 2 and ~gave up~ changes, and several commits fix a commit made an hour earlier. Neither round had a row until story-metrics 0.9.14 added the =outside any story= row. Open questions for a groom: the review story's Acceptance Criteria cannot list findings before the review runs, so its fixes arrive as inserted stories, and user-stories already requires the human's authorization for an insertion into an open batch; and Superpowers already owns code review, so the kit would own only the planning and the close-out.
+:END:
+
+* TODO [#B] implement stage: stale prose about removed code reaches closeout :hand:
+:PROPERTIES:
+:CREATED:  [2026-11-21 Sat 09:41]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: TRIAGED [#B], tagged hand. Still open at 0.9.16: the implement prompt in ~tools/run-batch.py~ is the bare ~implement @<story path>~. The kit has no story template (user-stories writes the Definition of Done), so the line's home is that prompt or user-stories' Definition of Done. One instance recorded since capture: rust-backends Batch 1, Story 01, re-verified after doc fixes. Placed above "story-closeout: a re-verify after a prose-only fix" because it removes the cause that entry only makes cheaper.
+- Note taken on [2026-11-21 Sat 09:41] \\
+  Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: fix this with context at the implement stage, not with more verification. Evidence: in five of ten stories (02, 03, 04, 08, 10) the docs or comments describing replaced behaviour were corrected only at closeout, and in four the verifier's finding forced a second pass. Smallest shape: one line in the driver's implement brief (~tools/run-batch.py~) or the story template's Definition of Done: before finishing, grep the repo for every name this story removed or renamed and bring comments, docstrings and ~CLAUDE.md~ into line. Pairs with the re-verify entry above; this one removes the cause, that one the cost.
+:END:
+
+* TODO [#B] phase-close: list the builder's own readings for the human at the gate :oneshot:
+:PROPERTIES:
+:CREATED:  [2026-11-21 Sat 09:41]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: TRIAGED [#B], tagged oneshot. Still open at 0.9.16: phase-close step 2 lists divergences from DESIGN.org, and no step collects the Plan LOGBOOK notes where a story chose a reading. No retro since capture names the problem either way, and the later chains' Plan notes were not read for such calls.
+- Note taken on [2026-11-21 Sat 09:41] \\
+  Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: at the gate, phase-close lists every Plan LOGBOOK note where a story chose a reading of the design or departed from it, for the human to accept or reverse; a note in PLAN alone is not enough under the driver. Evidence: ten driver-run stories asked no human question, and their Plan notes hold at least four such calls (Story 08's alert click leaving the star, "a deliberate reading"; Story 09 holding "read-only tools" by prompt and permission mode rather than a tool list; Story 02's task note omitting the severity breakdown the DESIGN example shows; Story 05 not deduplicating a re-prep comment against an open thread). The gate record says "no divergences" and names none. All four were accepted at the retro. Smallest shape: one step in phase-close's reconciliation that collects them into the gate record under their own label, and a STOP for rulings before the verdict.
+:END:
+
+* TODO [#B] story-metrics: work after the gate in a story's session is counted in its row :oneshot:
+:PROPERTIES:
+:CREATED:  [2026-11-16 Mon 13:47]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: TRIAGED [#B], tagged oneshot, RETITLED from "work outside any story is counted in a story's row" to the part 0.9.14 left open (the session tail). The act-only-if condition is met on three batches (2026-12-10 note). Smallest shape, from the first note: stop counting a story's session at the first ~phase-close~ skill invocation. A standalone update-design pass given to the last closed-out story needs its own rule.
+- Note taken on [2026-12-10 Thu 17:38] \\
+  0.9.14 covers part of this. The script now has an outside-any-story row, a session that names no story and ran no story-closeout no longer falls back to the story file it read, and commits go to the session whose ~git commit~ call made them rather than to every session window they fall in. Against galileo's pricing batch, ~56840da~ and ~e68b61e~ (99 and 145 lines) now land in the outside row, and Story 04 reads 0. The session tail is still open: a story's session, or a standalone update-design pass given to the last closed-out story, still counts work done after the gate. Third batch of evidence (dotfiles rust-backends, Batch 2): run on 2026-12-10, hours after the gate, Story 32's row reads Update-design 7 → 28 min and tokens 723.4k → 838.5k against the frozen table, because the gate's retroactive update-design for Story 32 is attributed to it. The act-only-if condition (a second batch shows the drift) is now met.
+- Note taken on [2026-11-25 Wed 12:35] \\
+  Second batch of evidence, different timing (galileo pre-event-competitor-pricing retro, Batch 1, consultant session). Title widened from "work after the gate is counted in the last story's row": this time the work came before the gate and after the last closeout. The story-04 row reads Δcode 99 and Δtest 145 although Story 04 was deferred unstarted and its session closed no criteria. The lines are the review fix ~56840da~ (the 14-day lead cap and form-on-error fix, found by a self-review after Stories 01–03 closed) and the README commit ~e68b61e~. Why that session was matched to Story 04 was not checked; the whole-session rule below is the likely cause. phase-close's observation explained the row correctly, so the retro is not wrong. Human ruling at the retro: record the evidence, fix waits for a groom. The smallest shape below would not have caught this one, since no ~phase-close~ invocation or story commit precedes the work; a shape that covers both counts only commits made between a story's implement start and its closeout.
+- Note taken on [2026-11-16 Mon 13:47] \\
+  Retro-born (galileo event-oos-trends retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Run again on 2026-11-16 with the same nine story files, the script prints a different Story 09 row from the one ~retro.org~ froze at the gate on 2026-11-14: Update-design 1 → 96 min, test runs 13 → 24, output tokens 81.1k → 346.2k, Δcode 111 → 215, and every total with it. Cause: the session that implemented Story 09 went on to run phase-close and then two more days of work outside any story (seeding a local database, a post-gate fix committed as ~fae3d48~, a later ~/workflow-kit:update-design~), and a session is attributed whole to the story its first prompt names. The frozen table is correct and org-conventions already makes it append-only, so no retro is wrong today. The risk is the correction path: a "corrected table as a new note beneath the old" would carry the inflated row. Smallest shape: stop counting a story's session at the first ~phase-close~ skill invocation, or at the story's commit when the driver made one. Act only if a second batch shows the drift or a correction note is ever needed.
+:END:
+
+* TODO [#B] leverage Claude Design during the design step :promote:
+:PROPERTIES:
+:CREATED:  [2026-10-11 Sun 07:32]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: KEPT [#B] promote, and the 2026-10-11 triage note CORRECTED: a kit design doc exists, ~docs/2026-09-20-claude-design-in-brainstorm-design.org~ (sequence approved 2026-09-20). It settles the place (inside the design brainstorm, after the PRD lock and before promote-design), that the canvas has no authority, the re-read before any visual decision is written, and the opt-in gate (a repo with a design-system project, a visual decision). Open is its step 3, codifying from the bear-cub trial, and the phase-close re-sync line it files as a backlog candidate. The README's Design iteration paragraph already says where a round sits relative to batches. The practice in this entry's evidence note (a handoff bundle recreated through a story) is a different shape from the doc's canvas inside the brainstorm, and a build reconciles the two. bear-cub is not on this machine, so its rounds since 2026-10-11 were not checked.
+- Note taken on [2026-10-11 Sun 08:05] \\
+  Groom [2026-10-11 Sun], human ruling: TRIAGED [#B], tagged promote. A live practice run by hand on every UI initiative since D115, with a stale-header risk on each re-sync, so above the [#C] entries. Initiative-scale rather than oneshot: it touches two stages (create-prd's hand-off to the brainstorm, and a re-sync after the batch gate), its place relative to the brainstorm is open, and the ceremony must be gated on a CLAUDE.md declaration (a design sync exists, the change touches frontend UI) so personal-mvp and non-UI work opt out. Wants a kit design doc before any build.
+- Note taken on [2026-10-11 Sun 07:55] \\
+  Evidence (groom 2026-10-11): bear-cub already runs this practice by hand, and the kit names none of it. D115 (2026-09-26) set it up: a claude.ai/design project synced from the repo by ~/design-sync~ in tokens-only mode (compiled ~app.css~, fonts, ~docs/design-language.org~ as a guideline, a hand-written ~.design-sync/conventions.md~ header), truth flowing one way into the project, and design flowing back only as a handoff bundle recreated in the token block through a story and a D-entry under D105's adaptation rules. Rounds since: D105 (routine card), D116/D117 (count panel, extras), weather-indicator, bonus-countdown (cc9a686 promote) and streaks-and-stats; re-syncs land as hand ~dev:~ commits (e9e77a7, 8a09867, 0429ede). The kit's create-prd hands off straight to the brainstorm, and phase-close has no re-sync step.
+:END:
+There should be guidance around providing a prompt for Claude Design, using a design system if applicable, to put together a hand-off for the rest of the design step; and (re)syncing the design system after everything is built.  I'm not sure how this fits in with the =brainstorm= superpower skill, but it is an important part of the overall process when the change impacts the frontend UI.
+
+* TODO [#C] story-closeout: a re-verify after a prose-only fix re-runs the whole verify command :oneshot:
+:PROPERTIES:
+:CREATED:  [2026-11-21 Sat 09:41]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: TRIAGED [#C], tagged oneshot. Still open at 0.9.16: story-closeout step 2 reads "Any change after a pass re-runs the full step 1 check". Re-verification recurs in every batch since (pr-auto-send 3 of 9 stories, event-health-by-zip 4 of 8, review-lifecycle 5 of 9 with 20 dispatches, rust-backends up to 8 passes on one story). Where a retro names the cause, it is a type-design fix or a human ruling that changed code, which the ruling in the capture note keeps as a full run. One prose-only case is recorded: rust-backends Batch 1, Story 01. So the saving is narrower than at capture, and "implement stage: stale prose about removed code reaches closeout" goes first.
+- Note taken on [2026-11-21 Sat 09:41] \\
+  Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling, not to be relitigated: a re-verify re-audits only the items that failed, and re-runs the verify command only when code or tests changed since the last green run. Evidence: all 19 verifier transcripts ran 5.5–6.5 minutes, and in 16 the longest gap (about 5.4 minutes) was the wait on ~make test </dev/null && make lint~, so about 100 of the batch's 112 verifier minutes were suite time. Seven stories needed a second pass; in four (02, 03, 08, 10) the first-pass findings were prose only (stale comments, ~CLAUDE.md~ bullets, docstrings over 80 columns), and Story 03 ran four passes. The three test findings (01, 07, 09) were real catches and keep the full run. Estimated saving this batch: 25–30 minutes. Smallest shape: story-closeout's fix loop tells the re-dispatch which items failed and whether anything outside comments, docstrings and docs changed; story-verifier skips the verify command when told nothing did and says so in its evidence.
+:END:
+
+* TODO [#C] story-metrics: the Verifier column is wall clock, so stalls and suite time read as audit :oneshot:
+:PROPERTIES:
+:CREATED:  [2026-11-16 Mon 13:47]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: TRIAGED [#C], tagged oneshot, RETITLED from "verifier minutes count API stalls as work" to cover both notes below. Still open at 0.9.16: ~finish~ adds a dispatch's wall time to ~verifier["ms"]~. Carried here from the test-runs entry moved to ~docs/completed.org~ this groom: test runs inside a verifier sub-agent are not counted in Test runs (the table's caption says so since 0.9.14). That entry's other remainder, Rust's inline ~#[cfg(test)]~ modules counting as code, is dropped.
+- Note taken on [2026-11-21 Sat 09:41] \\
+  Second batch of evidence, different cause (dotfiles pr-home retro, Batch 1): no stalls, but the Verifier column was still not audit time. About 100 of 112 minutes were the verify command running inside each dispatch. The column wants splitting into suite time and audit time whichever fix lands.
+- Note taken on [2026-11-16 Mon 13:47] \\
+  Retro-born (galileo event-oos-trends retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. ~tools/story-metrics.py~ leaves gaps over ~IDLE_GAP~ (600 s) out of the Impl, Closeout and Update-design minutes, but a verifier dispatch is timed from dispatch to completion with nothing left out (~analyse~, the ~verifier["ms"]~ sum in ~finish~). Evidence: Story 01's row reads =1(44.0m)=, and phase-close wrote the observation "ran 44.0 min" from it. The sub-agent's own transcript (~072a8fee…/subagents/agent-ada0ec48666d3e8e2.jsonl~ in galileo's project directory) holds a 34.4-minute gap ending in a "response above was cut off mid-stream" retry, and about 6 minutes of verification either side. The batch total (=10(93.8m)=) is a third stall. Smallest shape: apply the same idle-gap rule inside a verifier dispatch, reading the sub-agent's transcript when it is on this machine, and keep the wall-clock figure only when it is not. A fixture for it must be copied from the real transcript (0.8.7 rule).
+  The same batch had a second stall the table could not show at all: Story 04's implement turn spans 85 minutes of wall clock for 14 active, and 70.9 of the difference is one gap between an API request and the next event, in an unattended driver run. The Impl column is right to leave it out; whether the retro should name stalls as their own figure is open.
+:END:
+
+* TODO [#C] promote-design / user-stories: keep design-phase validations out of the stories
+:PROPERTIES:
+:CREATED:  [2026-11-25 Wed 15:13]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: TRIAGED [#C], untagged, RETITLED from "keep human-only work out of the stories" to the part 0.9.16 left open. Act only if a retro records a design-phase validation reaching a story or a criterion; none of the seven retros in dotfiles and galileo does. The nearest is galileo's event-oos-trends lesson that a story reading a live source runs its entry point against a real event first, which went to that repo's ~docs/learnings.org~ as "not a kit rule until a second repo needs it".
+- Note taken on [2026-12-11 Fri 12:20] \\
+  Rollout and launch steps are handled in 0.9.16 (DESIGN.org's ~* Rollout~ section; see the launch-story entry). The filter is in both places: promote-design puts the steps in Rollout, and user-stories never excerpts it and surfaces a step found elsewhere in an excerpt as a ~# GAP:~ comment. Still open here: validations that belong to the design phase itself (check the source data, confirm a field's coverage), which 0.9.16 does not touch.
+- Note taken on [2026-11-25 Wed 15:13] \\
+  Captured mid-session from the human's account of real use, not from a retro. Untriaged: no priority or size tag until a groom. The Superpowers brainstorm tends to write process into the design that is not implementation: data validations that belong to the design phase itself (check the source data, confirm a field's coverage), and rollout and launch steps (deploy, flag rollout, prod checks, admin setup). When user-stories turns that into stories or acceptance criteria, ~tools/run-batch.py~ hands the implement turn work only a human can do, and the turn stalls or fakes it. Human ruling: such content may be stripped from DESIGN.org or left in it, but it must not reach a story. Where the filter lives is open: promote-design (strip or fence it off when the brainstorm is promoted, so the design body is about the implementation), user-stories (refuse to emit a story or criterion an unattended turn cannot close), or both. Whatever survives in the design needs a home that does not block the gate. Pairs with "user-stories: a launch story cannot close inside its batch" above, which is one instance of this; that entry's wait-for-a-second-instance ruling stands on its own evidence, and this capture is the broader ask.
+:END:
+
 * TODO [#C] session-owned dev server: Claude starts, uses and stops the project's dev server :promote:
 :PROPERTIES:
 :CREATED:  [2026-10-05 Mon 13:03]
 :END:
 :LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: KEPT [#C], promote tag kept. No retro in dotfiles (four) or galileo (three) since the last groom records a server stall. bear-cub is not on this machine and was not checked.
 - Note taken on [2026-10-11 Sun 07:55] \\
   Groom [2026-10-11 Sun]: LOWERED to [#C], promote tag kept. Four bear-cub batches since the 0.8.9 warning shipped (night-owl-bonus, weather-indicator, bonus-countdown, streaks-and-stats) record no server stall in their retros, and every gate and story screenshot in them ran on localhost. Act only if a retro records a server stall again.
 - Note taken on [2026-10-05 Mon 13:03] \\
@@ -44,6 +140,8 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
 :CREATED:  [2026-07-13 Mon 22:57]
 :END:
 :LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: KEPT [#C], untagged. Fifth manual run. Shakedown finding (1) did not recur: the tree was clean. Two new findings for the build: (4) a consuming repo can be absent from the machine. bear-cub was, so the three entries resting on it were kept without new evidence, and the close-out report must name such entries. (5) An entry marked DONE between grooms can carry a remainder in its done note ("Left open", "Still open here"); the move to ~docs/completed.org~ checks for one and asks for a ruling on it.
 - Note taken on [2026-10-11 Sun 07:55] \\
   Groom [2026-10-11 Sun 07:55]: KEPT, [#C], untagged. Fourth manual run, again run from this entry's spec without friction beyond one finding: shakedown finding (1) recurred, the preflight met only the human's own uncommitted capture (the Claude Design entry), committed separately as 77ae982 before the groom write. Second instance of that finding.
 - Note taken on [2026-10-10 Sat 19:41] \\
@@ -72,6 +170,8 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
 :CREATED:  [2026-07-18 Sat 23:33]
 :END:
 :LOGBOOK:
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: KEPT [#C]. No third appearance found. The two lessons recorded since (galileo event-oos-trends, dotfiles rust-backends) went to ~docs/learnings.org~ by retro ruling, the path the 2026-10-11 note did not count. The later chains' Plan LOGBOOK notes were not read for parked repo-level lessons, and bear-cub was not checked.
 - Note taken on [2026-10-11 Sun 07:55] \\
   Groom [2026-10-11 Sun 07:55], human ruling: KEPT at [#C], NARROWED to ~docs/learnings.org~ and retitled. The two batches since the last evidence note produced no third appearance: bonus-countdown's one learning came from a retro ruling, and streaks-and-stats moved none. The design-language half is now handled inside the chain (bonus-countdown planned its amendments in DESIGN and Story 06 built them; streaks-and-stats edited the file in its own feature commits), and the file belongs to bear-cub, not the kit. Smallest shape if a third appearance lands: one clause in update-design step 1 sending a repo-level fact to ~docs/learnings.org~ rather than the Plan LOGBOOK, and the STOP line naming that file.
 - Note taken on [2026-10-11 Sun 06:58] \\
@@ -82,102 +182,4 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
   Groom [2026-07-22 Wed]: KEPT, [#C], coupled — rides with the initiative-close/lessons-codification bundle, not alone. update-design has zero mentions of ~design-language.org~ or ~learnings.org~ at 0.6.0, but neither does the rest of the kit: this cannot ship before kit-side lessons codification lands. Deliberately untagged for size — the bundle sizes it.
 - Note taken on [2026-07-18 Sat 23:33] \\
   Retro-born (bear-cub gamification retro, 2026-07-17): ~update-design~'s checklist gains — if the pivot touches anything recorded in ~design-language.org~ or ~learnings.org~, correct that recording in the same pass. ~design-language.org~ went stale against D51/D52 within a day this batch.
-:END:
-
-* TODO user-stories / phase-close: plan the whole-branch review before a switch or merge
-:PROPERTIES:
-:CREATED:  [2026-12-10 Thu 20:50]
-:END:
-:LOGBOOK:
-- Note taken on [2026-12-11 Fri 12:20] \\
-  Second batch of evidence (dotfiles review-lifecycle retro, Batch 1), recorded without a ruling: a five-agent review of the whole chain ran inside Story 08's session on 2026-12-10, between the story's first close-out (18:36) and its second (22:40), with two fix commits (~0b2e247~, ~fecafbc~). It has no row of its own because it ran in a story's session, so its minutes and tokens are in Story 08's row (88 implementation minutes, 934.8k output tokens, 44% of the batch).
-- Note taken on [2026-12-10 Thu 20:50] \\
-  Retro-born (dotfiles rust-backends retro, Batch 2, consultant session). Untriaged: no priority or size tag until a groom. Proposed and not ruled in at 0.9.15, so parked here with its evidence. The proposal: a whole-branch review is a planned story before a switch or merge, not unplanned rework, and its fixes run as stories through story-closeout, so they get a verifier and a metrics row. Evidence: after all 25 stories closed, two whole-branch review rounds made 66 commits. The overnight round on 2026-12-08 (session ~446970a6~, 33 commits) executed a review plan; the 2026-12-09 round (~8eb46f38~, ~review-fixes.org~, 33 commits between 19:25 and 23:58) ran subagent-driven from a plan. Neither had a verifier or a type review. Three of the second round's findings were against the first round's exit 2 and ~gave up~ changes, and several commits fix a commit made an hour earlier. Neither round had a row until story-metrics 0.9.14 added the =outside any story= row. Open questions for a groom: the review story's Acceptance Criteria cannot list findings before the review runs, so its fixes arrive as inserted stories, and user-stories already requires the human's authorization for an insertion into an open batch; and Superpowers already owns code review, so the kit would own only the planning and the close-out.
-:END:
-
-* TODO story-metrics: verifier minutes count API stalls as work
-:PROPERTIES:
-:CREATED:  [2026-11-16 Mon 13:47]
-:END:
-:LOGBOOK:
-- Note taken on [2026-11-21 Sat 09:41] \\
-  Second batch of evidence, different cause (dotfiles pr-home retro, Batch 1): no stalls, but the Verifier column was still not audit time. About 100 of 112 minutes were the verify command running inside each dispatch. The column wants splitting into suite time and audit time whichever fix lands.
-- Note taken on [2026-11-16 Mon 13:47] \\
-  Retro-born (galileo event-oos-trends retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. ~tools/story-metrics.py~ leaves gaps over ~IDLE_GAP~ (600 s) out of the Impl, Closeout and Update-design minutes, but a verifier dispatch is timed from dispatch to completion with nothing left out (~analyse~, the ~verifier["ms"]~ sum in ~finish~). Evidence: Story 01's row reads =1(44.0m)=, and phase-close wrote the observation "ran 44.0 min" from it. The sub-agent's own transcript (~072a8fee…/subagents/agent-ada0ec48666d3e8e2.jsonl~ in galileo's project directory) holds a 34.4-minute gap ending in a "response above was cut off mid-stream" retry, and about 6 minutes of verification either side. The batch total (=10(93.8m)=) is a third stall. Smallest shape: apply the same idle-gap rule inside a verifier dispatch, reading the sub-agent's transcript when it is on this machine, and keep the wall-clock figure only when it is not. A fixture for it must be copied from the real transcript (0.8.7 rule).
-  The same batch had a second stall the table could not show at all: Story 04's implement turn spans 85 minutes of wall clock for 14 active, and 70.9 of the difference is one gap between an API request and the next event, in an unattended driver run. The Impl column is right to leave it out; whether the retro should name stalls as their own figure is open.
-:END:
-
-* TODO story-metrics: work outside any story is counted in a story's row
-:PROPERTIES:
-:CREATED:  [2026-11-16 Mon 13:47]
-:END:
-:LOGBOOK:
-- Note taken on [2026-12-10 Thu 17:38] \\
-  0.9.14 covers part of this. The script now has an outside-any-story row, a session that names no story and ran no story-closeout no longer falls back to the story file it read, and commits go to the session whose ~git commit~ call made them rather than to every session window they fall in. Against galileo's pricing batch, ~56840da~ and ~e68b61e~ (99 and 145 lines) now land in the outside row, and Story 04 reads 0. The session tail is still open: a story's session, or a standalone update-design pass given to the last closed-out story, still counts work done after the gate. Third batch of evidence (dotfiles rust-backends, Batch 2): run on 2026-12-10, hours after the gate, Story 32's row reads Update-design 7 → 28 min and tokens 723.4k → 838.5k against the frozen table, because the gate's retroactive update-design for Story 32 is attributed to it. The act-only-if condition (a second batch shows the drift) is now met.
-- Note taken on [2026-11-25 Wed 12:35] \\
-  Second batch of evidence, different timing (galileo pre-event-competitor-pricing retro, Batch 1, consultant session). Title widened from "work after the gate is counted in the last story's row": this time the work came before the gate and after the last closeout. The story-04 row reads Δcode 99 and Δtest 145 although Story 04 was deferred unstarted and its session closed no criteria. The lines are the review fix ~56840da~ (the 14-day lead cap and form-on-error fix, found by a self-review after Stories 01–03 closed) and the README commit ~e68b61e~. Why that session was matched to Story 04 was not checked; the whole-session rule below is the likely cause. phase-close's observation explained the row correctly, so the retro is not wrong. Human ruling at the retro: record the evidence, fix waits for a groom. The smallest shape below would not have caught this one, since no ~phase-close~ invocation or story commit precedes the work; a shape that covers both counts only commits made between a story's implement start and its closeout.
-- Note taken on [2026-11-16 Mon 13:47] \\
-  Retro-born (galileo event-oos-trends retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Run again on 2026-11-16 with the same nine story files, the script prints a different Story 09 row from the one ~retro.org~ froze at the gate on 2026-11-14: Update-design 1 → 96 min, test runs 13 → 24, output tokens 81.1k → 346.2k, Δcode 111 → 215, and every total with it. Cause: the session that implemented Story 09 went on to run phase-close and then two more days of work outside any story (seeding a local database, a post-gate fix committed as ~fae3d48~, a later ~/workflow-kit:update-design~), and a session is attributed whole to the story its first prompt names. The frozen table is correct and org-conventions already makes it append-only, so no retro is wrong today. The risk is the correction path: a "corrected table as a new note beneath the old" would carry the inflated row. Smallest shape: stop counting a story's session at the first ~phase-close~ skill invocation, or at the story's commit when the driver made one. Act only if a second batch shows the drift or a correction note is ever needed.
-:END:
-
-* DONE story-metrics: test runs and Δtest only recognise an Elixir layout
-:PROPERTIES:
-:CREATED:  [2026-11-21 Sat 09:41]
-:END:
-- State "DONE"       from "TODO"       [2026-12-10 Thu 17:38]
-:LOGBOOK:
-- Note taken on [2026-12-10 Thu 17:38] \\
-  Done in 0.9.14. Test runs count the declared ~Verify command:~ and common runners (~cargo test~, ~make … test*~, ~pytest~, ~go test~, ~npm test~, ~bats~, ERT and others) at command position, and test paths are ~test/~, ~tests/~ or ~spec/~ anywhere in the path, ~*_test.*~, ~*-test.*~, ~*.test.*~, ~*_spec.*~ and ~test_*.py~. Second batch of evidence (dotfiles rust-backends, Batch 2): all 25 rows read 0 in both columns. Left open: test runs inside a verifier sub-agent are still not counted, and Rust's inline ~#[cfg(test)]~ modules count as code.
-- Note taken on [2026-11-21 Sat 09:41] \\
-  Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. ~tools/story-metrics.py~ counts a test run only when a Bash command matches ~TEST_RE~ (=mix test|precommit|check=), and counts a path as test only when it starts with ~test/~ or contains =_test.=. Evidence: the pr-home table reads Test runs 0 and Δtest 0 for all ten stories, while the 19 verifier transcripts each ran ~make test </dev/null && make lint~ and the tests live in ~doom/lisp/pr-prep-test.el~ and ~bin/*-test.sh~, so they were counted as code. phase-close wrote an observation guessing the Δtest cause and none for Test runs. Smallest shape: match the repo's declared verify command (the ~Verify command:~ line the kit already reads) alongside ~TEST_RE~, and widen the path rule to =-test.= and =.test.=. Test runs inside a verifier sub-agent are not in the story session's transcript; whether to count them is open.
-:END:
-
-* TODO story-closeout: a re-verify after a prose-only fix re-runs the whole verify command
-:PROPERTIES:
-:CREATED:  [2026-11-21 Sat 09:41]
-:END:
-:LOGBOOK:
-- Note taken on [2026-11-21 Sat 09:41] \\
-  Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling, not to be relitigated: a re-verify re-audits only the items that failed, and re-runs the verify command only when code or tests changed since the last green run. Evidence: all 19 verifier transcripts ran 5.5–6.5 minutes, and in 16 the longest gap (about 5.4 minutes) was the wait on ~make test </dev/null && make lint~, so about 100 of the batch's 112 verifier minutes were suite time. Seven stories needed a second pass; in four (02, 03, 08, 10) the first-pass findings were prose only (stale comments, ~CLAUDE.md~ bullets, docstrings over 80 columns), and Story 03 ran four passes. The three test findings (01, 07, 09) were real catches and keep the full run. Estimated saving this batch: 25–30 minutes. Smallest shape: story-closeout's fix loop tells the re-dispatch which items failed and whether anything outside comments, docstrings and docs changed; story-verifier skips the verify command when told nothing did and says so in its evidence.
-:END:
-
-* TODO phase-close: list the builder's own readings for the human at the gate
-:PROPERTIES:
-:CREATED:  [2026-11-21 Sat 09:41]
-:END:
-:LOGBOOK:
-- Note taken on [2026-11-21 Sat 09:41] \\
-  Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: at the gate, phase-close lists every Plan LOGBOOK note where a story chose a reading of the design or departed from it, for the human to accept or reverse; a note in PLAN alone is not enough under the driver. Evidence: ten driver-run stories asked no human question, and their Plan notes hold at least four such calls (Story 08's alert click leaving the star, "a deliberate reading"; Story 09 holding "read-only tools" by prompt and permission mode rather than a tool list; Story 02's task note omitting the severity breakdown the DESIGN example shows; Story 05 not deduplicating a re-prep comment against an open thread). The gate record says "no divergences" and names none. All four were accepted at the retro. Smallest shape: one step in phase-close's reconciliation that collects them into the gate record under their own label, and a STOP for rulings before the verdict.
-:END:
-
-* TODO implement stage: stale prose about removed code reaches closeout
-:PROPERTIES:
-:CREATED:  [2026-11-21 Sat 09:41]
-:END:
-:LOGBOOK:
-- Note taken on [2026-11-21 Sat 09:41] \\
-  Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: fix this with context at the implement stage, not with more verification. Evidence: in five of ten stories (02, 03, 04, 08, 10) the docs or comments describing replaced behaviour were corrected only at closeout, and in four the verifier's finding forced a second pass. Smallest shape: one line in the driver's implement brief (~tools/run-batch.py~) or the story template's Definition of Done: before finishing, grep the repo for every name this story removed or renamed and bring comments, docstrings and ~CLAUDE.md~ into line. Pairs with the re-verify entry above; this one removes the cause, that one the cost.
-:END:
-
-* DONE user-stories: a launch story cannot close inside its batch
-:PROPERTIES:
-:CREATED:  [2026-11-25 Wed 12:35]
-:END:
-- State "DONE"       from "TODO"       [2026-12-11 Fri 12:20]
-:LOGBOOK:
-- Note taken on [2026-12-11 Fri 12:20] \\
-  Done in 0.9.16. Second instance (dotfiles review-lifecycle retro, Batch 1): Story 08's seventh criterion was the live cutover (agents stopped, deploy, the migration run once from the live Emacs), so its first close-out came back Not met waiting on the live run's counts and the story closed a day after its code did. DESIGN.org now has a ~* Rollout~ section for steps only the human can do; user-stories writes no story or criterion from it and ends the story set before any behavior that waits on a step; phase-close presents the steps at the gate, where the existing deferral path covers a step that cannot be done yet.
-- Note taken on [2026-11-25 Wed 12:35] \\
-  Retro-born (galileo pre-event-competitor-pricing retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: record and wait; act only if a second batch holds a story that could never close inside its batch. Evidence: Story 04 of four was the prod launch (deploy of the PR, live-data check, admin setup, flag rollout, send confirmations). All of it is work the human does in prod, and its send-continuity criterion cannot close before 2026-11-30, five days after the batch's deadline. It was deferred unstarted by human ruling at the gate, and the next user-stories run carries it forward as a batch of its own. The deferral path worked as written and cost one ruling. What is open is whether user-stories should emit such a story at all, or hold launch steps somewhere that does not block the gate. The one human question asked in planning was also about this story (its delivery start time) and resolved as "decide at launch".
-:END:
-
-* TODO promote-design / user-stories: keep human-only work out of the stories
-:PROPERTIES:
-:CREATED:  [2026-11-25 Wed 15:13]
-:END:
-:LOGBOOK:
-- Note taken on [2026-12-11 Fri 12:20] \\
-  Rollout and launch steps are handled in 0.9.16 (DESIGN.org's ~* Rollout~ section; see the launch-story entry). The filter is in both places: promote-design puts the steps in Rollout, and user-stories never excerpts it and surfaces a step found elsewhere in an excerpt as a ~# GAP:~ comment. Still open here: validations that belong to the design phase itself (check the source data, confirm a field's coverage), which 0.9.16 does not touch.
-- Note taken on [2026-11-25 Wed 15:13] \\
-  Captured mid-session from the human's account of real use, not from a retro. Untriaged: no priority or size tag until a groom. The Superpowers brainstorm tends to write process into the design that is not implementation: data validations that belong to the design phase itself (check the source data, confirm a field's coverage), and rollout and launch steps (deploy, flag rollout, prod checks, admin setup). When user-stories turns that into stories or acceptance criteria, ~tools/run-batch.py~ hands the implement turn work only a human can do, and the turn stalls or fakes it. Human ruling: such content may be stripped from DESIGN.org or left in it, but it must not reach a story. Where the filter lives is open: promote-design (strip or fence it off when the brainstorm is promoted, so the design body is about the implementation), user-stories (refuse to emit a story or criterion an unattended turn cannot close), or both. Whatever survives in the design needs a home that does not block the gate. Pairs with "user-stories: a launch story cannot close inside its batch" above, which is one instance of this; that entry's wait-for-a-second-instance ruling stands on its own evidence, and this capture is the broader ask.
 :END:

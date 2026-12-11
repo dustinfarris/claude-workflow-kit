@@ -184,3 +184,27 @@ Completed backlog items, moved here from docs/backlog.org when marked DONE (per 
 - Note taken on [2026-10-11 Sun 06:58] \\
   Remainder of the killed initiative-close entry (docs/wontdo.org), the one spec step with no substitute. When an initiative's last batch gates, the repo CLAUDE.md should move the chain to its Closed / historical tier and flip ~Active initiative:~ to the none-marker; create-prd flips the line when the next initiative opens, but nothing adds the historical entry. Evidence: bear-cub's Closed / historical list stops at routine-schedule while night-owl-bonus, weather-indicator and bonus-countdown are gated and superseded as the active chain. Decision for the human before any edit: a short tail on phase-close gated on the human saying no further batch is planned (the only all-weight-class shape — personal-mvp must be able to answer "not yet"), or an explicit human step named in the gate report. Untagged — size at pull time.
 :END:
+
+* DONE story-metrics: test runs and Δtest only recognise an Elixir layout
+:PROPERTIES:
+:CREATED:  [2026-11-21 Sat 09:41]
+:END:
+- State "DONE"       from "TODO"       [2026-12-10 Thu 17:38]
+:LOGBOOK:
+- Note taken on [2026-12-10 Thu 17:38] \\
+  Done in 0.9.14. Test runs count the declared ~Verify command:~ and common runners (~cargo test~, ~make … test*~, ~pytest~, ~go test~, ~npm test~, ~bats~, ERT and others) at command position, and test paths are ~test/~, ~tests/~ or ~spec/~ anywhere in the path, ~*_test.*~, ~*-test.*~, ~*.test.*~, ~*_spec.*~ and ~test_*.py~. Second batch of evidence (dotfiles rust-backends, Batch 2): all 25 rows read 0 in both columns. Left open: test runs inside a verifier sub-agent are still not counted, and Rust's inline ~#[cfg(test)]~ modules count as code.
+- Note taken on [2026-11-21 Sat 09:41] \\
+  Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. ~tools/story-metrics.py~ counts a test run only when a Bash command matches ~TEST_RE~ (=mix test|precommit|check=), and counts a path as test only when it starts with ~test/~ or contains =_test.=. Evidence: the pr-home table reads Test runs 0 and Δtest 0 for all ten stories, while the 19 verifier transcripts each ran ~make test </dev/null && make lint~ and the tests live in ~doom/lisp/pr-prep-test.el~ and ~bin/*-test.sh~, so they were counted as code. phase-close wrote an observation guessing the Δtest cause and none for Test runs. Smallest shape: match the repo's declared verify command (the ~Verify command:~ line the kit already reads) alongside ~TEST_RE~, and widen the path rule to =-test.= and =.test.=. Test runs inside a verifier sub-agent are not in the story session's transcript; whether to count them is open.
+:END:
+
+* DONE user-stories: a launch story cannot close inside its batch
+:PROPERTIES:
+:CREATED:  [2026-11-25 Wed 12:35]
+:END:
+- State "DONE"       from "TODO"       [2026-12-11 Fri 12:20]
+:LOGBOOK:
+- Note taken on [2026-12-11 Fri 12:20] \\
+  Done in 0.9.16. Second instance (dotfiles review-lifecycle retro, Batch 1): Story 08's seventh criterion was the live cutover (agents stopped, deploy, the migration run once from the live Emacs), so its first close-out came back Not met waiting on the live run's counts and the story closed a day after its code did. DESIGN.org now has a ~* Rollout~ section for steps only the human can do; user-stories writes no story or criterion from it and ends the story set before any behavior that waits on a step; phase-close presents the steps at the gate, where the existing deferral path covers a step that cannot be done yet.
+- Note taken on [2026-11-25 Wed 12:35] \\
+  Retro-born (galileo pre-event-competitor-pricing retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: record and wait; act only if a second batch holds a story that could never close inside its batch. Evidence: Story 04 of four was the prod launch (deploy of the PR, live-data check, admin setup, flag rollout, send confirmations). All of it is work the human does in prod, and its send-continuity criterion cannot close before 2026-11-30, five days after the batch's deadline. It was deferred unstarted by human ruling at the gate, and the next user-stories run carries it forward as a batch of its own. The deferral path worked as written and cost one ruling. What is open is whether user-stories should emit such a story at all, or hold launch steps somewhere that does not block the gate. The one human question asked in planning was also about this story (its delivery start time) and resolved as "decide at launch".
+:END:
