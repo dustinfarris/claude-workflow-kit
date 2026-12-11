@@ -89,6 +89,8 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
 :CREATED:  [2026-12-10 Thu 20:50]
 :END:
 :LOGBOOK:
+- Note taken on [2026-12-11 Fri 12:20] \\
+  Second batch of evidence (dotfiles review-lifecycle retro, Batch 1), recorded without a ruling: a five-agent review of the whole chain ran inside Story 08's session on 2026-12-10, between the story's first close-out (18:36) and its second (22:40), with two fix commits (~0b2e247~, ~fecafbc~). It has no row of its own because it ran in a story's session, so its minutes and tokens are in Story 08's row (88 implementation minutes, 934.8k output tokens, 44% of the batch).
 - Note taken on [2026-12-10 Thu 20:50] \\
   Retro-born (dotfiles rust-backends retro, Batch 2, consultant session). Untriaged: no priority or size tag until a groom. Proposed and not ruled in at 0.9.15, so parked here with its evidence. The proposal: a whole-branch review is a planned story before a switch or merge, not unplanned rework, and its fixes run as stories through story-closeout, so they get a verifier and a metrics row. Evidence: after all 25 stories closed, two whole-branch review rounds made 66 commits. The overnight round on 2026-12-08 (session ~446970a6~, 33 commits) executed a review plan; the 2026-12-09 round (~8eb46f38~, ~review-fixes.org~, 33 commits between 19:25 and 23:58) ran subagent-driven from a plan. Neither had a verifier or a type review. Three of the second round's findings were against the first round's exit 2 and ~gave up~ changes, and several commits fix a commit made an hour earlier. Neither round had a row until story-metrics 0.9.14 added the =outside any story= row. Open questions for a groom: the review story's Acceptance Criteria cannot list findings before the review runs, so its fixes arrive as inserted stories, and user-stories already requires the human's authorization for an insertion into an open batch; and Superpowers already owns code review, so the kit would own only the planning and the close-out.
 :END:
@@ -157,11 +159,14 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
   Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: fix this with context at the implement stage, not with more verification. Evidence: in five of ten stories (02, 03, 04, 08, 10) the docs or comments describing replaced behaviour were corrected only at closeout, and in four the verifier's finding forced a second pass. Smallest shape: one line in the driver's implement brief (~tools/run-batch.py~) or the story template's Definition of Done: before finishing, grep the repo for every name this story removed or renamed and bring comments, docstrings and ~CLAUDE.md~ into line. Pairs with the re-verify entry above; this one removes the cause, that one the cost.
 :END:
 
-* TODO user-stories: a launch story cannot close inside its batch
+* DONE user-stories: a launch story cannot close inside its batch
 :PROPERTIES:
 :CREATED:  [2026-11-25 Wed 12:35]
 :END:
+- State "DONE"       from "TODO"       [2026-12-11 Fri 12:20]
 :LOGBOOK:
+- Note taken on [2026-12-11 Fri 12:20] \\
+  Done in 0.9.16. Second instance (dotfiles review-lifecycle retro, Batch 1): Story 08's seventh criterion was the live cutover (agents stopped, deploy, the migration run once from the live Emacs), so its first close-out came back Not met waiting on the live run's counts and the story closed a day after its code did. DESIGN.org now has a ~* Rollout~ section for steps only the human can do; user-stories writes no story or criterion from it and ends the story set before any behavior that waits on a step; phase-close presents the steps at the gate, where the existing deferral path covers a step that cannot be done yet.
 - Note taken on [2026-11-25 Wed 12:35] \\
   Retro-born (galileo pre-event-competitor-pricing retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: record and wait; act only if a second batch holds a story that could never close inside its batch. Evidence: Story 04 of four was the prod launch (deploy of the PR, live-data check, admin setup, flag rollout, send confirmations). All of it is work the human does in prod, and its send-continuity criterion cannot close before 2026-11-30, five days after the batch's deadline. It was deferred unstarted by human ruling at the gate, and the next user-stories run carries it forward as a batch of its own. The deferral path worked as written and cost one ruling. What is open is whether user-stories should emit such a story at all, or hold launch steps somewhere that does not block the gate. The one human question asked in planning was also about this story (its delivery start time) and resolved as "decide at launch".
 :END:
@@ -171,6 +176,8 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
 :CREATED:  [2026-11-25 Wed 15:13]
 :END:
 :LOGBOOK:
+- Note taken on [2026-12-11 Fri 12:20] \\
+  Rollout and launch steps are handled in 0.9.16 (DESIGN.org's ~* Rollout~ section; see the launch-story entry). The filter is in both places: promote-design puts the steps in Rollout, and user-stories never excerpts it and surfaces a step found elsewhere in an excerpt as a ~# GAP:~ comment. Still open here: validations that belong to the design phase itself (check the source data, confirm a field's coverage), which 0.9.16 does not touch.
 - Note taken on [2026-11-25 Wed 15:13] \\
   Captured mid-session from the human's account of real use, not from a retro. Untriaged: no priority or size tag until a groom. The Superpowers brainstorm tends to write process into the design that is not implementation: data validations that belong to the design phase itself (check the source data, confirm a field's coverage), and rollout and launch steps (deploy, flag rollout, prod checks, admin setup). When user-stories turns that into stories or acceptance criteria, ~tools/run-batch.py~ hands the implement turn work only a human can do, and the turn stalls or fakes it. Human ruling: such content may be stripped from DESIGN.org or left in it, but it must not reach a story. Where the filter lives is open: promote-design (strip or fence it off when the brainstorm is promoted, so the design body is about the implementation), user-stories (refuse to emit a story or criterion an unattended turn cannot close), or both. Whatever survives in the design needs a home that does not block the gate. Pairs with "user-stories: a launch story cannot close inside its batch" above, which is one instance of this; that entry's wait-for-a-second-instance ruling stands on its own evidence, and this capture is the broader ask.
 :END:

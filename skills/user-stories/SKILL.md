@@ -16,6 +16,8 @@ User stories should be small and focused — each completable in one focused ses
 
 At work-grade, a contract that DESIGN.org states between two processes is built, both sides, by one story. The story whose excerpt carries the contract implements the side that writes each field or exit code and the side that reads it, and its Acceptance Criteria cover both. Split across two stories, each side passes its own review while the seam between them belongs to neither.
 
+DESIGN.org's `* Rollout` section lists steps only the human can do (a deploy, a migration run against live data, a production check). Never excerpt it, and write no story and no Acceptance Criterion from it: a story is closed by a session working in the repo, and a criterion that waits on the human's live run cannot be met there. phase-close presents those steps to the human at the batch gate. Where Rollout says a behavior cannot be built or used until a step is done, do not write that behavior's stories in this run: end the story set before them, and tell the human which DESIGN.org sections are left for the next user-stories run, after the gate. If an excerpt from elsewhere in DESIGN.org states such a step as a requirement, surface it as a "# GAP:" comment instead of writing the criterion; it belongs in Rollout, and moving it there is a DESIGN.org edit, which is not this skill's to make. A DESIGN.org with no Rollout section has no such steps listed.
+
 The Acceptance Criteria should be clear, verifiable, and center around the user experience, without delving into system internals or implementation details.
 
 ## AC drift guard

@@ -21,6 +21,10 @@ PRD (invariant contract): [[file:PRD.org]]
 
 <The behaviors with actual design content in them: recurrence logic, flows, resets, integration points. Use #+begin_src blocks for code and prose for constraints — story excerpts are copied verbatim from these sections, so write them to be excerptable.>
 
+* Rollout
+
+<Steps only the human can do, one per line: a deploy, a migration run against live data, a production check, a flag rollout. Say what is done, what the human looks at to know it worked, and which behavior, if any, cannot be built or used until it is done. Stories are never written from this section; phase-close presents these steps at the batch gate. "None." when there are none.>
+
 * Out of Scope for This Design
 
 <Anything the PRD allows but this design deliberately defers.>
