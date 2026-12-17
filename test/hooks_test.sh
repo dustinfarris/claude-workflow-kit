@@ -185,12 +185,15 @@ for pair in \
   "skills/user-stories/SKILL.md=opus" \
   "skills/update-design/SKILL.md=opus" \
   "skills/phase-close/SKILL.md=opus" \
-  "agents/story-verifier.md=sonnet" \
+  "agents/story-verifier.md=opus" \
   "agents/skeptic-reviewer.md=opus"; do
   rel="${pair%%=*}"; want="${pair##*=}"
   got="$(sed -n '2,/^---$/p' "$ROOT/$rel" | sed -n 's/^model: *//p')"
   check "model pin $rel is $want" "$got" "$want"
 done
+# The verifier's effort is pinned too: left unset it follows the dispatching
+# session, and at low effort Opus ticked what Sonnet at medium ticked (0.9.19).
+check "effort pin agents/story-verifier.md is medium" "$(sed -n '2,/^---$/p' "$ROOT/agents/story-verifier.md" | sed -n 's/^effort: *//p')" medium
 check "copy-in settings default model is sonnet" "$(jq -r '.model' "$ROOT/project-setup/copy-in-settings.json")" sonnet
 
 echo "== story-metrics script =="

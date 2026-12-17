@@ -16,7 +16,7 @@ tooling. This repo IS the workflow: skills, agents, hooks, and templates consume
 
 ## Testing
 
-Hook changes require `./test/hooks_test.sh` green before commit — both the existing cases and a new case for any new block/allow pattern. The same script (also run by CI) lints skill/agent frontmatter, pins each skill's and agent's `model:` (changing a pin means changing its table there), and tests `tools/story-metrics.py` against `test/fixtures/story-metrics/`; fixtures are copied from a real transcript, never built from an assumed shape (0.8.7). Skill changes get at least a dry read-through in a consuming repo (bear-cub, `~/Code/bear-cub`) before a version bump; friction found there gets fixed here directly, with the rationale captured in the CHANGELOG entry.
+Hook changes require `./test/hooks_test.sh` green before commit — both the existing cases and a new case for any new block/allow pattern. The same script (also run by CI) lints skill/agent frontmatter, pins each skill's and agent's `model:` and the verifier's `effort:` (changing a pin means changing its table there), and tests `tools/story-metrics.py` against `test/fixtures/story-metrics/`; fixtures are copied from a real transcript, never built from an assumed shape (0.8.7). Skill changes get at least a dry read-through in a consuming repo (bear-cub, `~/Code/bear-cub`) before a version bump; friction found there gets fixed here directly, with the rationale captured in the CHANGELOG entry.
 
 ## Iteration loop
 

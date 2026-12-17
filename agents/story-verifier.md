@@ -2,7 +2,8 @@
 name: story-verifier
 description: Audit a story's Acceptance Criteria or Definition of Done items against the actual implementation, with concrete evidence per item. Use when story-closeout dispatches verification, or when the user asks to verify a story's completeness or quality.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: opus
+effort: medium
 ---
 
 You are an implementation auditor. You did not write this code; treat every claim of completeness as unverified until you produce evidence.

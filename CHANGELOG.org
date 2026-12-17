@@ -1,5 +1,22 @@
 #+title: Changelog — workflow-kit
 
+* 0.9.19 — [2026-12-17]
+
+The verifier runs on Opus at medium effort. Retro-born (dotfiles pr-prep durable handoff, Batch 1): ten stories closed and gated, and the next morning a six-agent review of the merged range became a second batch of eight stories, one of them a path that could post a reply twice. The verifier transcripts showed where the close-outs had let it through. In the final pass of eight of the ten stories, at least 16 verdicts came back as MET with a qualifier ("MET, with one gap", "MET, by reading", "partly evidenced"), though the agent offers only MET, NOT MET and DEFER CANDIDATE and says absence of evidence is NOT MET. story-closeout ticked each one and copied the gap into the item's LOGBOOK entry. Every pass ran on Sonnet at medium: the model pinned since 0.7.2, the effort whatever the session had.
+
+Story 06's audit was run again on its tree as the first verifier saw it, with one prompt, across model and effort. Acceptance Criteria returned MET, of eleven: Sonnet at medium 11, Opus at low 10, Sonnet at high 9, Opus at medium 5, Opus at high 1. Opus at medium was the only run to report the double post. So neither the model nor the effort carries it alone, and an effort left unset would follow the dispatching session.
+
+- ~agents/story-verifier.md~: ~model: opus~ and ~effort: medium~. The agent's text is unchanged; the rule it already states was enough once it was followed.
+- ~test/hooks_test.sh~ pins both. README's model-routing paragraph, the two ~project-setup/CLAUDE.md~ templates and this repo's CLAUDE.md say so.
+
+story-closeout stays on Sonnet. Marking up a story from a report is mechanical; judging whether each clause of a criterion has a test is not.
+
+Cost, on that story: 118.9k tokens and 3.5 minutes against 33.6k and 32 seconds. This reverses 0.7.2's routing for the verifier, which answered an hour-long Opus close-out of a thirty-line diff; that risk is back, and a small story is where an over-strict verifier would show.
+
+The evidence is one run per cell on one story, so this is a trial, and dotfiles' Batch 2 is where it is judged. The measures are fixed in the backlog entry before that batch runs: qualified verdicts in final passes, what each first-pass NOT MET led to (a test or fix, or a ruling that the bar was too strict), verifier and close-out cost per story, and what a later review finds on ticked items, with a Sonnet-at-medium audit of each story's tree at the retro for a same-story comparison.
+
+Not confirmed: the docs give ~effort~ as a subagent frontmatter field and do not say whether a plugin's agents honour it. The first Batch 2 verifier transcript will show the effort it ran at. ~CLAUDE_CODE_EFFORT_LEVEL~, when set, overrides the pin. ~test/hooks_test.sh~ green (124/124).
+
 * 0.9.18 — [2026-12-16]
 
 The run log records what its turns were told. A human tailing the log asked to see the prompt each turn gets. Each stage's line already shows the prompt the driver sends (~  implement: implement @…~), but the system prompt it appends to every turn appeared nowhere, and it is the text releases change: 0.9.17 added two paragraphs to it. An old log could not say which version of it its run had.
