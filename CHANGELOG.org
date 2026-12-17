@@ -1,5 +1,14 @@
 #+title: Changelog — workflow-kit
 
+* 0.9.18 — [2026-12-16]
+
+The run log records what its turns were told. A human tailing the log asked to see the prompt each turn gets. Each stage's line already shows the prompt the driver sends (~  implement: implement @…~), but the system prompt it appends to every turn appeared nowhere, and it is the text releases change: 0.9.17 added two paragraphs to it. An old log could not say which version of it its run had.
+
+- ~tools/run-batch.py~ writes the system prompt once, indented under a header line, just after the ~log:~ line. It goes to the log alone; the terminal output is unchanged.
+- README's description of the log says so, and that each stage's line is the prompt it sends.
+
+Not logged: the skill text a slash command expands into, which is in the session transcript, not the stream the driver reads. Once per run, not per turn, because the text is the same for every turn. New case in ~test/run_batch_test.py~; ~test/hooks_test.sh~ green (123/123).
+
 * 0.9.17 — [2026-12-16]
 
 Driven sessions stop waiting on work that is already done. From dotfiles' pr-prep-durable-handoff batch, run from a worktree: Stories 02–07 took 16 to 73 minutes each, 250 minutes in all. Split by their session transcripts' timestamps, 14% of that went to writing code, 24% to reading and thinking, 34% to test and lint runs, 6% to subagents, and 22% to a wait that never had to happen.

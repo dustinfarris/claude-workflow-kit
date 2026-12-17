@@ -777,6 +777,9 @@ def run(repo, init, batch, mode, timeout_min, flags):
     RUN_LOG = log
     try:
         print(f"log: {os.path.join(d, name)} (follow with: tail -F {os.path.join(d, 'latest.log')})", flush=True)
+        # the log alone: what this run's turns were told, which the kit may since have changed
+        log.write("system prompt appended to every turn (--append-system-prompt):\n"
+                  + "".join(f"    {l}\n" if l else "\n" for l in SYSTEM_PROMPT.splitlines()))
         while True:
             todo = open_batch(read(os.path.join(repo, init, "PLAN.org"))).todo(init)
             if not todo:

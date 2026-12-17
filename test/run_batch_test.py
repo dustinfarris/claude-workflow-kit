@@ -525,6 +525,17 @@ class RunLog(Base):
         self.assertIn("STOP at update-design", log)
         self.assertNotIn("Bash: echo fixture", out)  # the terminal stays as it was
 
+    def test_log_records_the_system_prompt_once_and_the_terminal_does_not(self):
+        self.stub([(None, reply("RESULT: blocked — x", "a"))])
+        rc, out = self.run_driver()
+        log = self.latest()
+        self.assertEqual(log.count("appended to every turn"), 1)
+        for line in rb.SYSTEM_PROMPT.splitlines():
+            if line:
+                self.assertIn("    " + line + "\n", log)
+        self.assertLess(log.index("appended to every turn"), log.index("update-design: /workflow-kit:update-design"))
+        self.assertNotIn("appended to every turn", out)
+
     def test_latest_points_at_the_newest_run(self):
         for _ in range(2):
             self.stub([(None, reply("RESULT: blocked — x", "a"))])
