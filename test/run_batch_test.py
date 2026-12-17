@@ -905,6 +905,62 @@ class Worktree(Base):
         self.assertIn("Resume with: claude --resume a", out)
 
 
+PROBE = "d3766f3e-3420-4575-9be8-89e3d9dde61b"
+
+
+class ModelAndEffort(Base):
+    """The log names the model and effort each turn ran on, the session's and
+    each subagent's. The stream carries no effort, so both are read from the
+    session's transcript. The fixture under projects/ is a real headless
+    session that dispatched one subagent, reduced to each response's
+    timestamp, model and effort."""
+
+    def setUp(self):
+        super().setUp()
+        self.projects = os.path.join(self.home, ".claude", "projects")
+        shutil.copytree(os.path.join(FIX, "projects"), self.projects)
+        self.transcript = os.path.join(self.projects, "-fixture-repo", PROBE + ".jsonl")
+
+    def latest(self):
+        return rb.read(os.path.join(self.state, "run-batch", "latest.log"))
+
+    def test_session_and_subagent_read_from_a_real_transcript(self):
+        self.assertEqual(rb.ran_on(PROBE, {}),
+                         ["claude-opus-5-5 at high (session)",
+                          "claude-opus-5-5 at high (workflow-kit:skeptic-reviewer)"])
+
+    def test_a_later_turn_reports_only_its_own_responses(self):
+        seen = {}
+        rb.ran_on(PROBE, seen)
+        self.assertEqual(rb.ran_on(PROBE, seen), [])
+        with open(self.transcript, "a") as f:
+            f.write(json.dumps({"type": "assistant", "effort": "medium",
+                                "message": {"role": "assistant", "model": "claude-sonnet-5-5"}}) + "\n")
+        self.assertEqual(rb.ran_on(PROBE, seen), ["claude-sonnet-5-5 at medium (session)"])
+
+    def test_a_subagent_dispatched_twice_in_a_turn_is_one_counted_line(self):
+        sub = os.path.join(self.transcript[:-len(".jsonl")], "subagents")
+        first = next(f[:-len(".jsonl")] for f in os.listdir(sub) if f.endswith(".jsonl"))
+        for ext in (".jsonl", ".meta.json"):
+            shutil.copy(os.path.join(sub, first + ext), os.path.join(sub, "agent-second" + ext))
+        self.assertEqual(rb.ran_on(PROBE, {}),
+                         ["claude-opus-5-5 at high (session)",
+                          "claude-opus-5-5 at high (workflow-kit:skeptic-reviewer, 2 dispatches)"])
+
+    def test_a_session_with_no_transcript_says_so(self):
+        self.assertEqual(rb.ran_on("no-such-session", {}), ["no transcript found, so model and effort are unknown"])
+
+    def test_log_names_them_after_the_turn_and_the_terminal_does_not(self):
+        self.stub([(None, reply("RESULT: blocked — x", PROBE))])
+        rc, out = self.run_driver()
+        log = self.latest()
+        self.assertIn("    ran on: claude-opus-5-5 at high (session)\n", log)
+        self.assertIn("    ran on: claude-opus-5-5 at high (workflow-kit:skeptic-reviewer)\n", log)
+        self.assertLess(log.index("update-design: /workflow-kit:update-design"), log.index("ran on:"))
+        self.assertLess(log.index("ran on:"), log.index("STOP at update-design"))
+        self.assertNotIn("ran on:", out)
+
+
 class ClosedBatch(Base):
     fixture = "closed"
 

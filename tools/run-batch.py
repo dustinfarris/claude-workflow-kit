@@ -37,8 +37,10 @@ permission mode is the human's interactive default (permissions.defaultMode).
 Each run writes one log, $XDG_STATE_HOME/run-batch/<repo>-<time>.log (default
 ~/.local/state), holding the driver's output and a line per message and tool
 call from every turn as it happens; latest.log points at the newest run, so
-tail -F ~/.local/state/run-batch/latest.log follows whatever is running. The
-dry run writes none. On a terminal, a status line redrawn in place shows the
+tail -F ~/.local/state/run-batch/latest.log follows whatever is running. When
+a turn ends, the log's "ran on:" lines name the model and effort it ran on,
+the session's own and each subagent's, read from the session's transcript
+under ~/.claude/projects (the stream names no effort). The dry run writes none. On a terminal, a status line redrawn in place shows the
 stage in flight, its time so far and the turn's latest event.
 
 A --plugin-dir PATH (repeatable) is passed to every turn and printed in the
@@ -52,6 +54,7 @@ Python 3 standard library only.
 """
 import argparse
 import contextlib
+import glob
 import json
 import os
 import re
@@ -422,6 +425,61 @@ def log_event(line):
         SPINNER.activity(shown)
 
 
+def transcript_models(path, seen):
+    """(model, effort) of each assistant response in a transcript past the
+    lines an earlier turn already reported, in first-seen order."""
+    found, n = [], 0
+    try:
+        with open(path, errors="replace") as f:
+            for n, line in enumerate(f, 1):
+                if n <= seen.get(path, 0):
+                    continue
+                ev = parse_event(line)
+                msg = ev.get("message")
+                if ev.get("type") == "assistant" and isinstance(msg, dict) and msg.get("model"):
+                    pair = (msg["model"], ev.get("effort"))
+                    if pair not in found:
+                        found.append(pair)
+    except OSError:
+        return []
+    seen[path] = n
+    return found
+
+
+def ran_on(session, seen):
+    """The model and effort a turn ran on, the session's own and each
+    subagent's, one line apiece. The stream names the model and never the
+    effort, so both come from the transcript Claude Code keeps under
+    projects/. seen maps a transcript to the lines already reported, so each
+    turn of a resumed session reports only its own responses."""
+    root = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), "projects")
+    mains = glob.glob(os.path.join(glob.escape(root), "*", glob.escape(session) + ".jsonl"))
+    if not mains:
+        return ["no transcript found, so model and effort are unknown"]
+    main = mains[0]
+    who = [("session", main)]
+    for sub in sorted(glob.glob(os.path.join(glob.escape(main[:-len(".jsonl")]), "subagents", "agent-*.jsonl")),
+                      key=os.path.getmtime):
+        try:
+            kind = json.loads(read(sub[:-len(".jsonl")] + ".meta.json")).get("agentType") or "subagent"
+        except (OSError, ValueError, AttributeError):
+            kind = "subagent"
+        who.append((kind, sub))
+    lines = [f"{model} at {effort or 'an unrecorded effort'} ({name}"
+             for name, path in who for model, effort in transcript_models(path, seen)]
+    # a subagent dispatched twice in one turn is one line, counted
+    return [line + (f", {lines.count(line)} dispatches)" if lines.count(line) > 1 else ")")
+            for line in dict.fromkeys(lines)]
+
+
+def log_ran_on(session, seen):
+    """To the log alone: the terminal's stage lines stay as they were."""
+    if RUN_LOG:
+        for line in ran_on(session, seen):
+            RUN_LOG.write(f"    ran on: {line}\n")
+        RUN_LOG.flush()
+
+
 def elapsed(seconds):
     m, s = divmod(int(seconds), 60)
     h, m = divmod(m, 60)
@@ -613,7 +671,7 @@ def run_story(repo, init, story, mode, timeout_min=STAGE_TIMEOUT_MIN, flags=()):
         dirty = git_status(repo)
         if dirty:
             raise Refusal(dirty_message(story, dirty))
-    session, started = str(uuid.uuid4()), False
+    session, started, seen = str(uuid.uuid4()), False, {}
     try:
         for stage in STAGES[STAGES.index(start):]:
             if stage != "implement" and predicate(stage, repo, init, story):
@@ -638,8 +696,10 @@ def run_story(repo, init, story, mode, timeout_min=STAGE_TIMEOUT_MIN, flags=()):
                         data = claude(CONTINUE, repo, mode, session, True, timeout_min * 60, flags)
                     session = data.get("session_id") or session
             except StageTimeout:
+                log_ran_on(session, seen)
                 return stop(stage, story, session, flags, None,
                             f"no result after {timeout_min:g} min, so the stage was stopped; a step waiting on a permission prompt looks like this")
+            log_ran_on(session, seen)
             if not clean(data):
                 return stop(stage, story, session, flags, data.get("result"), "the turn did not end in a clean " + DONE_LINE)
             if stage != "implement" and not predicate(stage, repo, init, story):

@@ -1,5 +1,18 @@
 #+title: Changelog — workflow-kit
 
+* 0.9.20 — [2026-12-17]
+
+The run log names the model and effort each turn ran on. A human starting dotfiles' Batch 2 under 0.9.19's verifier pin asked to see them at each step. That batch is the pin's trial, and it rests on two settings holding: the implement turn on Sonnet at medium and the verifier on Opus at medium. Both had to be read out of the first story's transcripts by hand.
+
+- ~tools/run-batch.py~ writes ~ran on:~ lines when a turn ends: one for the session, one for each kind of subagent it dispatched, each a model and an effort, such as ~ran on: claude-opus-5-5 at medium (workflow-kit:story-verifier)~. A subagent dispatched twice in a turn is one line with a count. A turn whose skill changes the model has a line for each. They go to the log alone; the terminal is unchanged.
+- README's description of the log and the script's own help say so.
+
+Read from the transcript, not the stream. A real ~claude -p --output-format stream-json~ session shows the model on every assistant event and the effort nowhere; the effort is on each response in the session's transcript under ~~/.claude/projects~ and in each subagent's beside it. So the lines come when the turn ends, not as it starts. Each turn reports only the responses since the last one, by position in the file, so no clock is compared. A session with no transcript gets one line saying so.
+
+The fixture, ~test/fixtures/run-batch/projects/~, is that real session and its one subagent, reduced to each response's timestamp, model and effort, with the subagent's ~agentType~. Five new cases in ~test/run_batch_test.py~; ~test/hooks_test.sh~ green (124/124).
+
+Confirmed on Batch 2's first story, which answers what 0.9.19 left open: the implement turn ran on Sonnet at medium and the verifier on Opus at medium, so a plugin's agent does honour ~effort~.
+
 * 0.9.19 — [2026-12-17]
 
 The verifier runs on Opus at medium effort. Retro-born (dotfiles pr-prep durable handoff, Batch 1): ten stories closed and gated, and the next morning a six-agent review of the merged range became a second batch of eight stories, one of them a path that could post a reply twice. The verifier transcripts showed where the close-outs had let it through. In the final pass of eight of the ten stories, at least 16 verdicts came back as MET with a qualifier ("MET, with one gap", "MET, by reading", "partly evidenced"), though the agent offers only MET, NOT MET and DEFER CANDIDATE and says absence of evidence is NOT MET. story-closeout ticked each one and copied the gap into the item's LOGBOOK entry. Every pass ran on Sonnet at medium: the model pinned since 0.7.2, the effort whatever the session had.
