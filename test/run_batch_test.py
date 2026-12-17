@@ -207,6 +207,11 @@ class OpenBatch(Base):
         implement = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- implement:"))
         self.assertIn("verify command green", implement)
         self.assertIn("run only the tests the change touches", implement)
+        # test-first is asked for by name: a bare "implement" loaded no TDD skill
+        # in eleven stories, and one wrote its code before any test ran (0.9.21)
+        self.assertIn("superpowers:test-driven-development", implement)
+        self.assertIn("see it fail", implement)
+        self.assertLess(implement.index("see it fail"), implement.index("run only the tests the change touches"))
         self.assertIn("once, when the code is done", implement)
 
     def test_system_prompt_runs_subagents_in_the_foreground_and_never_polls(self):

@@ -1,5 +1,16 @@
 #+title: Changelog — workflow-kit
 
+* 0.9.21 — [2026-12-17]
+
+The driver asks for test-first by name. Found watching dotfiles' Batch 2 under 0.9.19's verifier pin. Story 11's implementation turn edited the code, then wrote its tests, then ran them for the first time, all green. The verifier, now on Opus at medium, ran the new tests against the code as it stood before the change: the main flow test passed there too, because the fake journal gave every attempt the same time. It returned NOT MET, and again on the second pass, when a variable added for the time was read by nothing. The human asked whether the turn was doing TDD at all.
+
+It was not, and neither was any before it. In the eleven implementation sessions on record for that chain, ten run by hand and one by the driver, none loaded ~superpowers:test-driven-development~; the skills loaded were the repo's Elisp and Rust ones. README says the driver runs each story "through TDD implementation" and leaves that to Superpowers, but the prompt is ~implement @<story>~ and the turn's stated outcome was code and tests written with the verify command green. Nothing asked for a failing run first.
+
+- ~tools/run-batch.py~'s system prompt, the implement outcome: the code and tests are written test-first; the turn loads ~superpowers:test-driven-development~ before its first edit; each new test is written before its code, run, and seen failing for the reason the story gives; a new test that passes on its first run is rewritten until it fails without the change.
+- README's driver step says so, and that a hand-typed ~implement @<story>~ carries no such instruction.
+
+This reads Batch 1's retro differently. Its verifier findings were mostly a clause with no test or a test that proved nothing, which is what skipping the failing run produces, so the builder's model may matter less than 0.9.19's evidence suggested. The driver does not check that the skill loaded or that a test was seen failing; the verifier's pass is still the check. For the trial of the verifier pin this is a second change: Story 11's implementation ran without it, and the stories after it run with it. Assertions added to the system-prompt case in ~test/run_batch_test.py~; ~test/hooks_test.sh~ green (124/124).
+
 * 0.9.20 — [2026-12-17]
 
 The run log names the model and effort each turn ran on. A human starting dotfiles' Batch 2 under 0.9.19's verifier pin asked to see them at each step. That batch is the pin's trial, and it rests on two settings holding: the implement turn on Sonnet at medium and the verifier on Opus at medium. Both had to be read out of the first story's transcripts by hand.
