@@ -1,5 +1,14 @@
 #+title: Changelog — workflow-kit
 
+* 0.9.22 — [2026-12-17]
+
+The driver names Superpowers' TDD skill and restates none of it. 0.9.21, an hour old, told the implementation turn to load ~superpowers:test-driven-development~ and then went on to describe the method itself: write the test first, see it fail, rewrite a test that passes on its first run. The human asked whether the prompt invoked Superpowers or carried a home-grown version. It did both, and the second half was the kit doing Superpowers' job: README's first line gives Superpowers the TDD inner loop, and a paraphrase in the driver is a second copy that drifts from the skill.
+
+- ~tools/run-batch.py~'s implement outcome now reads: load the ~superpowers:test-driven-development~ skill before your first edit and follow it for every change the story makes. The sentences describing the method are gone, and so is the fallback for a missing skill, since the kit requires Superpowers.
+- README's driver step follows. The case in ~test/run_batch_test.py~ asserts the skill is named and the method is not restated.
+
+No run used 0.9.21's wording. ~test/hooks_test.sh~ green (124/124).
+
 * 0.9.21 — [2026-12-17]
 
 The driver asks for test-first by name. Found watching dotfiles' Batch 2 under 0.9.19's verifier pin. Story 11's implementation turn edited the code, then wrote its tests, then ran them for the first time, all green. The verifier, now on Opus at medium, ran the new tests against the code as it stood before the change: the main flow test passed there too, because the fake journal gave every attempt the same time. It returned NOT MET, and again on the second pass, when a variable added for the time was read by nothing. The human asked whether the turn was doing TDD at all.

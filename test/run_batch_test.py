@@ -210,8 +210,10 @@ class OpenBatch(Base):
         # test-first is asked for by name: a bare "implement" loaded no TDD skill
         # in eleven stories, and one wrote its code before any test ran (0.9.21)
         self.assertIn("superpowers:test-driven-development", implement)
-        self.assertIn("see it fail", implement)
-        self.assertLess(implement.index("see it fail"), implement.index("run only the tests the change touches"))
+        self.assertLess(implement.index("superpowers:test-driven-development"),
+                        implement.index("run only the tests the change touches"))
+        # the skill owns the method; the driver names it and restates none of it (0.9.22)
+        self.assertNotIn("see it fail", implement)
         self.assertIn("once, when the code is done", implement)
 
     def test_system_prompt_runs_subagents_in_the_foreground_and_never_polls(self):
