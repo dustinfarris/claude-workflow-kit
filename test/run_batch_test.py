@@ -203,6 +203,17 @@ class OpenBatch(Base):
         self.assertIn("git add -f", rb.SYSTEM_PROMPT)
         self.assertIn("RESULT: blocked", rb.SYSTEM_PROMPT)
 
+    def test_system_prompt_keeps_the_full_verify_run_to_the_end_of_implement(self):
+        implement = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- implement:"))
+        self.assertIn("verify command green", implement)
+        self.assertIn("run only the tests the change touches", implement)
+        self.assertIn("once, when the code is done", implement)
+
+    def test_system_prompt_runs_subagents_in_the_foreground_and_never_polls(self):
+        self.assertIn("leave run_in_background off", rb.SYSTEM_PROMPT)
+        self.assertIn("never wait on one by sleeping or by polling its output file", rb.SYSTEM_PROMPT)
+        self.assertIn("end your message with no RESULT line", rb.SYSTEM_PROMPT)
+
     def test_open_items_counted_and_unparseable_story_refused(self):
         self.assertEqual(rb.open_items(os.path.join(self.repo, S04)), 0)
         self.assertEqual(rb.open_items(os.path.join(self.repo, S05)), 15)

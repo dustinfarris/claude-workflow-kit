@@ -91,8 +91,10 @@ RESULT: blocked — <what the human must decide>
 
 Write RESULT: done only when the turn reached its expected outcome. When anything needs a human — a question, a ruling, a STOP, a failure you cannot fix inside the stage's own scope — do not guess and do not ask in the middle of the turn: stop, say what is needed, and end with RESULT: blocked. A blocked turn is the correct result whenever a person would otherwise have been asked. The script checks the files after each turn, so a turn that says done without its artifact is a stop anyway.
 
+Run subagents in the foreground: leave run_in_background off on the Agent call, so its report comes back as the call's result. If one runs in the background anyway, never wait on one by sleeping or by polling its output file: a loop that greps a subagent's transcript for its end has never matched, and ran its full ten minutes while the subagent finished in two. Instead end your message with no RESULT line, saying what you are waiting on; the subagent's report wakes this session and the turn goes on. That message is not the turn's final one, and if no report comes, the missing RESULT line stops the run where a person can see it.
+
 Expected outcome of each turn:
-- implement: the story's code and tests written and the repo's verify command green.
+- implement: the story's code and tests written and the repo's verify command green. While you work, run only the tests the change touches — one test file, one test name, one package — and run the full verify command once, when the code is done; rerun it only after fixing what that run failed on. The close-out verifier runs it again first thing, so a full run between edits proves nothing the next one will not.
 - /workflow-kit:story-closeout: every Acceptance Criteria and Definition of Done item ticked from the verifier's pass, or a named item the human must rule on (blocked).
 - /workflow-kit:update-design: the story's PLAN heading marked DONE, and a DESIGN body edit only together with its Decision Log entry and Advisory.
 - commit: a code commit, then a doc-only commit, and a clean working tree; only the code commit when the prompt says the repo git-ignores the chain documents. A commit that cannot be signed is blocked; never bypass signing.
