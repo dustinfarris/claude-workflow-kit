@@ -183,3 +183,12 @@ There should be guidance around providing a prompt for Claude Design, using a de
 - Note taken on [2026-07-18 Sat 23:33] \\
   Retro-born (bear-cub gamification retro, 2026-07-17): ~update-design~'s checklist gains — if the pivot touches anything recorded in ~design-language.org~ or ~learnings.org~, correct that recording in the same pass. ~design-language.org~ went stale against D51/D52 within a day this batch.
 :END:
+
+* TODO phase-close: a story added before the gate logs its note on the batch heading, which closes the batch
+:PROPERTIES:
+:CREATED:  [2026-12-16 Wed 20:21]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-16 Wed 20:21] \\
+  Captured mid-session, untriaged: no priority or size tag until a groom. Evidence (dotfiles pr-prep-durable-handoff, Batch 1, 2026-12-16): phase-close step 2's diff of DESIGN against the code found two divergences that were bugs, not unrecorded pivots (~pr-prep--send-journals~ counting only a running writer's journal, ~pr-prep--kept-names~ matching only ~.json~). Step 2 only covers a deliberate divergence, which it sends to a retroactive update-design; it has no path for one that needs new code. The session offered "Fix first, gate later", the human chose it, and it drafted Story 10 into the open batch. It recorded the insertion as a LOGBOOK note on ~* Batch 1~ itself. org-conventions makes any LOGBOOK on a batch heading the gate record and the closed-marker, so Batch 1 now reads as gated. ~tools/run-batch.py --dry-run~ refuses with "no open batch: every batch heading in PLAN.org has a gate record" and does not reach Story 10, and phase-close's own orientation will find zero open batches when the gate is re-run. Proposed: phase-close names the path for a divergence that needs code (a story added to the open batch, run through the usual stages, then the gate re-run), and org-conventions, the single source for LOGBOOK placement, says that note goes on the added story's heading; only the gate record goes on the batch heading. Not proposed: making the driver or the orientation read a gate record's content. The structural marker is what keeps orientation from guessing.
+:END:
