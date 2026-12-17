@@ -20,6 +20,8 @@ question, never retries a stop with another prompt, and sends "continue" once
 only for a connection lost mid-response. A stage with no result within
 --stage-timeout minutes (default 60) is killed and is a stop: in -p mode a
 step waiting on a permission prompt would otherwise hang without a word.
+Stopping the driver (Ctrl-C, SIGTERM, SIGHUP) stops the session in flight with
+it; kill -9 cannot be caught and leaves that session running.
 
 The Active initiative: line is read from CLAUDE.local.md only, the main
 checkout's when run from a git worktree; a git-ignored chain is read and named
@@ -98,7 +100,7 @@ Run subagents in the foreground: leave run_in_background off on the Agent call, 
 
 Expected outcome of each turn:
 - implement: the story's code and tests written test-first and the repo's verify command green. Load the superpowers:test-driven-development skill before your first edit and follow it for every change the story makes. While you work, run only the tests the change touches — one test file, one test name, one package — and run the full verify command once, when the code is done; rerun it only after fixing what that run failed on. The close-out verifier runs it again first thing, so a full run between edits proves nothing the next one will not.
-- /workflow-kit:story-closeout: every Acceptance Criteria and Definition of Done item ticked from the verifier's pass, or a named item the human must rule on (blocked).
+- /workflow-kit:story-closeout: every Acceptance Criteria and Definition of Done item ticked from the verifier's pass, or a named item the human must rule on (blocked). After a fix, run the tests it touches and see them green before you dispatch the verifier again: a pass that finds the fix broke a test, or changed nothing, is a pass spent on what one test run would have shown.
 - /workflow-kit:update-design: the story's PLAN heading marked DONE, and a DESIGN body edit only together with its Decision Log entry and Advisory.
 - commit: a code commit, then a doc-only commit, and a clean working tree; only the code commit when the prompt says the repo git-ignores the chain documents. A commit that cannot be signed is blocked; never bypass signing.
 - continue: finish the turn the lost connection interrupted, with its expected outcome.
@@ -108,6 +110,11 @@ Never stage a path git ignores: no git add -f, no git add --force, no editing .g
 
 class Refusal(Exception):
     """A precondition the driver will not work around."""
+
+
+class Interrupted(BaseException):
+    """The driver was told to stop (SIGTERM, SIGHUP): unwound like Ctrl-C, so
+    the session in flight is stopped on the way out."""
 
 
 class StageTimeout(Exception):
@@ -576,7 +583,8 @@ def open_run_log(repo):
 def invoke(argv, cwd, timeout=None, on_line=None):
     """The one place Claude is run. Tests replace this. Returns (rc, stdout, stderr),
     handing each stdout line to on_line as it arrives; raises StageTimeout after
-    killing the session's whole process group."""
+    killing the session's whole process group, and kills it the same way when
+    the driver itself is interrupted."""
     p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, text=True, start_new_session=True)
     out, err = [], []
@@ -591,9 +599,7 @@ def invoke(argv, cwd, timeout=None, on_line=None):
                threading.Thread(target=pump, args=(p.stderr, err), daemon=True)]
     for t in readers:
         t.start()
-    try:
-        p.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
+    def end():
         for sig in (signal.SIGTERM, signal.SIGKILL):
             try:
                 os.killpg(p.pid, sig)
@@ -603,7 +609,17 @@ def invoke(argv, cwd, timeout=None, on_line=None):
                 break
             except subprocess.TimeoutExpired:
                 continue
+
+    try:
+        p.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        end()
         raise StageTimeout()
+    except BaseException:
+        # Ctrl-C, or a kill turned into Interrupted: the session is in a group
+        # of its own, so the signal that stopped the driver never reached it
+        end()
+        raise
     for t in readers:
         t.join(timeout=10)
     return p.returncode, "".join(out), "".join(err)
@@ -832,6 +848,13 @@ def run(repo, init, batch, mode, timeout_min, flags):
     global RUN_LOG, TERMINAL
     log, d, name = open_run_log(repo)
     saved = sys.stdout, sys.stderr
+
+    def told_to_stop(signum, frame):
+        raise Interrupted(signal.Signals(signum).name)
+
+    handlers = {}
+    if threading.current_thread() is threading.main_thread():
+        handlers = {sig: signal.signal(sig, told_to_stop) for sig in (signal.SIGTERM, signal.SIGHUP)}
     TERMINAL = saved[0] if saved[0].isatty() else None
     sys.stdout, sys.stderr = Tee(sys.stdout, log), Tee(sys.stderr, log)
     RUN_LOG = log
@@ -851,7 +874,15 @@ def run(repo, init, batch, mode, timeout_min, flags):
     except Refusal as e:
         print(f"run-batch: refusing: {e}", file=sys.stderr)
         return 1
+    except (KeyboardInterrupt, Interrupted) as e:
+        why = "Ctrl-C" if isinstance(e, KeyboardInterrupt) else str(e)
+        print(f"\nrun-batch: interrupted ({why}); the session in flight was stopped with it. "
+              "Its changes are still in the working tree. A rerun starts the story's first unfinished stage in a new session, and refuses a story stopped during implement until the tree is clean.",
+              file=sys.stderr)
+        return 130
     finally:
+        for sig, old in handlers.items():
+            signal.signal(sig, old)
         RUN_LOG = TERMINAL = None
         sys.stdout, sys.stderr = saved
         log.close()

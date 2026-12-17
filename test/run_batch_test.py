@@ -22,6 +22,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -215,6 +216,12 @@ class OpenBatch(Base):
         # the skill owns the method; the driver names it and restates none of it (0.9.22)
         self.assertNotIn("see it fail", implement)
         self.assertIn("once, when the code is done", implement)
+
+    def test_system_prompt_has_closeout_check_a_fix_before_the_verifier_reruns(self):
+        # two stories running each spent a verifier pass on an unchecked fix (0.9.23)
+        closeout = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- /workflow-kit:story-closeout:"))
+        self.assertIn("run the tests it touches", closeout)
+        self.assertIn("before you dispatch the verifier again", closeout)
 
     def test_system_prompt_runs_subagents_in_the_foreground_and_never_polls(self):
         self.assertIn("leave run_in_background off", rb.SYSTEM_PROMPT)
@@ -910,6 +917,61 @@ class Worktree(Base):
         rc, out = self.run_in_worktree()
         self.assertEqual(self.add_dirs(s.calls[0]), [])
         self.assertIn("Resume with: claude --resume a", out)
+
+
+class Interrupted(Base):
+    """Stopping the driver stops the session it started. The session runs in
+    its own process group, so a Ctrl-C or a kill aimed at the driver does not
+    reach it: dotfiles' Story 12 went on editing its worktree after the driver
+    was killed (0.9.23). The driver is run as a real process here, with a
+    `claude` on PATH that records its pid and sleeps."""
+
+    def interrupt(self, sig):
+        bindir = os.path.join(self.tmp, "bin")
+        os.makedirs(bindir)
+        fake = os.path.join(bindir, "claude")
+        with open(fake, "w") as f:
+            f.write(f'#!/bin/sh\nexec "{sys.executable}" "{os.path.join(FIX, "sleeping-claude.py")}" "$@"\n')
+        os.chmod(fake, 0o755)
+        pidfile = os.path.join(self.tmp, "session.pid")
+        env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], RUN_BATCH_TEST_PIDFILE=pidfile)
+        driver = subprocess.Popen([sys.executable, os.path.join(ROOT, "tools", "run-batch.py"), "--repo", self.repo],
+                                  env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        session = None
+        try:
+            deadline = time.monotonic() + 20
+            while not (os.path.exists(pidfile) and rb.read(pidfile).strip()):
+                self.assertLess(time.monotonic(), deadline, "the fake session never started")
+                self.assertIsNone(driver.poll(), "the driver exited before its session started")
+                time.sleep(0.05)
+            session = int(rb.read(pidfile))
+            driver.send_signal(sig)
+            out, _ = driver.communicate(timeout=30)
+            self.assertNotEqual(driver.returncode, 0, out)
+            deadline = time.monotonic() + 15
+            while True:
+                try:
+                    os.kill(session, 0)
+                except ProcessLookupError:
+                    break
+                self.assertLess(time.monotonic(), deadline, "the session outlived the driver")
+                time.sleep(0.05)
+            return out
+        finally:
+            if driver.poll() is None:
+                driver.kill()
+            if session:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(session, signal.SIGKILL)
+
+    def test_ctrl_c_stops_the_session_in_flight(self):
+        out = self.interrupt(signal.SIGINT)
+        self.assertIn("stopped with it", out)
+        self.assertNotIn("Traceback", out)
+
+    def test_a_kill_stops_the_session_in_flight(self):
+        out = self.interrupt(signal.SIGTERM)
+        self.assertIn("stopped with it", out)
 
 
 PROBE = "d3766f3e-3420-4575-9be8-89e3d9dde61b"

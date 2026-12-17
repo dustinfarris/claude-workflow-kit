@@ -1,5 +1,20 @@
 #+title: Changelog — workflow-kit
 
+* 0.9.23 — [2026-12-17]
+
+Stopping the driver stops its session, and a close-out checks a fix before the verifier runs again. Both from dotfiles' Batch 2, Stories 11 and 12.
+
+The human killed the driver to change its prompt. Story 12's implementation session went on for several minutes with nobody driving it, editing four files in the worktree, and was found only because its process was still listed. ~invoke~ starts each session in a process group of its own, so that a stage timeout can kill the whole group; the same separation means a Ctrl-C or a kill aimed at the driver never reaches the session, and nothing sent one on.
+
+- ~tools/run-batch.py~ ends the session's process group when it is interrupted while a turn runs, as the timeout already did. SIGTERM and SIGHUP are handled for the length of a run and unwind like Ctrl-C. The driver then says the session was stopped with it and exits 130. A SIGKILL cannot be handled, so ~kill -9~ still leaves the session running.
+- Two cases in ~test/run_batch_test.py~ run the driver as a real process, with a ~claude~ on PATH that records its pid, and check that pid is gone after a SIGINT and after a SIGTERM. Both failed first: the session outlived the driver.
+
+Each of the two stories also spent a verifier pass on a fix nobody had checked. Story 11's second pass found the fix had changed nothing: a variable was added for the attempt's time and nothing read it. Story 12's found the suite red: the fix renamed a function an existing test still stubbed under the old name. Since 0.9.19 a pass is about three minutes of Opus and most of a close-out's cost.
+
+- The driver's system prompt, the story-closeout outcome: after a fix, run the tests it touches and see them green before dispatching the verifier again. story-closeout itself is unchanged, so a close-out typed by hand carries no such instruction.
+
+For the trial of the verifier pin this is a third change, entering with Story 12's resumed close-out, and it bears on the count of passes per story, not on the verdicts. ~test/hooks_test.sh~ green (124/124).
+
 * 0.9.22 — [2026-12-17]
 
 The driver names Superpowers' TDD skill and restates none of it. 0.9.21, an hour old, told the implementation turn to load ~superpowers:test-driven-development~ and then went on to describe the method itself: write the test first, see it fail, rewrite a test that passes on its first run. The human asked whether the prompt invoked Superpowers or carried a home-grown version. It did both, and the second half was the kit doing Superpowers' job: README's first line gives Superpowers the TDD inner loop, and a paraphrase in the driver is a second copy that drifts from the skill.
