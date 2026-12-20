@@ -366,12 +366,12 @@ for t in mvp workgrade; do
   check "CLAUDE.md.$t Design system: line is the paragraph directly after Local review:" "$(( ${ds:-0} == ${lr:-0} + 2 ))" 1
   check "CLAUDE.md.$t Design system: line reads as the design's example" "$(grep '^Design system: ' "$tpl")" "$ds_expected"
   wf="$(awk '/^## Workflow/{f=1;next} /^## /{f=0} f' "$tpl")"
-  n="$(printf '%s\n' "$wf" | grep -o 'When CLAUDE.md declares a `Design system:` line[^.]*/workflow-kit:claude-design-prompt`[^.]*handoff[^.]*Superpowers visual companion[^.]*Claude Design\.' | wc -l | tr -d ' ')"
+  n="$(printf '%s\n' "$wf" | grep -o 'When the repo declares a `Design system:` line[^.]*/workflow-kit:claude-design-prompt`[^.]*handoff[^.]*Superpowers visual companion[^.]*Claude Design\.' | wc -l | tr -d ' ')"
   check "CLAUDE.md.$t Workflow section has one conditional sentence opening the design session with the prompt skill" "$n" 1
   n="$(grep -c 'claude-design-prompt' "$tpl" | tr -d ' ')"
   check "CLAUDE.md.$t names the prompt skill only in that sentence" "$n" 1
 done
-ds_sentence() { awk '/^## Workflow/{f=1;next} /^## /{f=0} f' "$1" | grep -o 'When CLAUDE.md declares a `Design system:` line[^.]*Claude Design\.'; }
+ds_sentence() { awk '/^## Workflow/{f=1;next} /^## /{f=0} f' "$1" | grep -o 'When the repo declares a `Design system:` line[^.]*Claude Design\.'; }
 check "Design system: line is identical in both templates" "$(grep '^Design system: ' "$ROOT/project-setup/CLAUDE.md.mvp")" "$(grep '^Design system: ' "$ROOT/project-setup/CLAUDE.md.workgrade")"
 check "Workflow sentence is identical in both templates" "$(ds_sentence "$ROOT/project-setup/CLAUDE.md.mvp")" "$(ds_sentence "$ROOT/project-setup/CLAUDE.md.workgrade")"
 
@@ -380,7 +380,7 @@ cp="$ROOT/skills/create-prd/SKILL.md"
 handoff="$(grep '^[0-9]*\. .*let'"'"'s design <initiative>' "$cp")"
 n="$(printf '%s\n' "$handoff" | wc -l | tr -d ' ')"
 check "create-prd has one numbered hand-off step (the one naming the design session)" "$n" 1
-n="$(printf '%s\n' "$handoff" | grep -o 'If the repo'"'"'s CLAUDE.md declares a `Design system:` line[^.]*/workflow-kit:claude-design-prompt`' | wc -l | tr -d ' ')"
+n="$(printf '%s\n' "$handoff" | grep -o 'If the repo declares a `Design system:` line[^.]*/workflow-kit:claude-design-prompt`' | wc -l | tr -d ' ')"
 check "create-prd hand-off names the prompt skill as the design session's first act, conditional on the Design system: line" "$n" 1
 n="$(printf '%s\n' "$handoff" | grep -c 'Without such a line, say nothing about it' | tr -d ' ')"
 check "create-prd hand-off reads as before when the line is absent" "$n" 1
@@ -414,6 +414,31 @@ n="$(printf '%s\n' "$inst3" | grep -c '=Design system:=' | tr -d ' ')"
 check "README install step 3 carries a clause naming the Design system: line" "$n" 1
 n="$(grep -c 'claude-design-prompt' "$rd" | tr -d ' ')"
 check "README names the prompt skill in exactly the table row, run step 3 and the design-iteration paragraph" "$n" 3
+
+echo "== Design system: line is read like the other kit declarations (CLAUDE.local.md, else CLAUDE.md) =="
+oc_decl="$(grep '^The `Verify command:` line' "$ROOT/skills/org-conventions/SKILL.md")"
+n="$(printf '%s\n' "$oc_decl" | grep -c 'the `Local review:` line and the `Design system:` line are each read from the repo'"'"'s CLAUDE.local.md, else its CLAUDE.md' | tr -d ' ')"
+check "org-conventions reads the Design system: line from CLAUDE.local.md, else CLAUDE.md" "$n" 1
+n="$(printf '%s\n' "$oc_decl" | grep -c 'no `Design system:` means the repo has not declared a design system' | tr -d ' ')"
+check "org-conventions: no Design system: line means no declared design system" "$n" 1
+n="$(printf '%s\n' "$oc_decl" | grep -c 'these four declarations live in' | tr -d ' ')"
+check "org-conventions counts four per-person declarations" "$n" 1
+n="$(grep '^1\. ' "$cdp" | grep -c '`Design system:` line, read from its CLAUDE.local.md, else its CLAUDE.md (per org-conventions)' | tr -d ' ')"
+check "claude-design-prompt step 1 reads the Design system: line from CLAUDE.local.md, else CLAUDE.md" "$n" 1
+n="$(printf '%s\n' "$step3" | grep -c 'the `Local review:` line (CLAUDE.local.md, else CLAUDE.md)' | tr -d ' ')"
+check "claude-design-prompt step 3 reads the Local review: line from CLAUDE.local.md, else CLAUDE.md" "$n" 1
+n="$(printf '%s\n' "$resync_step" | grep -c '`Design system:` line, read from its CLAUDE.local.md, else its CLAUDE.md (per org-conventions)' | tr -d ' ')"
+check "phase-close re-sync step reads the Design system: line from CLAUDE.local.md, else CLAUDE.md" "$n" 1
+n="$(grep -rc "CLAUDE.md declares a .Design system:. line\|CLAUDE.md carries a .Design system:. line" "$ROOT/skills" "$ROOT/project-setup" "$ROOT/README.org" | awk -F: '{s+=$NF} END {print s+0}')"
+check "no skill, template or README text reads the Design system: line from CLAUDE.md alone" "$n" 0
+n="$(grep -c '=Verify command:=, =Local review:= and =Design system:= lines are read the same way' "$rd" | tr -d ' ')"
+check "README reads the Design system: line the same way as Verify command: and Local review:" "$n" 1
+n="$(printf '%s\n' "$inst3" | grep -c '=Local review:= and =Design system:= lines in an uncommitted =CLAUDE.local.md=' | tr -d ' ')"
+check "README install step 3 puts the Design system: line in CLAUDE.local.md in a shared repo" "$n" 1
+for t in mvp workgrade; do
+  n="$(grep -c 'this section and the `Verify command:`, `Local review:` and `Design system:` lines below go in your uncommitted CLAUDE.local.md instead' "$ROOT/project-setup/CLAUDE.md.$t" | tr -d ' ')"
+  check "CLAUDE.md.$t shared-repo sentence names the Design system: line" "$n" 1
+done
 
 echo "== no 'Changelog' stragglers in skills/templates/project-setup =="
 strays="$(grep -rl -e Changelog -e changelog "$ROOT/skills" "$ROOT/templates" "$ROOT/project-setup" 2>/dev/null | wc -l | tr -d ' ')"
