@@ -6,6 +6,20 @@ Repo-level backlog, cumulative across initiatives. Items land here from PLAN Def
 
 Size tags: oneshot (compiled single-session prompt), hand (inert edit, no session), promote (candidate for initiative-scale work). Untagged means untriaged — sizing happens at review or pull time, not capture time.
 
+* TODO Phase-close step number cited in docs/wontdo.org
+:PROPERTIES:
+:CREATED:  [2026-10-13 Tue 21:22]
+:END:
+Swept from the claude-design-step PLAN's Deferred section at the Batch 1 gate.
+
+~docs/wontdo.org:38~ says "phase-close step 7 writes retro.org"; Story 03 inserted the re-sync step, so retro is now step 8. Historical entry. Act only if step numbers in that file are meant to stay current.
+* TODO Live confirmation of the Claude Design prompt skill and the gate step at bear-cub's next UI initiative
+:PROPERTIES:
+:CREATED:  [2026-10-13 Tue 21:22]
+:END:
+Swept from the claude-design-step PLAN's Deferred section at the Batch 1 gate.
+
+Story 06's read-through ran against streaks-and-stats, a closed initiative, so neither ~skills/claude-design-prompt/SKILL.md~ nor phase-close step 6 (~skills/phase-close/SKILL.md~) has met a human in bear-cub. At bear-cub's next initiative that changes what a kid sees: open the design session with ~/workflow-kit:claude-design-prompt~ and watch the one question, the decided list drawn from ~docs/decisions.org~ and ~docs/design-language.org~, and the frame read from the ~Local review:~ line; at that initiative's gate, watch step 6 present the drift list against ~.design-sync/conventions.md~ and stop for the human's three acts, and the gate record carry the re-sync field. Two branches no dry run has covered wait for the same occasion: a round between batches (DESIGN.org present) and a repo without a ~Local review:~ line. Act only when that initiative opens; friction found then goes into the kit with its CHANGELOG rationale, as Story 06's did.
 * [2026-07-13 Mon]
 Groomed [2026-12-11 Fri 13:07]: fifth manual groom, at 0.9.16. Every open entry walked against kit source and the seven retros in dotfiles and galileo since the last groom. bear-cub is not on this machine, so the three entries resting on it (Claude Design, dev server, governance-file) were kept without new evidence. Two DONE entries moved to docs/completed.org with their trails: story-metrics test runs (0.9.14, b740078) and the launch story (0.9.16, 74d6d57). Rulings: seven untriaged captures triaged. [#B]: whole-branch review (promote), stale prose at the implement stage (hand), builder's readings at the gate (oneshot), story-metrics session tail (oneshot, retitled). [#C]: prose-only re-verify (oneshot), Verifier column (oneshot, retitled), design-phase validations (retitled, act-only-if). The Claude Design entry stays [#B] with its triage note corrected: a kit design doc has existed since 2026-09-20. One remainder of the moved test-runs entry is carried to the Verifier column entry and the other dropped. No KILLs. Layout: this log now sits above the entries, which are in priority order.
 

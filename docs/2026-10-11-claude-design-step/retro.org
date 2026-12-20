@@ -1,0 +1,29 @@
+#+title: Retro — Claude Design in the design step
+
+* Batch 1 — 2026-10-13
+
+** Metrics
+
+| Story | Impl min | Closeout min | Update-design min | Test runs | Verifier | Out tokens | Δcode | Δtest | Note |
+|-------+----------+--------------+-------------------+-----------+----------+------------+-------+-------+------|
+| story-01 | 7 | 2 | 2 | 0 | 1(0.5m) | 103.0k | 50 | 1 | also read story-01, story-01, story-02 |
+| story-02 | 2 | 2 | 1 | 1 | 1(0.4m) | 27.5k | 1 | 11 | also read story-01, story-02 |
+| story-03 | 3 | 1 | 1 | 0 | 1(0.5m) | 44.3k | 2 | 24 | also read story-01, story-02 |
+| story-04 | 2 | 2 | 1 | 1 | 1(0.4m) | 36.0k | 4 | 20 | also read story-04 |
+| story-05 | 3 | 1 | 1 | 1 | 1(0.4m) | 48.9k | 1 | 40 | also read story-04 |
+| story-06 | 9 | 2 | 1 | 1 | 1(0.6m) | 187.4k | 0 | 10 | also read story-06, story-07 |
+| story-07 | 3 | 1 | 1 | 1 | 1(0.4m) | 53.4k | 18 | 7 |  |
+| total | 29 | 10 | 7 | 5 | 7(3.3m) | 500.6k | 76 | 113 | |
+
+Minutes are active time (idle gaps over 10 min excluded). Verifier is dispatch count (total minutes). Δ is net lines in commits inside the session window, docs/ excluded. Note lists other story files the sessions referenced — reads count, so it is not evidence of edits.
+
+** Observations
+
+- Transcripts were found for all seven stories, and the batch ran as one unbroken sequence of sessions, each opened with "implement" and closed with "commit".
+- No fix loops at closeout: each story had one verifier dispatch, and none was re-verified after a NOT MET.
+- Story 01 dry-ran the new skill through six subagents (no line, half-named line, draft PRD only, open batch, and the happy path to and past the question), then re-ran two of the STOP branches, draft PRD only and open batch, before closeout.
+- Story 06 ran longest: 9 implementation minutes and 187.4k output tokens, over a third of the batch's total. It made a kit commit (~448eba7~, the two read-through fixes) before closeout. Its Δcode of 0 is net lines: that commit's two skill edits each replaced one line.
+- No human questions appear in the timeline beyond the per-story "commit". The human's ruling to run Story 06's read-through against the closed streaks-and-stats initiative is recorded in the story file, not in the timeline.
+- Two deferred discoveries landed in PLAN's Deferred section: the stale phase-close step number in ~docs/wontdo.org~ and the live confirmation at bear-cub's next UI initiative.
+
+** Retro

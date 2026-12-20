@@ -6,6 +6,10 @@
 Design: [[file:DESIGN.org]]
 
 * Batch 1
+:LOGBOOK:
+- Note taken on [2026-10-13 Tue 21:21] \\
+  Gate closed. Checks: CLAUDE.md declares no ~Verify command:~ line and the weight class is tooling, so the check run is the one CLAUDE.md's Testing section names, ~./test/hooks_test.sh~: 146 passed, 0 failed. The PRD declares no gate criteria. DESIGN walk: every Key Behaviors section matches the implementation (the line in both templates, ~skills/claude-design-prompt/SKILL.md~ steps 1–5 with D6's step 3, the handoff rule in org-conventions and the ~claude.ai/~ scrub in promote-design, phase-close step 6, create-prd step 7, the four README touches, the September design marked superseded); the one recorded departure is §Testing's read-through, run against closed streaks-and-stats by the human's ruling in Story 06, with the live confirmation in Deferred. PLAN audit: all seven stories DONE, every story file's checkboxes ~[X]~, and each Plan LOGBOOK note's carry-forward landed in the 0.10.0 CHANGELOG entry. Shared decision log: D1–D6, no duplicate numbers, no supersession from another chain. Verdict: pass. Advisories withdrawn: 0 (the D6 advisory still protects; the skill has not yet met a human in bear-cub). Promoted: 0. No re-sync field: this repo declares no ~Design system:~ line.
+:END:
 
 # Stories in this batch nest below as org TODOs, listed in implementation order; status updates get LOGBOOK entries under the story heading. At phase-close the gate record for this batch lands here as a LOGBOOK entry on the batch heading — its presence marks the batch closed. At most one batch is open (has no gate record) at a time; new batches are appended by later user-stories runs, never over an open one.
 
