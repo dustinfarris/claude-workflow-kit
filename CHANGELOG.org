@@ -1,5 +1,29 @@
 #+title: Changelog — workflow-kit
 
+* 0.10.2 — [2026-12-20]
+
+A close-out's stop after three failing passes asks for a ruling and counts only passes that audited the code, a verifier dispatch carries facts and not a reading of the criteria, and the driver's implement turn names a test for each criterion clause, on trial for one batch. All four are rulings from the Batch 1 retro of bear-cub's required-chores, which was also the first driven batch under 0.9.24 to be read at a retro.
+
+What 0.9.24 showed there, the check its entry left open. Reading only a plain MET worked: Story 08's first two passes reported every item met with two clauses resting on probes the verifier wrote and deleted, and neither was ticked. "A fix answers every clause" was not followed three times (Story 04's stake bar, Story 06's over-long doc lines, Story 08's ground colour, which the first pass had already named), each costing a pass; nothing changes for that here. The stop after a third failing pass fired once, in Story 08, and showed two gaps.
+
+Story 08's third pass was dispatched in the same turn as an edit with a sigil delimiter error. The test file did not compile, the pass said nothing about the code, and the close-out stopped for the human with nothing to rule on.
+
+- story-closeout step 2: a pass that could not audit the code, because the fix itself broke compilation or the verify command, is not one of the three; the break is repaired and the verifier dispatched again.
+
+At that stop the session asked whether it might run another pass, and read each yes as one pass: three questions and three yeses, with about 40 minutes of waiting between them. Going on was right. The fourth pass found two clauses of the third criterion untested that the first two had called met, and the fix showed the layout change reaching a kid it should not have.
+
+- story-closeout step 2: what is put to the human is each open item and what would settle it, never a request for one more pass, and a go-ahead grants three more passes, after which the close-out stops the same way. The existing sentence stands; these follow it.
+
+Three sessions used the dispatch prompt to argue a verdict. Story 03's said a clause "holds there by that exclusion", Story 04's said when a qualified MET counts as not met, and Story 07's said to treat "arrives with the fold" as existing behaviour. The verifier ignored the first and asked for tests. In Story 07 the final pass ticked that criterion while saying no test can show the animation, a clause 0.9.24 sends to the human.
+
+- story-closeout step 1: the dispatch prompt names the story file, the files changed, what the previous pass found and what was fixed since, and any ruling of the human's, quoted as a ruling; it never tells the verifier how to read an item or what evidence is enough. The verifier's own text is unchanged, so the 0.9.19 pin is still judged on what it was.
+
+Seven of the eight stories were sent back, and about 11 of the 15 re-dispatches were for a clause of a criterion that no test in the repo covered. The TDD skill loaded in every implement turn and each had a red run before its code (12 in all, and about 56 of 68 new tests seen failing first, counted from suite totals), so the order held: the missing tests were never written. Verifier passes took 40 of the batch's 68 close-out minutes, against 17 minutes of implementation.
+
+- ~tools/run-batch.py~, the implement outcome: before reporting done, go through each Acceptance Criterion clause by clause and name the test that proves each clause; a clause with no test gets one. A trial for one batch, judged on stories passing their first verifier pass (1 of 8 here) and dropped if that does not move; the measure is on its backlog entry. A story typed by hand does not carry it. Splitting criteria in user-stories was considered and not taken: the larger change, at every weight class.
+
+All of it applies at every weight class. ~docs/backlog.org~ gains the trial's entry and evidence notes on three others; the Claude Design entry records that the prompt skill and the gate's re-sync step each met a human in this initiative (the design session loaded the skill unprompted; the gate stopped on its drift list, and the session edited the design text only on the human's word), and stays open for the two branches no run has covered. Not yet read through in a consuming repo, since bear-cub has no open batch; the first driven close-out under it is the check. ~test/run_batch_test.py~ gains a case for the implement sentence, which failed first; ~test/hooks_test.sh~ green.
+
 * 0.10.1 — [2026-12-19]
 
 The ~Design system:~ line is read like the other kit declarations: from the repo's CLAUDE.local.md, else its CLAUDE.md, with CLAUDE.local.md's applying when both carry it. 0.10.0 was built on 0.9.6 and reached main after 0.9.12, which moved ~Verify command:~, ~## Weight class~ and ~Local review:~ to that rule, so the 0.10.0 text read the new line from CLAUDE.md alone, and claude-design-prompt's step 3 read ~Local review:~ from CLAUDE.md alone, contradicting org-conventions. Ruled by the human at the reconcile on 2026-12-19: stick with 0.9.12's rule. The rule still lives once, in org-conventions, which now lists four declarations; claude-design-prompt's steps 1 and 3 and phase-close's re-sync step name both files where they read a line, and create-prd's hand-off, org-conventions' gate-record format, the skill's description, both templates' Workflow sentence and the README say "the repo declares" rather than "CLAUDE.md declares". Both templates' shared-repo sentence and README setup step 3 add the line to what goes in CLAUDE.local.md in a shared repo.

@@ -217,6 +217,15 @@ class OpenBatch(Base):
         self.assertNotIn("see it fail", implement)
         self.assertIn("once, when the code is done", implement)
 
+    def test_system_prompt_has_implement_name_a_test_for_each_clause(self):
+        # eight test-first stories, seven sent back: about 11 of 15 verifier
+        # re-dispatches were for a criterion clause no test covered (0.10.2,
+        # a one-batch trial)
+        implement = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- implement:"))
+        self.assertIn("name the test that proves each clause", implement)
+        self.assertLess(implement.index("name the test that proves each clause"),
+                        implement.index("run the full verify command once"))
+
     def test_system_prompt_has_closeout_check_a_fix_before_the_verifier_reruns(self):
         # two stories running each spent a verifier pass on an unchecked fix (0.9.23)
         closeout = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- /workflow-kit:story-closeout:"))
