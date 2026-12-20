@@ -1,10 +1,8 @@
 # claude-workflow-kit — Claude Guidelines
 
-Active initiative: docs/2026-10-11-claude-design-step/ (previous: none)
-
 ## Weight class
 
-tooling. This repo IS the workflow: skills, agents, hooks, and templates consumed by my project repos. Most changes run no PRD/DESIGN chain — the design rationale lives in docs/workflow-alignment-plan.org, and this file protects its invariants during iteration. A backlog entry promoted to initiative scale runs the kit's own chain in the initiative directory named by the `Active initiative:` line, under the same org-conventions rules a consuming repo follows. The failure mode in this repo is not bugs; it is well-intentioned edits that sand off load-bearing constraints.
+tooling. This repo IS the workflow: skills, agents, hooks, and templates consumed by my project repos. Most changes run no PRD/DESIGN chain — the design rationale lives in docs/workflow-alignment-plan.org, and this file protects its invariants during iteration. A backlog entry promoted to initiative scale runs the kit's own chain in the initiative directory named by the `Active initiative:` line in the uncommitted CLAUDE.local.md, under the same org-conventions rules a consuming repo follows. The failure mode in this repo is not bugs; it is well-intentioned edits that sand off load-bearing constraints.
 
 ## Invariants — never weaken these while editing
 
