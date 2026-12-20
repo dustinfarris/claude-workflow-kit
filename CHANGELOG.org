@@ -1,5 +1,23 @@
 #+title: Changelog — workflow-kit
 
+* 0.9.24 — [2026-12-17]
+
+A close-out ticks only a plain MET, and stops for the human after a third failing pass. From the Batch 2 retro of dotfiles' pr-prep-durable-handoff, which also closed the trial of the verifier pin: Opus at medium stays (0.9.19).
+
+Under the pin the qualified labels of Batch 1 mostly went: three in the final passes of eight stories, against at least 16 in ten. The qualifier moved into the sentence under the verdict instead. About seven plain METs said a clause was not run or rested on reading the code (Story 18's exit 0, Story 14's "sent again by hand", Story 17's fsyncs), Story 13's read "You decide whether that is enough", and two rested on a probe the verifier wrote under ~/tmp~ and deleted. In a driven run nobody was there to decide, and each was ticked. The verifier's own rules already say absence of evidence is NOT MET, so the leak is where the verdict is read.
+
+- story-closeout: an item is ticked only on a plain MET whose evidence was run and is in the repo. A MET with a qualifier, a MET whose text says a clause was not run or rests on reading the code, a MET resting on a probe not left in the repo, and a verdict that hands the decision back are each treated as not met and go to the fix loop: the test is added, or the clause is put to the human and the ruling recorded.
+
+Story 18 took six verifier passes, 21 minutes, in a 37-minute close-out after 6 minutes of implementation. The first pass named both halves of the third criterion that no test ran (the worker and the watch); the session fixed one layer per pass, called three dispatches final, and reached the human's question after the sixth. Story 12 took four.
+
+- story-closeout step 2: a fix answers every clause the pass named as unproved, and a clause no fix can answer goes to the human before the next dispatch. After a third pass that still finds an item not met the close-out stops and puts the open items to the human. Both apply at every weight class.
+
+0.9.23 asked for the touched tests to be run before the verifier is dispatched again. Story 16's second pass then failed on a docstring over 80 columns, which no test shows.
+
+- ~tools/run-batch.py~, the story-closeout outcome: after a fix, run the tests it touches and the repo's lint. The full verify command was considered and left out: the verifier runs it again first thing, so over Batch 2's 16 re-dispatches it would have added about 24 minutes to save two passes of about three.
+
+Not yet read through in a consuming repo; the first driven close-out under it is the check. ~test/hooks_test.sh~ green.
+
 * 0.9.23 — [2026-12-17]
 
 Stopping the driver stops its session, and a close-out checks a fix before the verifier runs again. Both from dotfiles' Batch 2, Stories 11 and 12.

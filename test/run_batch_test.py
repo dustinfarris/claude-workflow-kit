@@ -222,6 +222,8 @@ class OpenBatch(Base):
         closeout = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- /workflow-kit:story-closeout:"))
         self.assertIn("run the tests it touches", closeout)
         self.assertIn("before you dispatch the verifier again", closeout)
+        # a later pass still failed on a docstring lint the touched tests could not show (0.9.24)
+        self.assertIn("run the tests it touches and the repo's lint", closeout)
 
     def test_system_prompt_runs_subagents_in_the_foreground_and_never_polls(self):
         self.assertIn("leave run_in_background off", rb.SYSTEM_PROMPT)
