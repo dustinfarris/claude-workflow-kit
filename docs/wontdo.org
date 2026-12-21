@@ -114,3 +114,35 @@ Registrar files (backlog.org, learnings.org, design-language.org) are append-mos
 - Note taken on [2026-07-18 Sat 23:33] \\
   Retro-born (bear-cub gamification retro, 2026-07-17): ~user-stories~ guidance that ACs state behavior at the changeset/context level (migration/deployment mechanics go in Technical Notes instead); TDD guidance that framework contracts get no bespoke test harnesses at personal-mvp weight. Cross-cutting note for all five items captured from this retro: rulings ship as templates and examples in the skills, not prose rules — this batch proved sessions follow the nearest example over the stated rule.
 :END:
+
+* KILL Phase-close step number cited in docs/wontdo.org
+:PROPERTIES:
+:CREATED:  [2026-10-13 Tue 21:22]
+:END:
+- State "KILL"       from "TODO"       [2026-12-20 Sun 21:17]
+:LOGBOOK:
+- Note taken on [2026-12-20 Sun 21:17] \\
+  Groom [2026-12-20 Sun], autonomous at the human's request (the human was away, so this is the groom's disposition and not a human ruling): KILL. Still true at 0.10.4: ~docs/wontdo.org:38~ reads "phase-close step 7 writes ~retro.org~", and the retro is step 8 in ~skills/phase-close/SKILL.md~. The entry's own condition is not met. That line sits inside a dated LOGBOOK note (the 2026-10-11 ruling on the initiative-close skill), and dated notes in ~docs/backlog.org~, ~docs/completed.org~ and ~docs/wontdo.org~ are kept as written, with a correction going in a new note. The step number was right on the day the note was written.
+:END:
+Swept from the claude-design-step PLAN's Deferred section at the Batch 1 gate.
+
+~docs/wontdo.org:38~ says "phase-close step 7 writes retro.org"; Story 03 inserted the re-sync step, so retro is now step 8. Historical entry. Act only if step numbers in that file are meant to stay current.
+
+* KILL [#C] session-owned dev server: Claude starts, uses and stops the project's dev server :promote:
+:PROPERTIES:
+:CREATED:  [2026-10-05 Mon 13:03]
+:END:
+- State "KILL"       from "TODO"       [2026-12-20 Sun 21:24]
+:LOGBOOK:
+- Note taken on [2026-12-20 Sun 21:24] \\
+  Human ruling, on the question this groom put: KILL. No retro has recorded a server stall in the six bear-cub batches since the 0.8.9 warning shipped. The design findings in the 2026-10-05 note stay here for a brainstorm that meets the idea again.
+- Note taken on [2026-12-20 Sun 21:17] \\
+  Groom [2026-12-20 Sun], autonomous at the human's request (the human was away, so this is the groom's disposition and not a human ruling): KEPT [#C], promote tag kept. bear-cub is on this machine again and was checked: neither the required-chores nor the standing-at-a-glance retro records a server stall, and the only server-side friction either lists is the Tidewave "Sign in" overlay in review captures. That is six bear-cub batches since the 0.8.9 warning shipped without the condition being met. Put to the human in this groom's report as a candidate to drop; the condition is the human's, so it is not dropped here.
+- Note taken on [2026-12-11 Fri 13:07] \\
+  Groom [2026-12-11 Fri], human ruling: KEPT [#C], promote tag kept. No retro in dotfiles (four) or galileo (three) since the last groom records a server stall. bear-cub is not on this machine and was not checked.
+- Note taken on [2026-10-11 Sun 07:55] \\
+  Groom [2026-10-11 Sun]: LOWERED to [#C], promote tag kept. Four bear-cub batches since the 0.8.9 warning shipped (night-owl-bonus, weather-indicator, bonus-countdown, streaks-and-stats) record no server stall in their retros, and every gate and story screenshot in them ran on localhost. Act only if a retro records a server stall again.
+- Note taken on [2026-10-05 Mon 13:03] \\
+  Follow-up to the 0.8.9 MVP (the "dev server as a session precondition" entry above). Goal: the session, not the human, makes sure the dev server is running, and stops it when no session needs it — for the whole development experience (browser review, logs, staging states), not only so Tidewave answers. Needs its own requirements before any build: what a session may do with a server it controls (start, restart after ~mix.exs~ / ~config/~ / migration changes, read its log), how the session and the human each learn its URL, and what happens to a server the human started by hand.
+  Findings from the 2026-10-05 design conversation, so they are not re-derived. (1) ~mix tidewave.proxy~ (tidewave 0.9.1, already in bear-cub) declares only ~@requirements ["loadpaths"]~: it compiles stale deps, never the project, so it adds no project compile at session start; it may briefly wait on Mix's build lock while the server compiles. (2) It is a Mix task from the tidewave dep, so it runs from the project directory and registers in the project's ~.mcp.json~; a user-level entry would spawn a failing server in every other repo. (3) Each proxied tool takes a required ~port~ argument, so the session must be told the port. (4) Claude Code runs a stdio MCP server as a child of the session; when the session ends by any route, including a crash or ~kill -9~, the pipe closes and the proxy exits. That is a reliable end-of-session signal where SessionEnd is not. The candidate shape: ~.mcp.json~ runs a project script instead of the bare proxy; the script starts the server as its own child when the port is free (stdin from ~/dev/null~, output to a log, never to stdout, which is the MCP channel), writes a pidfile and a portfile, runs the proxy in the foreground, and a watcher process stops the server and removes both files once the script is gone; a second session reads the portfile and reuses the server; a server it did not start is never stopped. Rare concurrent sessions in bear-cub make losing the server when the owning session closes acceptable. (5) Port: derived from the repo path (e.g. 4100 + hash mod 900, next free if taken) rather than random, so a restart keeps the port the session and browser already use; a ~mkdir~ lock around check-portfile, pick, start, write closes the two-sessions race. bear-cub's ~config/runtime.exs~ reads ~PORT~ for every non-test env, so a ~PORT~ the script sets wins over ~dev.exs~. (6) One server, not two: a Tidewave-only server beside a human one on 4000 works mechanically (bear-cub's ~listeners: [Phoenix.CodeReloader]~ makes a shared ~_build~ safe) but Tidewave then inspects a VM the human is not looking at — its logs, live state, and PubSub broadcasts (bear-cub's ~:schedule_changed~ scenario staging) stay in the other VM — and both run the asset watchers into one ~priv/static~. (7) A server started by hand has no portfile and would be invisible to the script; either hand starts go through the script, or the script adopts a listening ~beam~ whose cwd is the repo.
+:END:
