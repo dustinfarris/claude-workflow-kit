@@ -1,5 +1,25 @@
 #+title: Changelog — workflow-kit
 
+* 0.10.4 — [2026-12-20]
+
+The batch driver's implement turn no longer names a test for each criterion clause. That sentence was 0.10.2's one-batch trial, judged on stories passing their first verifier pass and to be dropped if the figure did not move. At the Batch 1 retro of bear-cub's standing-at-a-glance it had not: 1 of 7 against 1 of 8, with passes per story at 3.0 against 2.9 and implement minutes per story at 3.6 against 2.1. The human ruled it dropped.
+
+The verifier changed twice during that batch (0.10.3), which made the read unclean but does not account for it. Story 03's implement turn listed no clauses at all, and Stories 01 and 04 named gaps and wrote no test for them, under both wordings. Of the batch's 14 re-dispatches, about 11 answered a clause no test covered or a test that could not fail, the same share as in required-chores. The first verifier pass is still where a missing test is found.
+
+- ~tools/run-batch.py~, the implement outcome: the sentence that went through each Acceptance Criterion clause by clause is removed. The sentence 0.10.3 split from it stays: a clause about how something looks is proved by the review screenshot, not by a test of its CSS classes, and the turn names the screenshot when it reports done. It matches the verifier's rule and costs one sentence.
+
+Recorded at the same retro, with no text changed:
+
+- 0.10.3 said a dispatch carrying ~run_in_background~ false ran in the foreground, 23 of 23. That was counted over headless turns. Five dispatches carrying false ran in the background, Story 04's fourth to sixth passes and Story 07's second and third, all in turns after the human had typed into the session. Each session waited for its report, so nothing was ticked early.
+- The two items 0.10.3 left open. Story 07's implement turn wrote class-asserting tests for clauses about how something looks, and Story 06's verifier suggested one as what would close such a clause. Neither cost a pass: the verifier refused the class tests as proof and found Story 07's defects by measuring the screenshot and the page. Ruled evidence only.
+- The passes found wrong code in three stories: the required group moved to the foot of the column in Story 03, a tap preview without its +N chip in Story 06, and in Story 07 a name that moved, a banner 26 px too tall and a long name that widened its column.
+
+~docs/backlog.org~ closes the trial's entry and gains two, both untriaged and both about user-stories: a criterion that says "no", "any" or "nothing" without listing its cases, and two criteria that constrain the same element. Notes go on the prose-only re-verify entry (evidence added after the last pass is a change under step 2, read strictly; the stop after a third failing pass stays), the probe entry (a caveat reportedly ticked as context in Story 05, unconfirmed) and the story-metrics wall-clock entry (a row does not say which model ran it).
+
+Applies at every weight class; a story typed by hand never carried the sentence. Not read through in a consuming repo: the change removes a sentence, and the next driven batch is the check. ~test/run_batch_test.py~'s implement case failed against 0.10.3; ~test/hooks_test.sh~ green.
+
+Found while running that suite: ~test/run_batch_test.py~ failed about one run in ten, a different case each time, with ~FileNotFoundError: maintenance.lock~ in ~tearDown~. A commit in the temp repo starts git's maintenance detached, and its lock file came and went while the test deleted the directory. The test's git calls now carry ~maintenance.auto=false~ and ~gc.auto=0~; 30 runs since, none failed. The driver is unchanged.
+
 * 0.10.3 — [2026-12-20]
 
 The driver asks for foreground subagents in words that work, the verifier returns NOT MET when a probe it deleted is a clause's only proof, a clause about how something looks is proved by the review screenshot rather than a test of its CSS classes, and close-out's fix loop reads verdicts the way its tick rule does. All from bear-cub's standing-at-a-glance Batch 1, the first driven batch under 0.10.2, changed mid-batch on the human's rulings and read through in its Stories 03 to 07.

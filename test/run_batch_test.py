@@ -41,8 +41,12 @@ spec.loader.exec_module(rb)
 
 # Test-side git only: the machine's global commit-msg linter and signing
 # have no business in a throwaway fixture repo.
+# maintenance.auto off: a commit starts git's maintenance detached, and its
+# objects/maintenance.lock came and went under tearDown's rmtree, failing about
+# one run in ten with FileNotFoundError (0.10.4)
 GIT = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
-       "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid"]
+       "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
+       "-c", "maintenance.auto=false", "-c", "gc.auto=0"]
 
 
 def git(repo, *args):
@@ -217,16 +221,18 @@ class OpenBatch(Base):
         self.assertNotIn("see it fail", implement)
         self.assertIn("once, when the code is done", implement)
 
-    def test_system_prompt_has_implement_name_a_test_for_each_clause(self):
-        # eight test-first stories, seven sent back: about 11 of 15 verifier
-        # re-dispatches were for a criterion clause no test covered (0.10.2,
-        # a one-batch trial)
+    def test_system_prompt_implement_names_a_screenshot_and_no_test_per_clause(self):
         implement = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- implement:"))
-        self.assertIn("name the test that proves each clause about what renders or what happens", implement)
-        self.assertIn("gets one before you report done", implement)
-        # a visual clause is the screenshot's, not a CSS-class test's (bear-cub standing-at-a-glance Batch 1)
+        # the name-a-test-per-clause sentence was a one-batch trial (0.10.2),
+        # judged on stories passing their first verifier pass: 1 of 7 against
+        # 1 of 8, so it was dropped (0.10.4)
+        self.assertNotIn("name the test that proves each clause", implement)
+        self.assertNotIn("clause by clause", implement)
+        # a visual clause is the screenshot's, not a CSS-class test's (bear-cub
+        # standing-at-a-glance Batch 1); this half matches the verifier's rule
         self.assertIn("proved by the review screenshot, not by a test of its CSS classes", implement)
-        self.assertLess(implement.index("name the test that proves each clause"),
+        self.assertIn("name the screenshot for it when you report done", implement)
+        self.assertLess(implement.index("proved by the review screenshot"),
                         implement.index("run the full verify command once"))
 
     def test_system_prompt_has_closeout_check_a_fix_before_the_verifier_reruns(self):
