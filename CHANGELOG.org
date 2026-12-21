@@ -1,5 +1,28 @@
 #+title: Changelog — workflow-kit
 
+* 0.10.3 — [2026-12-20]
+
+The driver asks for foreground subagents in words that work, the verifier returns NOT MET when a probe it deleted is a clause's only proof, a clause about how something looks is proved by the review screenshot rather than a test of its CSS classes, and close-out's fix loop reads verdicts the way its tick rule does. All from bear-cub's standing-at-a-glance Batch 1, the first driven batch under 0.10.2, changed mid-batch on the human's rulings and read through in its Stories 03 to 07.
+
+0.10.2's driver said "leave run_in_background off on the Agent call". Story 02's session left the key out, and its three verifier dispatches ran in the background. Across today's headless sessions a dispatch without the key ran in the background (2 of 2) and one carrying ~false~ in the foreground (23 of 23).
+
+- ~tools/run-batch.py~: set ~run_in_background~ to false on every Agent call; a call that leaves it out runs in the background. Stories 03 to 07: 15 of 15 verifier dispatches carried ~false~.
+
+Story 01's first pass returned every item MET, two of them resting on a test the verifier wrote under ~/tmp~, ran and deleted. Close-out read the pass as met with quality points, and the second pass named the gap: a pass spent, as in required-chores Story 08. The verifier accepted "the command you executed and its output", which a deleted probe satisfies, while close-out's tick rule refused it; and step 2 acted only on verdicts labelled not met, so the tick rule kept the item unticked without sending it to a fix. Story 03 showed the same seam for a caveated MET: left unfixed after the first pass, named again by the next.
+
+- story-verifier, the MET bullet: a probe the verifier writes and does not leave in the repo can show that a test proves nothing, never that a clause is proved; when it is a clause's only proof the item is NOT MET, naming the test that would prove it in the repo.
+- story-closeout step 2: verdicts are read as step 3 will, so every verdict the tick rule treats as not met is a finding, fixed or put to the human before the next dispatch. It points at the tick rule rather than restating it. It fired in Story 04, on a caveat on the seventh criterion. The probe sentence has not fired yet, since no later pass rested a MET on a deleted probe; its backlog entry stays open.
+
+The human asked whether every-clause-needs-a-test had overcorrected. For clauses about size, colour or position, implement turns and fix loops were writing tests that assert a CSS class, which pass whatever the layout. Story 07, under the new implement text, still wrote them (the TDD skill says to follow it for every change), and they all passed on a banner whose name moved about 30 px when a countdown pill came or went, which had grown 26 px taller, and where a long name widened its column instead of truncating. The verifier refused the class tests as proof of position and found each defect by measuring the screenshot or the page; a later pass caught two screenshots taken at 1287 × 742 rather than the 1280 × 800 review viewport.
+
+- story-verifier, the MET bullet: a clause about how something looks on screen is proved by the story's review screenshot at the declared viewport, opened and checked against the clause; with no review screenshot, the stylesheet or template line that sets it is structural evidence. A class-asserting test is not needed for such a clause and does not prove it. What renders and what a tap, tick or save does keep the test bar.
+- ~tools/run-batch.py~, the implement outcome: the test-per-clause sentence covers clauses about what renders or what happens, writes the missing test before reporting done, names a clause that cannot be tested with the reason, and names the screenshot for a clause about how something looks.
+- story-closeout, the tick rule: for a clause about how something looks, the review screenshot is the evidence whether or not it is committed. bear-cub git-ignores its review screenshots from this batch on.
+
+Verifier passes per story: 3, 3, 3, 6, 1, 2, 3. Story 04 stopped at three and ran three more on the human's go-ahead, under this text; Story 07's three include one before a human ruling on a contradiction in its Design. The 0.10.2 trial's measure, stories passing their first pass, is 1 of 7 against 1 of 8; with the verifier changed mid-batch it is not a clean read, and keeping or dropping the sentence is the retro's ruling. Not changed, for that retro: the implement turn names gaps it does not fill, and the verifier's "what would close it" still suggested a class test for a visual clause in Story 06.
+
+All of it applies at every weight class; a repo without a ~Local review:~ line takes no review screenshot, and its visual clauses rest on the stylesheet line. ~docs/backlog.org~ gains the probe entry and batch-end notes on it and the trial. ~test/run_batch_test.py~'s foreground and implement-sentence cases fail against 0.10.2; ~test/hooks_test.sh~ green.
+
 * 0.10.2 — [2026-12-20]
 
 A close-out's stop after three failing passes asks for a ruling and counts only passes that audited the code, a verifier dispatch carries facts and not a reading of the criteria, and the driver's implement turn names a test for each criterion clause, on trial for one batch. All four are rulings from the Batch 1 retro of bear-cub's required-chores, which was also the first driven batch under 0.9.24 to be read at a retro.

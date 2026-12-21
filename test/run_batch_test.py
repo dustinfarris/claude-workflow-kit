@@ -222,7 +222,10 @@ class OpenBatch(Base):
         # re-dispatches were for a criterion clause no test covered (0.10.2,
         # a one-batch trial)
         implement = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- implement:"))
-        self.assertIn("name the test that proves each clause", implement)
+        self.assertIn("name the test that proves each clause about what renders or what happens", implement)
+        self.assertIn("gets one before you report done", implement)
+        # a visual clause is the screenshot's, not a CSS-class test's (bear-cub standing-at-a-glance Batch 1)
+        self.assertIn("proved by the review screenshot, not by a test of its CSS classes", implement)
         self.assertLess(implement.index("name the test that proves each clause"),
                         implement.index("run the full verify command once"))
 
@@ -235,7 +238,11 @@ class OpenBatch(Base):
         self.assertIn("run the tests it touches and the repo's lint", closeout)
 
     def test_system_prompt_runs_subagents_in_the_foreground_and_never_polls(self):
-        self.assertIn("leave run_in_background off", rb.SYSTEM_PROMPT)
+        # "leave it off" read as "leave the key out", which the CLI runs in the
+        # background (bear-cub standing-at-a-glance Story 02, 0.10.3)
+        self.assertNotIn("leave run_in_background off", rb.SYSTEM_PROMPT)
+        self.assertIn("set run_in_background to false on every Agent call", rb.SYSTEM_PROMPT)
+        self.assertIn("a call that leaves it out runs in the background", rb.SYSTEM_PROMPT)
         self.assertIn("never wait on one by sleeping or by polling its output file", rb.SYSTEM_PROMPT)
         self.assertIn("end your message with no RESULT line", rb.SYSTEM_PROMPT)
 
