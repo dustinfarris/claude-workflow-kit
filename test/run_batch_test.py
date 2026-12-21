@@ -208,6 +208,13 @@ class OpenBatch(Base):
         self.assertIn("git add -f", rb.SYSTEM_PROMPT)
         self.assertIn("RESULT: blocked", rb.SYSTEM_PROMPT)
 
+    def test_system_prompt_forbids_stashing_the_story(self):
+        # three roles stashed the live tree to compare a red test with HEAD; a
+        # stage killed before the pop leaves a clean tree and a story that
+        # starts over (bear-cub standing-at-a-glance Batch 2, 0.10.6)
+        self.assertIn("Never run git stash", rb.SYSTEM_PROMPT)
+        self.assertIn("git worktree of HEAD", rb.SYSTEM_PROMPT)
+
     def test_system_prompt_keeps_the_full_verify_run_to_the_end_of_implement(self):
         implement = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- implement:"))
         self.assertIn("verify command green", implement)

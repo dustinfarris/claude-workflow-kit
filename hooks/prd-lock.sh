@@ -24,7 +24,13 @@ case "$TOOL" in
       # Each command word must start a command (line start, whitespace, ; | & (, or a
       # path slash) — otherwise prose such as "from PRD.org" matches the rm pattern.
       B='(^|[[:space:];|&(/])'
-      if echo "$CMD" | grep -qE "(>|>>)[[:space:]]*[^[:space:]]*PRD\.org|${B}sed[[:space:]].*-i[^[:space:]]*[[:space:]].*PRD\.org|${B}tee[[:space:]].*PRD\.org|${B}(mv|cp)[[:space:]].*[[:space:]][^[:space:]]*PRD\.org|${B}rm[[:space:]].*PRD\.org|${B}truncate[[:space:]].*PRD\.org"; then
+      # S is one piece of sed's own arguments, so that the -i found is sed's and not
+      # a later command's ("sed -n 5p a.ex; grep -i x PRD.org" is a read): any
+      # character but ; | & and quotes, or one of those inside quotes, after a
+      # backslash, inside $( ) or backticks, or in a redirect (2>&1, &>, >|). One
+      # $( ) inside another, with a separator after the inner one, is not followed.
+      S="([^;|&'\"\\\\]|\\\\.|[\$]'([^'\\\\]|\\\\.)*'|'[^']*'|\"([^\"\\\\]|\\\\.|[\$]\\([^)]*\\))*\"|[\$]\\([^)]*\\)|\`[^\`]*\`|[<>]&|&>|>\\|)"
+      if echo "$CMD" | grep -qE "(>|>>)[[:space:]]*[^[:space:]]*PRD\.org|${B}sed[[:space:]](${S}*[[:space:]])?['\"]?--?i[^[:space:]]*[[:space:]].*PRD\.org|${B}tee[[:space:]].*PRD\.org|${B}(mv|cp)[[:space:]].*[[:space:]][^[:space:]]*PRD\.org|${B}rm[[:space:]].*PRD\.org|${B}truncate[[:space:]].*PRD\.org"; then
         echo "$BLOCK_MSG" >&2
         exit 2
       fi

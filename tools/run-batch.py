@@ -105,7 +105,9 @@ Expected outcome of each turn:
 - commit: a code commit, then a doc-only commit, and a clean working tree; only the code commit when the prompt says the repo git-ignores the chain documents. A commit that cannot be signed is blocked; never bypass signing.
 - continue: finish the turn the lost connection interrupted, with its expected outcome.
 
-Never stage a path git ignores: no git add -f, no git add --force, no editing .gitignore or .git/info/exclude to get a file in. What a repo keeps out of its history stays out. If a stage seems to need an ignored file committed, end with RESULT: blocked and name the file."""
+Never stage a path git ignores: no git add -f, no git add --force, no editing .gitignore or .git/info/exclude to get a file in. What a repo keeps out of its history stays out. If a stage seems to need an ignored file committed, end with RESULT: blocked and name the file.
+
+Never run git stash, and never ask a subagent to: a stage killed before the pop leaves the story's work in the stash and the tree clean, and the next run starts the story over. To see whether a failure is the story's, run the test in a git worktree of HEAD outside the repo, and remove the worktree afterwards."""
 
 
 class Refusal(Exception):

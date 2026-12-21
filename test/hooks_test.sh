@@ -60,6 +60,22 @@ check "mv onto"       "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input"
 check "truncate"      "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"truncate -s0 PRD.org"}}')" 2
 check "rm by path"    "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"/bin/rm -f docs/x/PRD.org"}}')" 2
 check "rm after &&"   "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"cd docs/x && rm PRD.org"}}')" 2
+# Every in-place sed the pattern caught before 0.10.6 narrowed it stays caught
+# (\u0027 is a single quote, inside JSON inside a single-quoted argument).
+check "sed -i after ;"        "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"cat x; sed -n -i s/a/b/ PRD.org"}}')" 2
+check "sed -i on a later line" "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"cd docs/x\nsed -i s/a/b/ PRD.org"}}')" 2
+check "sed -i with a suffix"  "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed -E -i.bak s/a/b/ docs/x/PRD.org"}}')" 2
+check "sed --in-place"        "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed --in-place s/a/b/ PRD.org"}}')" 2
+check "sed quoted -i"         "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed \"-i\" s/a/b/ PRD.org"}}')" 2
+check "sed single-quoted ; before -i" "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed -e \u0027s/a/b/;s/c/d/\u0027 -i PRD.org"}}')" 2
+check "sed double-quoted | before -i" "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed -E \"s/a|\\\"b/c/\" -i PRD.org"}}')" 2
+check "sed escaped ; before -i"       "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed -e s/a/b/\\;s/c/d/ -i PRD.org"}}')" 2
+check "sed \$(a | b) before -i"       "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed s/a/$(date | cut -c1-4)/ -i PRD.org"}}')" 2
+check "sed quoted \$(a | b) before -i" "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed \"s/x/$(echo \"a|b\")/\" -i PRD.org"}}')" 2
+check "sed \$'..;..' before -i"       "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed $\u0027s/a/\\\u0027/;s/c/d/\u0027 -i PRD.org"}}')" 2
+check "sed &> before -i"              "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed s/a/b/ &>/dev/null -i PRD.org"}}')" 2
+check "sed >| before -i"              "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed s/a/b/ >|/dev/null -i PRD.org"}}')" 2
+check "sed 2>&1 before -i"            "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed s/a/b/ 2>&1 -i PRD.org"}}')" 2
 
 echo "== prd-lock: prose containing a command word is not a command =="
 check "\"from PRD.org\" allowed"  "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"echo \"the brainstorm starts from PRD.org and SKETCH.org\""}}')" 0
@@ -69,6 +85,11 @@ echo "== prd-lock: bash reads allowed =="
 check "cat"           "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"cat PRD.org"}}')" 0
 check "grep"          "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"grep -n Success PRD.org"}}')" 0
 check "unrelated cmd" "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"mix test"}}')" 0
+# another command's -i, or a path holding "-i", is not sed's (0.10.6)
+check "sed -n ; grep -i"        "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed -n 1470,1500p lib/a.ex; grep -n -i \u0027SC-\u0027 docs/x/PRD.org | head -12"}}')" 0
+check "sed -n | grep -i"        "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed -n 5p a.ex | grep -i b - docs/x/PRD.org"}}')" 0
+check "sed -n && grep -i"       "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed -n 5p a.ex && grep -i b PRD.org"}}')" 0
+check "sed on a path with -i"   "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"sed -n 5p lib/story-implement.ex; cat PRD.org"}}')" 0
 
 echo "== prd-lock: PRD-draft.org is unrestricted (create-prd's draft-then-rename flow) =="
 check "Edit PRD-draft.org allowed"  "$(hook_exit prd-lock.sh '{"tool_name":"Edit","tool_input":{"file_path":"docs/2026-07-11-x/PRD-draft.org"}}')" 0
@@ -202,6 +223,12 @@ done
 # The verifier's effort is pinned too: left unset it follows the dispatching
 # session, and at low effort Opus ticked what Sonnet at medium ticked (0.9.19).
 check "effort pin agents/story-verifier.md is medium" "$(sed -n '2,/^---$/p' "$ROOT/agents/story-verifier.md" | sed -n 's/^effort: *//p')" medium
+# The verifier and close-out read a ruled run the same way, and the verifier
+# never stashes the tree it audits (0.10.6, bear-cub standing-at-a-glance Batch 2).
+check "story-verifier audits the report of a ruled run" "$(grep -c 'audit the report rather than repeating the run' "$ROOT/agents/story-verifier.md")" 1
+check "story-closeout ticks on what a ruling names"  "$(grep -c 'what that ruling names is that evidence' "$ROOT/skills/story-closeout/SKILL.md")" 1
+check "story-closeout's dispatch dates a ruled run"  "$(grep -c 'what was seen in each case and when it was run' "$ROOT/skills/story-closeout/SKILL.md")" 1
+check "story-verifier never stashes"                 "$(grep -c 'never `git stash`' "$ROOT/agents/story-verifier.md")" 1
 check "copy-in settings default model is sonnet" "$(jq -r '.model' "$ROOT/project-setup/copy-in-settings.json")" sonnet
 
 echo "== story-metrics script =="
