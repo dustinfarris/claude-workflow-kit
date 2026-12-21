@@ -1,5 +1,15 @@
 #+title: Changelog — workflow-kit
 
+* 0.10.5 — [2026-12-20]
+
+The batch driver's implement turn searches the repo for every name its story removed or renamed and brings the prose that still describes the old behaviour into line, before the full verify run, on trial for one batch. Until now nothing in the kit asked for that, so the verifier found it: in the dotfiles pr-home Batch 1 retro, five of ten stories (02, 03, 04, 08, 10) had their docs or comments about replaced behaviour corrected only at close-out, and in four the finding cost a second verifier pass. The human ruling at capture was to fix this with context at the implement stage, not with more verification.
+
+- ~tools/run-batch.py~, the implement outcome: one sentence after the screenshot sentence. When the code is done and before the full verify run, search for every removed or renamed function, module, option, file or command, and bring comments, docstrings, docs and ~CLAUDE.md~ into line. It sits before the verify run so the prose edits are inside it, and it asks for edits, not a report: 0.10.4 dropped a sentence from the same paragraph whose turns named gaps and did not fill them.
+
+The case is rarer than at capture: one since (pr-prep-durable-handoff Batch 2, Story 14, an unedited ~CLAUDE.md~ paragraph, a docs-only fix and a second pass of 2.5 minutes), none in that chain's Batch 1, and none in bear-cub's two batches, whose re-dispatches answered untested clauses. So a first-pass figure cannot judge it in one batch. It is a trial for one batch, the first driven batch whose stories remove or rename a name, judged at that batch's retro on two things: whether each such story's implement turn ran the search, and whether any verifier pass still returned prose about a removed or renamed name. The sentence is dropped if a turn skipped the search or such a pass appears; the measure is on its backlog entry.
+
+Not taken: a Definition of Done line in user-stories (those blocks are verbatim, and it would add a verifier item rather than context), and the prose-only re-verify entry, which makes the second pass cheaper where this removes its cause. Applies at every weight class; a story typed by hand does not carry it. Not read through in a consuming repo; the next driven batch is the check. ~test/run_batch_test.py~ gains a case for the sentence and its place before the verify run, which failed first; ~test/hooks_test.sh~ green.
+
 * 0.10.4 — [2026-12-20]
 
 The batch driver's implement turn no longer names a test for each criterion clause. That sentence was 0.10.2's one-batch trial, judged on stories passing their first verifier pass and to be dropped if the figure did not move. At the Batch 1 retro of bear-cub's standing-at-a-glance it had not: 1 of 7 against 1 of 8, with passes per story at 3.0 against 2.9 and implement minutes per story at 3.6 against 2.1. The human ruled it dropped.

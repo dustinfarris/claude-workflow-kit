@@ -235,6 +235,20 @@ class OpenBatch(Base):
         self.assertLess(implement.index("proved by the review screenshot"),
                         implement.index("run the full verify command once"))
 
+    def test_system_prompt_has_implement_search_for_removed_and_renamed_names(self):
+        # in five of ten dotfiles pr-home stories the prose describing replaced
+        # behaviour was corrected only at closeout, four at the cost of a
+        # second verifier pass (0.10.5)
+        implement = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- implement:"))
+        self.assertIn("search the repo for every name the story removed or renamed", implement)
+        self.assertIn("comments, docstrings, docs and CLAUDE.md", implement)
+        # an edit, not a report: 0.10.4 dropped a sentence whose turns named
+        # gaps and did not fill them
+        self.assertNotIn("name every", implement)
+        # before the one full verify run, so the prose edits are inside it
+        self.assertLess(implement.index("search the repo for every name"),
+                        implement.index("run the full verify command once"))
+
     def test_system_prompt_has_closeout_check_a_fix_before_the_verifier_reruns(self):
         # two stories running each spent a verifier pass on an unchecked fix (0.9.23)
         closeout = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- /workflow-kit:story-closeout:"))
