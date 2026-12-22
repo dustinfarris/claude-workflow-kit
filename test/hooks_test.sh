@@ -214,6 +214,7 @@ for pair in \
   "skills/update-design/SKILL.md=opus" \
   "skills/phase-close/SKILL.md=opus" \
   "skills/claude-design-prompt/SKILL.md=opus" \
+  "skills/backlog-review/SKILL.md=opus" \
   "agents/story-verifier.md=opus" \
   "agents/skeptic-reviewer.md=opus"; do
   rel="${pair%%=*}"; want="${pair##*=}"
@@ -223,6 +224,13 @@ done
 # The verifier's effort is pinned too: left unset it follows the dispatching
 # session, and at low effort Opus ticked what Sonnet at medium ticked (0.9.19).
 check "effort pin agents/story-verifier.md is medium" "$(sed -n '2,/^---$/p' "$ROOT/agents/story-verifier.md" | sed -n 's/^effort: *//p')" medium
+# backlog-review drops entries on evidence it gathers itself, so its effort does
+# not follow the session either (0.11.0).
+br="$ROOT/skills/backlog-review/SKILL.md"
+check "effort pin skills/backlog-review/SKILL.md is high" "$(sed -n '2,/^---$/p' "$br" | sed -n 's/^effort: *//p')" high
+check "backlog-review drops only what evidence settles" "$(grep -c 'Drop an entry on your own only when evidence settles it' "$br")" 1
+check "backlog-review never reverses a human ruling alone" "$(grep -c 'would reverse a ruling the human made' "$br")" 1
+check "backlog-review ends with a STOP" "$(grep -c '^STOP\. ' "$br")" 1
 # The verifier and close-out read a ruled run the same way, and the verifier
 # never stashes the tree it audits (0.10.6, bear-cub standing-at-a-glance Batch 2).
 check "story-verifier audits the report of a ruled run" "$(grep -c 'audit the report rather than repeating the run' "$ROOT/agents/story-verifier.md")" 1

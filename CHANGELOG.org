@@ -1,5 +1,18 @@
 #+title: Changelog — workflow-kit
 
+* 0.11.0 — [2026-12-22]
+
+A new skill, ~/workflow-kit:backlog-review~, does the backlog review the human had been asking for by hand in nearly the same words each time (twice in the week before this release, in this repo and in bear-cub): validate every entry, correct it or drop it, re-prioritize, sort. The backlog has held an entry for it since 2026-07-13, whose spec and the findings of five later manual runs are the source.
+
+- It edits ~docs/backlog.org~, ~docs/completed.org~ and ~docs/wontdo.org~ and nothing else, and follows the layout the backlog's own preamble declares, since this repo's file and bear-cub's differ (LOGBOOK notes against dated paragraphs, a review log against watch-only seeds).
+- It writes first and asks afterward. The July spec stopped for a ruling on every entry before writing; neither of the last two reviews did, and both ended in two or three questions. Human ruling: the skill drops on its own what evidence settles, and brings any other drop, and anything that would reverse a ruling, to the human one question at a time.
+- With the human away it finishes the file, marks each disposition as its own, and leaves the questions in its report.
+- ~model: opus~ and ~effort: high~. It is the first skill to pin an effort, for the reason the verifier has one (0.9.19): left unset it follows the session, and a review at low effort can drop an entry on thin evidence. High is what bear-cub's 2026-12-21 review ran at, mostly on Opus 5.6, where it reproduced a reported bug instead of reading past it. One run, so not a measured comparison with medium. A pin lasts only for the turn that loads the skill, so the stop in step 1 asks for the command again rather than a "carry on", and step 6 asks in a dialog, which keeps the turn open.
+
+Not carried over from the July spec: the separate headings for promotion candidates and friction, which no file uses, and the stop on any uncommitted change, which kept meeting the human's own captures.
+
+Applies at every weight class, and only when asked for. Read through, dry, against the record of the two December reviews and bear-cub's backlog as it stands; no review has been run with it yet. ~docs/backlog.org~ closes the entry. ~test/hooks_test.sh~ green.
+
 * 0.10.6 — [2026-12-21]
 
 The verifier audits a run the human has ruled is the evidence instead of refusing or repeating it, nothing stashes the live tree, and prd-lock no longer takes another command's ~-i~ for sed's. All three are human rulings at the Batch 2 retro of bear-cub's standing-at-a-glance, the first batch driven under 0.10.5.

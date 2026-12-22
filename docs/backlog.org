@@ -141,38 +141,6 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
   The same batch had a second stall the table could not show at all: Story 04's implement turn spans 85 minutes of wall clock for 14 active, and 70.9 of the difference is one gap between an API request and the next event, in an unattended driver run. The Impl column is right to leave it out; whether the retro should name stalls as their own figure is open.
 :END:
 
-* TODO [#C] backlog-grooming skill: mechanize the registrar groom pass
-:PROPERTIES:
-:CREATED:  [2026-07-13 Mon 22:57]
-:END:
-:LOGBOOK:
-- Note taken on [2026-12-20 Sun 21:17] \\
-  Groom [2026-12-20 Sun], autonomous at the human's request (the human was away, so this is the groom's disposition and not a human ruling): KEPT [#C], untagged. Sixth manual run, and the first with the human away. Findings for the build: (6) the step-4 STOP for rulings cannot happen in an unattended run. This run took as its own the checks against source, the moves of DONE entries, priorities, order, and one KILL that the entry's own condition settled; it attributed each note to the groom and not to the human, and it held anything that would reverse a recorded ruling for its report. The skill should say which dispositions an unattended run may make. (7) Two entries swept from a PLAN Deferred section at a gate had landed above the groom log, outside the priority order: the sweep appends and the groom places. (8) An entry marked DONE in place between grooms has no ~- State "DONE"~ line; the move to ~docs/completed.org~ adds it with the done note's timestamp. (9) An entry can be done without being marked: the Claude Design entry shipped in 0.10.0 and was still TODO, so the walk checks every TODO against the CHANGELOG, which is finding (2) again. Finding (4) recurred the other way round: bear-cub was present, and galileo and one dotfiles chain were not found.
-- Note taken on [2026-12-11 Fri 13:07] \\
-  Groom [2026-12-11 Fri], human ruling: KEPT [#C], untagged. Fifth manual run. Shakedown finding (1) did not recur: the tree was clean. Two new findings for the build: (4) a consuming repo can be absent from the machine. bear-cub was, so the three entries resting on it were kept without new evidence, and the close-out report must name such entries. (5) An entry marked DONE between grooms can carry a remainder in its done note ("Left open", "Still open here"); the move to ~docs/completed.org~ checks for one and asks for a ruling on it.
-- Note taken on [2026-10-11 Sun 07:55] \\
-  Groom [2026-10-11 Sun 07:55]: KEPT, [#C], untagged. Fourth manual run, again run from this entry's spec without friction beyond one finding: shakedown finding (1) recurred, the preflight met only the human's own uncommitted capture (the Claude Design entry), committed separately as 77ae982 before the groom write. Second instance of that finding.
-- Note taken on [2026-10-10 Sat 19:41] \\
-  Groom [2026-10-10 Sat], human ruling: step (5) of the spec below changes — closed entries are no longer pruned; DONE entries move to ~docs/completed.org~ with their full trail intact at every review, matching bear-cub's convention. KILL entries move to ~docs/wontdo.org~ the same way, replacing the spec's keep-declined-ideas-in-place clause; they still fence off relitigation from there. Shakedown findings from this third manual run: the evidence base must include the consuming repo's retros, not only kit source, since dormancy and recurrence are visible only there; memory notes count as recollection, not evidence.
-- Note taken on [2026-07-22 Wed 21:20] \\
-  Groom [2026-07-22 Wed]: KEPT, [#C], untagged — and the act-condition is now SATISFIED: this groom is the second manual run. BUILD-ELIGIBLE; size at pull time. Shakedown findings for the build, from this run: \\
-  (1) the step-1 STOP-on-dirty rule collides with the normal capture-then-groom flow — this run's dirt was exactly the registrar's own uncommitted captures plus the retro doc that birthed them; the built skill should distinguish registrar-capture dirt (proceed read-only, propose committing captures separately before the groom write, per this groom's ruling) from unrelated dirt (hard stop, surface to human); \\
-  (2) step 2 wants an explicit check-recent-commits-for-partial-overlap instruction — 0.6.0's Document chain & version control section (920ddcc) partially overlaps the doc-commit-ownership capture, the exact shape a groom could miscall as shipped; \\
-  (3) the proposal pass must enumerate EVERY entry including DONE ones — this run's proposal batch omitted the shipped asterisk-rule entry, leaving it unpruned until next groom.
-- Note taken on [2026-07-13 Mon 23:02] \\
-  Groom [2026-07-13 Mon]: KEPT, [#C], untagged (size at pull time). Act-condition: build after the NEXT manual groom shakes down the spec below — one observed run isn't a pattern, and the spec was drafted by the same session it describes, so a second run under different backlog conditions is the cheap independent check (the initiative-close precedent, applied consistently with the registrar-branches item's design-on-second-appearance standard). Human-ruled.
-- Note taken on [2026-07-13 Mon 22:57] \\
-  Born from the first live groom of this file (2026-07-13, consultant session) — that run's observed sequence is the empirical spec:
-  (1) preflight: clean working tree, registrar file present and committed; STOP and report if either fails;
-  (2) build the evidence base from artifacts only — ~git log~, kit source greps, CHANGELOG — never close an entry from recollection or from its own "shipped" note; a supersession claim carries its demonstration (commit hash or file/line) or it is NOT MET and stays open as a fork;
-  (3) walk every entry and propose one of four dispositions: KEEP (with priority), CLOSE (DONE/CANCELLED + evidence pointer), PROMOTE-CANDIDATE (flag only — promotions run in fresh sessions), FRICTION (recurring manual verification that belongs in the kit as a mechanized check);
-  (4) present proposals in batches with reasoning and evidence, then STOP and wait for human rulings — dispositions are never the session's to make unilaterally; apply rulings verbatim, no relitigation;
-  (5) write the groomed file: dated groom note on the heading (prune record with commit pointers), per-entry LOGBOOK disposition notes carrying their evidence, priorities and size tags per ruling, flagged candidates under a "Promotion candidates" subheading, friction entries under "Friction"; closed-and-superseded entries may be pruned (git is the archive) but declined-ideas KILLs stay to fence off relitigation;
-  (6) self-check written org for line-initial asterisks (~grep '^\*\*'~), present the diff, and commit only after human review;
-  (7) close by reporting counts (kept / closed / promotion-flagged / friction-added) and any entry that could not be evidenced either way.
-  Boundaries when built: touches only the backlog file — no chain documents, no kit source, no promotions executed; audits-not-maintains posture. Untagged deliberately — size at pull time; a second manual groom before building would shake down this spec the way the extras close did for initiative-close.
-:END:
-
 * TODO [#C] org-conventions: a worktree's batch cannot declare its own verify command that agent and skills both read
 :PROPERTIES:
 :CREATED:  [2026-12-16 Wed 21:05]
