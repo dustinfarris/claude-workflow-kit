@@ -194,6 +194,8 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
 :CREATED:  [2026-12-21 Mon 10:11]
 :END:
 :LOGBOOK:
+- Note taken on [2026-12-23 Wed 21:46] \\
+  Second occurrence, noted at the human's request (bear-cub streak-celebration, Batch 1 gate). Story 04's implement stage (run log ~bear-cub-20261223-162050.log~) sent a ~browser_run_code_unsafe~ call at 17:25:51 that returned at 17:36:23, only because the session watching the run closed that stage's own Playwright Chrome. The likely cause, not confirmed: the admin "Fail this chore?" confirm box, which nothing answered, so a ~page.evaluate~ waited on it with no limit. The stage limit was never reached. The human asked for this to be on the list: every browser script carries a time limit, and one that can raise a confirm box has an answer for it.
 - Note taken on [2026-12-22 Tue 14:07] \\
   Review [2026-12-22 Tue] (the review's own disposition, not a human ruling): TRIAGED [#C], untagged, waiting on a second occurrence, by the 2026-12-21 ruling. None is recorded; no batch has been driven since.
 - Note taken on [2026-12-21 Mon 13:00] \\
