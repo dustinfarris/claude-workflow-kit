@@ -132,6 +132,18 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
 :END:
 Say in one place that a link's path is rewritten for the file it lands in, and that this is not a change to the design's prose. org-conventions' citation form is the single source for it; that section and the excerpt rules are protected text, so the wording is the human's to approve. Existing stories are left as they are.
 
+* TODO [#C] org-conventions: one heading format for docs/backlog.org in every repo :oneshot:
+:PROPERTIES:
+:CREATED:  [2026-12-28 Mon 13:54]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-28 Mon 14:05] \\
+  Human ruling: this entry also carries a one-line lookup hint for the decision log: where it is, that an entry starts ~* Dn~, and a command that prints one entry. Where it goes, not ruled: not at the top of ~docs/decisions.org~, since a session that searches the file for one entry never sees its header. It has to be in context before the search, so the CLAUDE.md templates' line on ~docs/decisions.org~, with org-conventions' Decision Log section as the source. Both lookups that failed on the heading level (~** D~ for ~* D~) were made by sub-agents, which had no reason to load org-conventions. Whether each kind of sub-agent is given CLAUDE.md is to be checked at the build. Evidence is in "tools: read and edit entries in the chain's org files", now in ~docs/wontdo.org~.
+- Note taken on [2026-12-28 Mon 13:54] \\
+  Captured mid-session. Human ruling: the backlog's format may be standardized. Which format was not ruled. Today org-conventions says only "one dated heading per idea", and three are in use: this repo's =* TODO [#B] title :tag:= with a ~:CREATED:~ property, dotfiles' =* [#A] [date] title= and galileo's =* [date] title=. ~docs/completed.org~ and ~docs/wontdo.org~ take their entries from the backlog and follow it. \\
+  Proposed, not ruled: this repo's shape. The keyword, priority and tags are org's own, so the agenda and sorting work on them, and DONE and KILL already mark what moves out. Touches org-conventions (the source), create-prd (which writes set-aside ideas), backlog-review (which now follows whatever the file's preamble says) and each repo's existing file. dotfiles has a capture command that writes to its backlog (~cddbfa9~) and would have to change with it. bear-cub's file was not looked at, as it is not on this machine.
+:END:
+
 * TODO [#C] governance-file reconciliation: update-design routes repo-level lessons to docs/learnings.org :oneshot:
 :PROPERTIES:
 :CREATED:  [2026-07-18 Sat 23:33]
@@ -221,6 +233,10 @@ Say in one place that a link's path is rewritten for the file it lands in, and t
 :CREATED:  [2026-12-28 Mon 13:19]
 :END:
 :LOGBOOK:
+- Note taken on [2026-12-28 Mon 14:05] \\
+  The wider idea the note below calls open was closed the same day by the human's ruling: "tools: read and edit entries in the chain's org files" is a KILL, in ~docs/wontdo.org~ with its measurements.
+- Note taken on [2026-12-28 Mon 13:54] \\
+  Clarification: the ruling below settles this driver change and nothing wider. The question put to the human said the reading half was parked and did not ask whether a query or edit tool is worth having, so "not taken up" is not a decline of ~show~. That idea is open, in "tools: read and edit entries in the chain's org files".
 - Note taken on [2026-12-28 Mon 13:45] \\
   Human ruling, on the question this review put: the driver refuses it. Shrunk to one change in ~tools/run-batch.py~, with a case in ~test/run_batch_test.py~: it refuses to run when a heading under a batch mentions ~stories/~ and is not one it can read, unless the heading is marked DEFERRED. No new script. Retitled from "tools: check the structure of the chain's org files" and tagged oneshot. The rest of the capture is not taken up: ~show~, and ~check~'s duplicate D-numbers, unresolved links and DONE stories with no note.
 - Note taken on [2026-12-28 Mon 13:42] \\
