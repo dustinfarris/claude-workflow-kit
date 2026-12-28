@@ -137,6 +137,8 @@ Say in one place that a link's path is rewritten for the file it lands in, and t
 :CREATED:  [2026-12-28 Mon 13:54]
 :END:
 :LOGBOOK:
+- Note taken on [2026-12-28 Mon 14:15] \\
+  Human ruling: backlog entries get no IDs, and the format says that one entry refers to another by its quoted title, never by "above" or "below", which a re-sort makes wrong. A retitled entry's note keeps the old title, so a search still finds it. If references cause trouble later, the consultant's suggestion, not ruled, is a short ~:CUSTOM_ID:~ name on the entries something else cites, not a number, which two branches can both take.
 - Note taken on [2026-12-28 Mon 14:05] \\
   Human ruling: this entry also carries a one-line lookup hint for the decision log: where it is, that an entry starts ~* Dn~, and a command that prints one entry. Where it goes, not ruled: not at the top of ~docs/decisions.org~, since a session that searches the file for one entry never sees its header. It has to be in context before the search, so the CLAUDE.md templates' line on ~docs/decisions.org~, with org-conventions' Decision Log section as the source. Both lookups that failed on the heading level (~** D~ for ~* D~) were made by sub-agents, which had no reason to load org-conventions. Whether each kind of sub-agent is given CLAUDE.md is to be checked at the build. Evidence is in "tools: read and edit entries in the chain's org files", now in ~docs/wontdo.org~.
 - Note taken on [2026-12-28 Mon 13:54] \\
