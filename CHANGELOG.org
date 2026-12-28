@@ -1,5 +1,18 @@
 #+title: Changelog — workflow-kit
 
+* 0.11.1 — [2026-12-28]
+
+Corrections from an audit of the kit's own prompt text for instructions that no longer match the kit. No new rule and no new ceremony; applies at every weight class.
+
+- skeptic-reviewer: it was told to read DESIGN.org and PRD.org "in the project root", the layout of the first commit. org-conventions has since put the chain in a dated initiative directory. It now reads the paths its dispatch names, else the ~Active initiative:~ directory, else the repo root (the legacy layout).
+- skeptic-reviewer: the 300-word cap on the whole report is gone, since on a large design it could cut real findings. In its place, each finding is kept to what the author needs to act on it. The no-additions rule and the "say Nothing" rule are unchanged, and both now have a test.
+- ~hooks/prd-lock.sh~: the block message sent design pivots to "a Changelog entry" in DESIGN.org, a section the template does not have. It now names ~/workflow-kit:update-design~ and its three parts. The Amendment sentence and every block pattern are unchanged.
+- org-conventions, the Advisory example: its closing citation was a bare "D24", while the citation rule asks for a link. It is now a link. This block is preserved word for word; the human approved this one change.
+- story-closeout step 3: it cited ~org-conventions.md~, a file that does not exist.
+- ~CLAUDE.md~: the pins line names backlog-review's effort pin, added in 0.11.0, and "(not ~.work/~)" is dropped, since the global rule it answered is gone.
+
+Read through, dry, against the dotfiles repo, because bear-cub is not at its usual path on this machine: the chain there sits in initiative directories with no PRD.org at the root, and its Advisories already cite decisions as links. ~test/hooks_test.sh~ gains seven checks, four of which failed first.
+
 * 0.11.0 — [2026-12-22]
 
 A new skill, ~/workflow-kit:backlog-review~, does the backlog review the human had been asking for by hand in nearly the same words each time (twice in the week before this release, in this repo and in bear-cub): validate every entry, correct it or drop it, re-prioritize, sort. The backlog has held an entry for it since 2026-07-13, whose spec and the findings of five later manual runs are the source.

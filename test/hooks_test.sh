@@ -50,6 +50,13 @@ check "MultiEdit PRD.org blocked"   "$(hook_exit prd-lock.sh '{"tool_name":"Mult
 check "Edit DESIGN.org allowed"     "$(hook_exit prd-lock.sh '{"tool_name":"Edit","tool_input":{"file_path":"/repo/DESIGN.org"}}')" 0
 check "Edit story allowed"          "$(hook_exit prd-lock.sh '{"tool_name":"Edit","tool_input":{"file_path":"stories/story-01-setup.org"}}')" 0
 
+echo "== prd-lock: block message =="
+# The refusal teaches the way out, in the terms the chain uses now (0.11.1).
+prd_msg="$(echo '{"tool_name":"Edit","tool_input":{"file_path":"/repo/PRD.org"}}' | "$ROOT/hooks/prd-lock.sh" 2>&1 >/dev/null)"
+check "block message teaches the Amendment protocol" "$(echo "$prd_msg" | grep -c 'that is an Amendment decision (see the protocol in PRD.org)')" 1
+check "block message sends design pivots to update-design" "$(echo "$prd_msg" | grep -c '/workflow-kit:update-design')" 1
+check "block message names no Changelog entry" "$(echo "$prd_msg" | grep -c 'Changelog')" 0
+
 echo "== prd-lock: bash write-shapes blocked =="
 check "redirect >"    "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"echo hacked > PRD.org"}}')" 2
 check "append >>"     "$(hook_exit prd-lock.sh '{"tool_name":"Bash","tool_input":{"command":"echo more >> PRD.org"}}')" 2
@@ -237,6 +244,13 @@ check "story-verifier audits the report of a ruled run" "$(grep -c 'audit the re
 check "story-closeout ticks on what a ruling names"  "$(grep -c 'what that ruling names is that evidence' "$ROOT/skills/story-closeout/SKILL.md")" 1
 check "story-closeout's dispatch dates a ruled run"  "$(grep -c 'what was seen in each case and when it was run' "$ROOT/skills/story-closeout/SKILL.md")" 1
 check "story-verifier never stashes"                 "$(grep -c 'never `git stash`' "$ROOT/agents/story-verifier.md")" 1
+# The skeptic finds the chain where org-conventions puts it, and the Advisory
+# example cites its decision the way the citation rule says (0.11.1).
+sk="$ROOT/agents/skeptic-reviewer.md"
+check "skeptic-reviewer resolves the initiative directory" "$(grep -c 'initiative directory named by the `Active initiative:` line' "$sk")" 1
+check "skeptic-reviewer keeps the no-additions rule" "$(grep -c 'Do not suggest additions unless they fall under section 1' "$sk")" 1
+check "skeptic-reviewer keeps the say-Nothing rule" "$(grep -c 'If a section has no findings, say "Nothing."' "$sk")" 1
+check "the Advisory example cites its decision as a link" "$(grep -c 'adapter defaults\. Rationale: \[\[file:\.\./decisions\.org::#d24\]\[D24\]\]\.$' "$ROOT/skills/org-conventions/SKILL.md")" 1
 check "copy-in settings default model is sonnet" "$(jq -r '.model' "$ROOT/project-setup/copy-in-settings.json")" sonnet
 
 echo "== story-metrics script =="

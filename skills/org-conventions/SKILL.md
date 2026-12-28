@@ -185,7 +185,7 @@ Format: `** [YYYY-MM-DD Day HH:MM] <heading naming what no longer holds>`, then 
 
 /Sections affected: §11 Testing strategy/
 
-Earlier versions of this document specified ~async: true~ on the ConnCase LiveView tests. Do not reintroduce it, even though it looks like an easy win: ~ecto_sqlite3~'s SQL.Sandbox collides under concurrent per-test write transactions ("Database busy"), and ~busy_timeout~/WAL are not the fix — they're already adapter defaults. Rationale: D24.
+Earlier versions of this document specified ~async: true~ on the ConnCase LiveView tests. Do not reintroduce it, even though it looks like an easy win: ~ecto_sqlite3~'s SQL.Sandbox collides under concurrent per-test write transactions ("Database busy"), and ~busy_timeout~/WAL are not the fix — they're already adapter defaults. Rationale: [[file:../decisions.org::#d24][D24]].
 
 ** [2026-07-13 Mon 09:12] §5 chore-row tap target raised from 72 px to 88 px
 

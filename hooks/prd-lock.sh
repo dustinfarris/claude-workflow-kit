@@ -5,7 +5,7 @@
 INPUT=$(cat)
 TOOL=$(echo "$INPUT" | jq -r '.tool_name // empty')
 
-BLOCK_MSG="BLOCKED by prd-lock: PRD.org is the invariant contract and is never edited by agents. If implementation conflicts with the Success Criteria, stop and surface it to the human — that is an Amendment decision (see the protocol in PRD.org). Design pivots belong in DESIGN.org with a Changelog entry."
+BLOCK_MSG="BLOCKED by prd-lock: PRD.org is the invariant contract and is never edited by agents. If implementation conflicts with the Success Criteria, stop and surface it to the human — that is an Amendment decision (see the protocol in PRD.org). Design pivots go through /workflow-kit:update-design: a decision log entry, the DESIGN.org body edit, and an Advisory."
 
 case "$TOOL" in
   Edit|Write|MultiEdit|NotebookEdit)
