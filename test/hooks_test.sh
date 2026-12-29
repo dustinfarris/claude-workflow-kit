@@ -257,6 +257,13 @@ check "org-conventions puts an insertion note on the story" "$(grep -c "recorded
 check "user-stories puts an insertion note on the story" "$(grep -c "LOGBOOK note on each inserted story's own heading" "$ROOT/skills/user-stories/SKILL.md")" 1
 check "user-stories asks for no note on the batch heading" "$(grep -c 'LOGBOOK note on the batch heading' "$ROOT/skills/user-stories/SKILL.md")" 0
 check "phase-close stops without a gate record for a fix" "$(grep -c 'stop here and write no gate record' "$ROOT/skills/phase-close/SKILL.md")" 1
+# The gate puts the calls the stories made on the design's behalf to the human,
+# before the verdict, and the record carries the rulings (0.11.4).
+pcs="$ROOT/skills/phase-close/SKILL.md"
+check "phase-close lists the builder's readings and STOPs for a ruling" "$(grep -c "^3\. .*chose one reading of DESIGN.*departed from it.*STOP for the human to accept or reverse each" "$pcs")" 1
+check "phase-close passes a batch with no such note without a stop" "$(grep -c '^3\. .*When no note holds such a call, go on without stopping' "$pcs")" 1
+check "phase-close writes the rulings into the gate record" "$(grep -c "^7\. .*builder's readings from step 3" "$pcs")" 1
+check "org-conventions gate-record format names the builder's readings" "$(grep -c "^Gate record format:.*builder's readings" "$ROOT/skills/org-conventions/SKILL.md")" 1
 check "copy-in settings default model is sonnet" "$(jq -r '.model' "$ROOT/project-setup/copy-in-settings.json")" sonnet
 
 echo "== story-metrics script =="
@@ -318,6 +325,26 @@ for f in $(find "$SMA/projects" -name '*.jsonl'); do sed -i.bak 's#@docs/#@/fixt
 check "story-metrics matches a removed worktree named only by absolute paths under it" "$(python3 "$ROOT/tools/story-metrics.py" --repo /fixture/repo --projects-dir "$SMA/projects" --no-git "$WTS/story-29a-settings.org" 2>/dev/null | sm_col story-29a 3)" 6
 rm -rf "$SMA"
 check "story-metrics needs the initiative path to match a removed worktree" "$(python3 "$ROOT/tools/story-metrics.py" --repo /fixture/repo --projects-dir "$WTFIX/projects" --no-git story-29a-settings 2>/dev/null | grep -c '^| story-29a .*no transcript')" 1
+# Work from a gate on is no story's (dotfiles pr-prep-durable-handoff Batch 2,
+# 2026-12-18: the gate ran update-design for a missed pivot, and a later run gave
+# the whole gate session to Story 18 and took in the review before it).
+GTFIX="$ROOT/test/fixtures/story-metrics/gate"
+sm_gate() { # sm_gate <story>... — the table for those stories
+  local a=(); for s in "$@"; do a+=("docs/2026-12-16-demo/stories/$s.org"); done
+  python3 "$ROOT/tools/story-metrics.py" --repo /fixture/repo --projects-dir "$GTFIX/projects" --no-git "${a[@]}" 2>/dev/null
+}
+sm_cells() { # sm_cells <row label> — phase minutes and output tokens, table on stdin
+  local t; t="$(cat)"; echo "$(echo "$t" | sm_col "$1" 3)/$(echo "$t" | sm_col "$1" 4)/$(echo "$t" | sm_col "$1" 5)/$(echo "$t" | sm_col "$1" 8)"
+}
+G18="$(sm_gate story-18-reports)"
+check "story-metrics gives a gate's update-design, and a later pass, to no story" "$(echo "$G18" | sm_cells story-18)" "4/4/3/0.5k"
+check "story-metrics gate does not stretch the batch over the review before it" "$(echo "$G18" | grep -c '^| outside any story ')" 0
+G20="$(sm_gate story-20-tail)"
+check "story-metrics stops a story's session at the gate it goes on to run" "$(echo "$G20" | sm_cells story-20)/$(echo "$G20" | sm_col story-20 6)" "4/4/3/0.5k/0"
+check "story-metrics keeps a story built in a stopped gate's session" "$(sm_gate story-21-first story-22-inserted | sm_cells story-22)" "10/4/0/1.0k"
+G24="$(sm_gate story-23-first story-24-inserted)"
+check "story-metrics keeps a story inserted after a stopped gate" "$(echo "$G24" | sm_cells story-24)" "4/4/3/0.5k"
+check "story-metrics counts a stopped gate as outside any story" "$(echo "$G24" | sm_cells 'outside any story')/$(echo "$G24" | sm_col 'outside any story' 11)" "6/0/0/6.0k/1 session"
 # Commit deltas against a real git repo whose commits carry the fixture's times:
 # each commit belongs to the session whose git commit call last preceded it
 # (a subagent's call counts for its parent), merges count for nobody, and a

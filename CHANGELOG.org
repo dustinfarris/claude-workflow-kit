@@ -1,5 +1,25 @@
 #+title: Changelog — workflow-kit
 
+* 0.11.4 — [2026-12-28]
+
+The gate puts the stories' own readings of the design to the human, and story-metrics stops counting work after the gate in a story's row. Applies at every weight class; a batch whose Plan notes hold no such call meets no new stop.
+
+A driven story asks no question when DESIGN.org is unclear: it picks a reading and says so in its Plan LOGBOOK note. Ten driver-run stories in dotfiles' pr-home held at least four such calls, and their gate record said "no divergences" and named none.
+
+- phase-close step 3 already reads the whole batch's notes. It now lists each one where a story chose one reading where the text allowed another, filled a gap, or departed from DESIGN, and stops for the human to accept or reverse each before the verdict. A choice DESIGN hands to the implementer in so many words is left out, and so is one the human has already ruled on. A reversal takes the paths step 2 already has.
+- org-conventions, the gate-record format: a ~Builder's readings:~ field with the ruling on each, present only when there are any.
+
+A gate that repairs a missed pivot runs update-design in its own session, and ~tools/story-metrics.py~ gave that whole session to the last story closed. Run again later, it printed 22 update-design minutes for a story whose frozen row says 2, and the longer window took in a review the frozen table leaves out.
+
+- A session is now split where its gate starts, at its first ~phase-close~ after its last ~story-closeout~. The part from there on is in no story's row and does not extend the batch's window. A story built in the session of a gate that stopped keeps its row, and that gate counts as outside any story when another story followed it.
+- An update-design pass in a later session is no story's either, once a gate has run the script since the last close-out.
+
+Not taken: one cut for the whole batch at its first ~phase-close~, the shape the backlog first noted. Batch 1 of dotfiles' pr-prep-durable-handoff was gated twice, with Story 10 built in between, and that cut would have dropped Story 10.
+
+Checked on that chain: both batches now print the tables frozen at their gates, line for line. Known limit: a gate of another chain in the same repo, run between a story's close-out and its separate update-design session, would take that pass out of the story's row.
+
+phase-close was read through, dry, against dotfiles' pr-home PLAN.org, because bear-cub is not on this machine; no gate has been run with it yet. ~test/hooks_test.sh~ gains ten checks. ~docs/backlog.org~ closes both entries.
+
 * 0.11.3 — [2026-12-28]
 
 A browser call that never returns no longer holds a driven stage. Applies at every weight class; no new ceremony.

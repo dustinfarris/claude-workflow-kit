@@ -90,11 +90,14 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
   Captured from a session that watched the run, at the human's request, untriaged: no priority or size tag until a groom. Evidence (bear-cub standing-at-a-glance, Batch 2, Story 09, close-out, session ~9bf9edd6~, run log ~bear-cub-20261221-072955.log~). After the first verifier pass the session drove the no-required arrival itself. At 07:41:12 it sent one ~browser_evaluate~ whose script replaced ~window.setTimeout~ so that any timer of 600 to 1000 ms was dropped, tapped the kid's last chore, and then looped ~while (!col.querySelector('.animate-standing-leave')) await …~ with no limit. The implement turn's own report puts that kid's lift about 670 ms after the tap, inside the dropped range, so the class never came and the call never returned; a ~browser_take_screenshot~ sent in the same message waited behind it. Nothing reached the log or the transcript from 07:41:12 until the human's Ctrl-C at 10:10:36. Neither the Playwright MCP server nor Claude Code ended the call in that time. Left behind, not checked afterwards: the dev server staged with the review mask on, and a browser page with ~setTimeout~ patched. The driver's only guard is the stage limit, which did not fire here (next entry). Not ruled. Places a guard could sit: the driver's prompt asking that every wait written into a page carry a limit, or a per-call tool timeout in the consuming repo's MCP settings, if the server has one (not looked up).
 :END:
 
-* TODO [#B] phase-close: list the builder's own readings for the human at the gate :oneshot:
+* DONE [#B] phase-close: list the builder's own readings for the human at the gate :oneshot:
 :PROPERTIES:
 :CREATED:  [2026-11-21 Sat 09:41]
 :END:
 :LOGBOOK:
+- State "DONE"       from "TODO"       [2026-12-28 Mon 16:40]
+- Note taken on [2026-12-28 Mon 16:40] \\
+  Shipped in 0.11.4, inside phase-close step 3 rather than as a step of its own, since that step already reads every Plan note. The rulings go in the gate record under ~Builder's readings:~, whose format is in org-conventions. Added to the ruling: a gap a story filled counts as a reading, and a choice DESIGN hands to the implementer in so many words does not. No gate has been run with it yet.
 - Note taken on [2026-12-28 Mon 13:42] \\
   Review [2026-12-28 Mon] (the review's own disposition, not a human ruling): KEPT [#B] oneshot. Still open at 0.11.0. galileo's chains are read for this for the first time, and its Plan notes hold the same kind of call: "Spec gaps the builder filled, each consistent with the DESIGN text" (event-oos-trends Story 04), an end date of today refused "from a literal reading of" the design's words (event-stock-by-zip Story 03), and "Builder's choices (Left to the builder)" in four of that chain's stories. What gates do with them varies: event-health-by-zip's record names three "minor points" outside DESIGN, event-oos-trends' names one, and required-chores' named none. dotfiles' Batch 2 gate shows the cost of not collecting them: six deliberate behaviours were in no DESIGN edit and were found by three agents reading code.
 - Note taken on [2026-12-22 Tue 14:07] \\
@@ -107,11 +110,14 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
   Retro-born (dotfiles pr-home retro, Batch 1, consultant session). Untriaged: no priority or size tag until a groom. Human ruling: at the gate, phase-close lists every Plan LOGBOOK note where a story chose a reading of the design or departed from it, for the human to accept or reverse; a note in PLAN alone is not enough under the driver. Evidence: ten driver-run stories asked no human question, and their Plan notes hold at least four such calls (Story 08's alert click leaving the star, "a deliberate reading"; Story 09 holding "read-only tools" by prompt and permission mode rather than a tool list; Story 02's task note omitting the severity breakdown the DESIGN example shows; Story 05 not deduplicating a re-prep comment against an open thread). The gate record says "no divergences" and names none. All four were accepted at the retro. Smallest shape: one step in phase-close's reconciliation that collects them into the gate record under their own label, and a STOP for rulings before the verdict.
 :END:
 
-* TODO [#B] story-metrics: work after the gate is counted in the last story's row :oneshot:
+* DONE [#B] story-metrics: work after the gate is counted in the last story's row :oneshot:
 :PROPERTIES:
 :CREATED:  [2026-11-16 Mon 13:47]
 :END:
 :LOGBOOK:
+- State "DONE"       from "TODO"       [2026-12-28 Mon 16:40]
+- Note taken on [2026-12-28 Mon 16:40] \\
+  Shipped in 0.11.4. The cut is made in each session, at its first ~phase-close~ after its last ~story-closeout~, before the attribution and the window; a separate update-design session after a gate goes to no story. Not one cut for the whole batch: dotfiles' pr-prep-durable-handoff Batch 1 was gated twice with Story 10 in between. Both batches of that chain now print their frozen tables line for line.
 - Note taken on [2026-12-28 Mon 13:42] \\
   Review [2026-12-28 Mon] (the review's own disposition, not a human ruling): KEPT [#B] oneshot. Reproduced on a second chain, dotfiles' pr-prep-durable-handoff Batch 2: against the table frozen at the gate, Story 18's row reads Update-design 2 → 22 min and Out tokens 106.6k → 189.9k. The =outside any story= row moves too, which this trail has not shown before: 0 sessions and 1 commit become 2 sessions and 3 commits (44 min, 300.4k tokens, Δcode 3 → 642), and the batch's tokens go from 598.2k to 981.9k. The likely cause, not traced: the gate session, once given to Story 18, moves the end of the batch's window past the review that ran before it. So the cut at the first ~phase-close~ invocation has to come before the window is worked out as well as before the attribution.
 - Note taken on [2026-12-22 Tue 14:07] \\

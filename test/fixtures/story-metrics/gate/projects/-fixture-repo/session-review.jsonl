@@ -1,0 +1,2 @@
+{"type": "user", "timestamp": "2026-12-18T00:43:00.000Z", "cwd": "/fixture/repo", "message": {"role": "user", "content": "review the branch"}}
+{"type": "assistant", "timestamp": "2026-12-18T00:50:00.000Z", "cwd": "/fixture/repo", "message": {"role": "assistant", "model": "claude-opus-5-5", "usage": {"output_tokens": 3000}, "content": [{"type": "text", "text": "findings"}]}}

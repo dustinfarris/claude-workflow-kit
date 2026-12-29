@@ -1,0 +1,3 @@
+{"type": "user", "timestamp": "2026-12-23T10:30:00.000Z", "cwd": "/fixture/repo", "message": {"role": "user", "content": "<command-message>workflow-kit:phase-close</command-message>\n<command-name>/workflow-kit:phase-close</command-name>"}}
+{"type": "user", "timestamp": "2026-12-23T10:30:00.000Z", "cwd": "/fixture/repo", "isMeta": true, "message": {"role": "user", "content": [{"type": "text", "text": "Base directory for this skill: /fixture/plugins/workflow-kit/0.9.23/skills/phase-close\n\n# body"}]}}
+{"type": "assistant", "timestamp": "2026-12-23T10:36:00.000Z", "cwd": "/fixture/repo", "message": {"role": "assistant", "model": "claude-opus-5-5", "usage": {"output_tokens": 6000}, "content": [{"type": "text", "text": "found a bug"}]}}

@@ -1,0 +1,3 @@
+{"type": "user", "timestamp": "2026-12-19T09:00:00.000Z", "cwd": "/fixture/repo", "message": {"role": "user", "content": "<command-message>workflow-kit:update-design</command-message>\n<command-name>/workflow-kit:update-design</command-name>"}}
+{"type": "user", "timestamp": "2026-12-19T09:00:00.000Z", "cwd": "/fixture/repo", "isMeta": true, "message": {"role": "user", "content": [{"type": "text", "text": "Base directory for this skill: /fixture/plugins/workflow-kit/0.9.23/skills/update-design\n\n# body"}]}}
+{"type": "assistant", "timestamp": "2026-12-19T09:06:00.000Z", "cwd": "/fixture/repo", "message": {"role": "assistant", "model": "claude-opus-5-5", "usage": {"output_tokens": 2000}, "content": [{"type": "text", "text": "edited"}]}}

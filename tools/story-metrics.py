@@ -24,6 +24,13 @@ attributed to none of them; between the batch's first and last story session
 it goes to the outside-any-story row. Sessions that touch several stories are
 flagged in the Note column.
 
+A session's work from the gate on belongs to no story. The gate starts at the
+session's first phase-close invocation after its last story-closeout, so a story
+built and closed out in the session of a gate that stopped keeps its row. An
+update-design pass in a later session is likewise no story's when a gate ran
+this script between it and the last close-out. A gate that stopped, and was
+followed by another story of the batch, counts as outside any story.
+
 Commits are given to the session whose `git commit` call (its own or a
 subagent's) last preceded the commit's author time, within 15 minutes; merges
 are skipped, so each commit is counted once and a merge's whole-branch diff
@@ -61,6 +68,7 @@ GIT_COMMIT_RE = re.compile(r"\bgit\b(?:\s+-[cC]\s+\S+)*\s+commit\b")
 # the stem stops before any extension, so "story-16-x.org." is story-16-x
 STORY_RE = re.compile(r"stories/(story-(\d+[a-z]?)-[a-z][\w-]*)")
 OUTSIDE = "outside any story"
+GATE = "#gate"  # suffix of the session part that starts at its phase-close
 PHASE_SKILLS = {
     "superpowers:test-driven-development": "implement",
     "workflow-kit:story-closeout": "closeout",
@@ -260,6 +268,32 @@ def slash_skill(e):
         if hit:
             return hit.group(1)
     return None
+
+
+def invoked(e):
+    """Names of the skills this event invokes, by slash command or Skill call."""
+    sk = slash_skill(e)
+    return [sk] if sk else [tu.get("input", {}).get("skill") or "" for tu in tool_uses(e) if tu["name"] == "Skill"]
+
+
+def gate_index(events):
+    """Index of the event the session's gate starts at: its first phase-close
+    after its last story-closeout. None when it ran no such gate."""
+    at = None
+    for i, e in enumerate(events):
+        for name in invoked(e):
+            if phase_of(name) == "closeout":
+                at = None
+            elif name.split(":")[-1] == "phase-close" and at is None:
+                at = i
+    return at
+
+
+def metrics_runs(events):
+    """Times these events ran this script, which a gate does once it has written
+    its record."""
+    return [e["_t"] for e in events for tu in tool_uses(e)
+            if tu["name"] == "Bash" and "story-metrics.py" in tu.get("input", {}).get("command", "")]
 
 
 def phase_of(skill):
@@ -496,7 +530,7 @@ FOOTNOTE = (
     " a commit is the session's whose git commit call last preceded it. docs/ is excluded, and test/, tests/, spec/,"
     " *_test.*, *-test.*, *.test.* and test_*.py count as Δtest. The outside-any-story row holds the sessions that"
     " named no story and the commits no story's session made, between the batch's first and last story session; the"
-    " total includes it. Note lists other story files the sessions referenced — reads count, so it is not evidence of edits.")
+    " total includes it. A session's work from its phase-close on is in no story's row. Note lists other story files the sessions referenced — reads count, so it is not evidence of edits.")
 
 
 def main():
@@ -512,14 +546,26 @@ def main():
     needles = sorted(filter(None, (initiative_path(s) for s in args.stories)))
     sessions = find_sessions(args.projects_dir, args.repo, needles)
 
-    events_of = {}                 # session path -> events
-    owner = {}                     # session path -> story key, or None
+    # a session is split where its gate starts: the part before keeps the
+    # session's path as its key, the part from there on gets GATE appended
+    events_of = {}                 # session part -> events
+    owner = {}                     # session part -> story key, or None
+    gate_start = {}                # session path -> time its gate starts
+    gated = []                     # times a gate ran this script
     flagged = defaultdict(set)     # key -> other stories seen in the same session
     orphan_updates = []            # (start, path) of update-design-only sessions
     for path in sessions:
         events = load_session(path)
         if not events:
             continue
+        cut = gate_index(events)
+        if cut is not None:
+            gate_start[path] = events[cut]["_t"]
+            gated += metrics_runs(events[cut:])
+            events_of[path + GATE], owner[path + GATE] = events[cut:], None
+            events = events[:cut]
+            if not events:
+                continue
         events_of[path] = events
         prompt_refs, tool_refs = [], []
         phases_run = set()
@@ -527,12 +573,7 @@ def main():
             pr, tr = stories_in(e)
             prompt_refs += [k for k in pr if k not in prompt_refs]
             tool_refs += [k for k in tr if k not in tool_refs]
-            sk = slash_skill(e)
-            if sk and phase_of(sk):
-                phases_run.add(phase_of(sk))
-            for tu in tool_uses(e):
-                if tu["name"] == "Skill" and phase_of(tu.get("input", {}).get("skill")):
-                    phases_run.add(phase_of(tu.get("input", {}).get("skill")))
+            phases_run |= {phase_of(n) for n in invoked(e)} - {None}
         # a story-closeout run is about one story, so the story it reads is its
         # own; a TDD run that only read a story file (a whole-branch review
         # reading what it fixes) is not that story's work
@@ -555,13 +596,11 @@ def main():
         if k is None:
             continue
         for e in events_of[path]:
-            sk = slash_skill(e)
-            names = [sk] if sk else [tu.get("input", {}).get("skill") for tu in tool_uses(e) if tu["name"] == "Skill"]
-            if any(phase_of(n) == "closeout" for n in names):
+            if any(phase_of(n) == "closeout" for n in invoked(e)):
                 closeouts[k] = max(closeouts.get(k, e["_t"]), e["_t"])
     for start, path in orphan_updates:
         prior = [(t, k) for k, t in closeouts.items() if t <= start]
-        if prior:
+        if prior and not any(max(prior)[0] < g < start for g in gated):
             owner[path] = max(prior)[1]
             if args.list_sessions:
                 print(f"{'':8}  standalone update-design {start:%m-%d %H:%M} attributed to {owner[path]} (most recent close-out)")
@@ -577,7 +616,8 @@ def main():
 
     delta = None
     if span and not args.no_git:
-        calls = [(t, p) for p in events_of for t in commit_calls(p)]
+        calls = [(t, p + GATE if p in gate_start and t >= gate_start[p].timestamp() else p)
+                 for p in sessions for t in commit_calls(p)]
         delta = git_delta(args.repo, span, calls,
                           lambda p: owner[p] if owner.get(p) in keys else (OUTSIDE if owner.get(p) is None else None))
     verify = verify_command(args.repo)
@@ -614,7 +654,7 @@ def main():
         timelines[k] = row(short(k), k, paths, f"also read {', '.join(others)}" if others else "")
     commits = delta[OUTSIDE][2] if delta is not None and OUTSIDE in delta else 0
     if outside or commits:
-        n = len(outside)
+        n = len({p.removesuffix(GATE) for p in outside})
         note = f"{n} session{'s' if n != 1 else ''}" + (f", {commits} commit{'s' if commits != 1 else ''}" if delta is not None else "")
         tl = row(OUTSIDE, OUTSIDE, outside, note)
         tl += [(events_of[p][0]["_t"], f"session {os.path.basename(p)[:8]} starts") for p in outside]
