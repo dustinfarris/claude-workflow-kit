@@ -150,6 +150,17 @@ class OpenBatch(Base):
         self.assertEqual(batch.title, "Batch 1 — Weather indicator")
         self.assertEqual([s.path for s in batch.todo(INIT)], [S04, S05])
 
+    def test_insertion_note_closes_the_batch_only_on_the_batch_heading(self):
+        plan = rb.read(os.path.join(self.repo, INIT, "PLAN.org"))
+        note = ("\n:LOGBOOK:\n- Note taken on [2026-12-16 Wed 20:13] \\\\\n"
+                "  Inserted into this open batch before its gate.\n:END:")
+        story = next(l for l in plan.splitlines() if l.startswith("** TODO") and "story-05" in l)
+        batch = rb.open_batch(plan.replace(story, story + note))
+        self.assertEqual([s.path for s in batch.todo(INIT)], [S04, S05])
+        heading = "* Batch 1 — Weather indicator"
+        with self.assertRaises(rb.Refusal):
+            rb.open_batch(plan.replace(heading, heading + note, 1))
+
     def test_initiative_from_claude_local_md(self):
         self.assertEqual(rb.active_initiative(self.repo), INIT)
 

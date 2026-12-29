@@ -1,5 +1,19 @@
 #+title: Changelog — workflow-kit
 
+* 0.11.2 — [2026-12-28]
+
+A story inserted into an open batch no longer closes it, and the gate says what to do with a bug it finds. Applies at every weight class; no new ceremony.
+
+At the Batch 1 gate of dotfiles' pr-prep-durable-handoff (2026-12-16), phase-close found two places where the code did not do what DESIGN.org says. The human chose to fix them first, and Story 10 was inserted. user-stories asked for the insertion note on the batch heading, where org-conventions makes any LOGBOOK the gate record, so the batch read as closed: ~tools/run-batch.py~ refused it, and the re-run gate would have found no open batch. The session moved the note to Story 10's heading by hand (dotfiles ec5287d), and the batch read as open until its gate.
+
+- org-conventions, "Batches and gates": nothing but the gate record is logged on a batch heading; an insertion is recorded on the inserted story's own heading. That drawer may hold two notes, the insertion's and a later one from update-design, as Story 10's does. It is the one exception to the single-note rule, stated here so that the LOGBOOK format block stays word for word.
+- user-stories: the insertion note goes on each inserted story's heading. What it records is unchanged.
+- phase-close step 2: it handed an accidental divergence to the human and named no path for one that needs code. Three gates met that fork; one inserted a story and two deferred. Both are now named: stop with no gate record, insert the story and run the gate again from step 1, or file the bug in ~docs/backlog.org~ and name it in the gate record with the human's reason.
+
+Not taken: teaching the driver or the orientation to read what a note on the batch heading says. The drawer's presence is the marker, and that is what keeps orientation from guessing.
+
+Read through, dry, against dotfiles' PLAN.org for that chain, because bear-cub is not on this machine. ~test/hooks_test.sh~ gains four checks, all of which failed first, and the driver's tests gain a case that pins how it reads a note in each place. ~docs/backlog.org~ closes the entry.
+
 * 0.11.1 — [2026-12-28]
 
 Corrections from an audit of the kit's own prompt text for instructions that no longer match the kit. No new rule and no new ceremony; applies at every weight class.

@@ -251,6 +251,12 @@ check "skeptic-reviewer resolves the initiative directory" "$(grep -c 'initiativ
 check "skeptic-reviewer keeps the no-additions rule" "$(grep -c 'Do not suggest additions unless they fall under section 1' "$sk")" 1
 check "skeptic-reviewer keeps the say-Nothing rule" "$(grep -c 'If a section has no findings, say "Nothing."' "$sk")" 1
 check "the Advisory example cites its decision as a link" "$(grep -c 'adapter defaults\. Rationale: \[\[file:\.\./decisions\.org::#d24\]\[D24\]\]\.$' "$ROOT/skills/org-conventions/SKILL.md")" 1
+# A LOGBOOK on a batch heading closes the batch, so an insertion is noted on the
+# story, and the gate names a path for a divergence that needs code (0.11.2).
+check "org-conventions puts an insertion note on the story" "$(grep -c "recorded on that story's own heading, never on the batch heading" "$ROOT/skills/org-conventions/SKILL.md")" 1
+check "user-stories puts an insertion note on the story" "$(grep -c "LOGBOOK note on each inserted story's own heading" "$ROOT/skills/user-stories/SKILL.md")" 1
+check "user-stories asks for no note on the batch heading" "$(grep -c 'LOGBOOK note on the batch heading' "$ROOT/skills/user-stories/SKILL.md")" 0
+check "phase-close stops without a gate record for a fix" "$(grep -c 'stop here and write no gate record' "$ROOT/skills/phase-close/SKILL.md")" 1
 check "copy-in settings default model is sonnet" "$(jq -r '.model' "$ROOT/project-setup/copy-in-settings.json")" sonnet
 
 echo "== story-metrics script =="

@@ -43,6 +43,8 @@ PLAN.org organizes stories under batch headings. A batch is the unit of work tha
 
 Orientation is structural, not nominal: the gate record (a LOGBOOK entry on the batch heading, written by phase-close) doubles as the closed-marker. The open batch is the batch heading without a gate record. At most one batch is open at a time. A legacy PLAN with no batch headings is one open batch.
 
+A LOGBOOK on a batch heading is read as the gate record whatever it says, so nothing else is ever logged there. A story inserted into an open batch is recorded on that story's own heading, never on the batch heading. That heading is the one place a drawer may hold two notes: when update-design later has something to record for the story, its note goes in the same drawer, above the insertion note, which stays as written.
+
 The PRD may declare gate criteria (what must be verified at gates, e.g. on-device checks); the PLAN must carry the batch structure. A single-batch initiative satisfies this trivially and never thinks about phases.
 
 Gate record format: a standard single-note LOGBOOK drawer on the batch heading — timestamp, checks run, verdict, advisories withdrawn/promoted counts, and the design-system re-sync outcome. The re-sync outcome is present only when phase-close's re-sync step ran — the repo declares a `Design system:` line and a story in the batch passed the visual test — and reads as the human reported it: re-synced, or deferred with the human's reason. A gate record for a batch that skipped the step carries no re-sync field, and a re-sync the human did not report as run is never recorded as run.

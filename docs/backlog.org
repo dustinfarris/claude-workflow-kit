@@ -52,11 +52,14 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
   Retro-born (dotfiles rust-backends retro, Batch 2, consultant session). Untriaged: no priority or size tag until a groom. Proposed and not ruled in at 0.9.15, so parked here with its evidence. The proposal: a whole-branch review is a planned story before a switch or merge, not unplanned rework, and its fixes run as stories through story-closeout, so they get a verifier and a metrics row. Evidence: after all 25 stories closed, two whole-branch review rounds made 66 commits. The overnight round on 2026-12-08 (session ~446970a6~, 33 commits) executed a review plan; the 2026-12-09 round (~8eb46f38~, ~review-fixes.org~, 33 commits between 19:25 and 23:58) ran subagent-driven from a plan. Neither had a verifier or a type review. Three of the second round's findings were against the first round's exit 2 and ~gave up~ changes, and several commits fix a commit made an hour earlier. Neither round had a row until story-metrics 0.9.14 added the =outside any story= row. Open questions for a groom: the review story's Acceptance Criteria cannot list findings before the review runs, so its fixes arrive as inserted stories, and user-stories already requires the human's authorization for an insertion into an open batch; and Superpowers already owns code review, so the kit would own only the planning and the close-out.
 :END:
 
-* TODO [#B] phase-close: a story added before the gate logs its note on the batch heading, which closes the batch :oneshot:
+* DONE [#B] phase-close: a story added before the gate logs its note on the batch heading, which closes the batch :oneshot:
 :PROPERTIES:
 :CREATED:  [2026-12-16 Wed 20:21]
 :END:
 :LOGBOOK:
+- State "DONE"       from "TODO"       [2026-12-28 Mon 16:03]
+- Note taken on [2026-12-28 Mon 16:03] \\
+  Shipped in 0.11.2 as proposed: org-conventions puts the insertion note on the inserted story's heading, user-stories follows it, and phase-close step 2 names both paths for a divergence that needs code (insert a story and re-run the gate, or defer it). Added to the proposal: that heading's drawer may hold two notes, since update-design wrote a second one on dotfiles' Story 10. The driver is unchanged.
 - Note taken on [2026-12-28 Mon 13:42] \\
   Review [2026-12-28 Mon] (the review's own disposition, not a human ruling): KEPT [#B] oneshot, still first among [#B]. Reproduced against ~tools/run-batch.py~ at 0.11.0: a PLAN with one TODO story reads as open, and the same PLAN with an insertion note on its batch heading is refused with "no open batch: every batch heading in PLAN.org has a gate record". ~skills/user-stories/SKILL.md:113~ still asks for that note. A third gate met the fork phase-close names no path for: dotfiles' Batch 2 gate (2026-12-17) found one accidental divergence, a reap or claim release applied over an open heading, and deferred it by the human's ruling. So of three gates that found a bug, one added a story and two deferred.
 - Note taken on [2026-12-22 Tue 14:07] \\
