@@ -245,9 +245,14 @@ Say in one place that a link's path is rewritten for the file it lands in, and t
   The same batch had a second stall the table could not show at all: Story 04's implement turn spans 85 minutes of wall clock for 14 active, and 70.9 of the difference is one gap between an API request and the next event, in an unattended driver run. The Impl column is right to leave it out; whether the retro should name stalls as their own figure is open.
 :END:
 
-* TODO backlog format: convert dotfiles and galileo to the one format
+* DONE backlog format: convert dotfiles and galileo to the one format
 :PROPERTIES:
 :CREATED:  [2026-12-28 Mon 17:08]
+:END:
+:LOGBOOK:
+- State "DONE"       from "TODO"       [2026-12-29 Tue 08:07]
+- Note taken on [2026-12-29 Tue 08:07] \\
+  Done in both repos. dotfiles (b590396): 61 entries, its CLAUDE.md, and both capture templates, since ~-pb~, which writes to whichever repo it is run in, gave no date. galileo: 5 entries, edited in place and not committed, since its ~docs/~ is git-ignored; a ~-pb~ capture there commits nothing either. Converted dates have no time, because none was recorded. bear-cub's file is still unread, as it is not on this machine.
 :END:
 Split from "org-conventions: one heading format for docs/backlog.org in every repo", done in 0.11.5. dotfiles' ~docs/backlog.org~ uses =* [#A] [date] title=, its CLAUDE.md states that format, and its capture template in ~doom/config.el~ writes it; all three change together, with ~doom/config-test.el~. galileo's file uses =* [date] title= and is git-ignored. bear-cub's was not looked at. The work is in those repos, not here.
 
@@ -309,6 +314,8 @@ Split from "org-conventions: one heading format for docs/backlog.org in every re
 :CREATED:  [2026-11-21 Sat 09:41]
 :END:
 :LOGBOOK:
+- Note taken on [2026-12-29 Tue 08:01] \\
+  Nothing left to build, so 0.11.5, which did the other open oneshot entries, left this one out. The sentence shipped in 0.10.5 and is still in ~tools/run-batch.py~. What remains is the verdict, by the 2026-12-20 ruling: at the retro of the first driven batch whose stories remove or rename a name, keep the sentence or drop it. First candidate: bear-cub's streak-celebration (driven 2026-12-23), to be read on the machine that has it. Check whether any story removed or renamed a name, whether each such story's implement turn ran the search, and whether a verifier pass still returned prose about such a name. The oneshot tag describes the build, which is done; it does not mean this is ready to pull.
 - Note taken on [2026-12-28 Mon 13:42] \\
   Review [2026-12-28 Mon] (the review's own disposition, not a human ruling): KEPT [#C] oneshot, the trial still running. The sentence is in ~tools/run-batch.py~ at 0.11.0. bear-cub's streak-celebration was driven on 2026-12-23 and may be the batch that decides it, but bear-cub is not on this machine and its remote cannot be read from here. Whether its stories removed or renamed a name, and what its retro said, is the first thing to check on the machine that has it.
 - Note taken on [2026-12-22 Tue 14:07] \\
