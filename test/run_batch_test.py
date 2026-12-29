@@ -28,6 +28,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIX = os.path.join(ROOT, "test", "fixtures", "run-batch")
@@ -226,6 +227,10 @@ class OpenBatch(Base):
         self.assertIn("Never run git stash", rb.SYSTEM_PROMPT)
         self.assertIn("git worktree of HEAD", rb.SYSTEM_PROMPT)
 
+    def test_system_prompt_has_an_answer_ready_for_a_confirm_box(self):
+        self.assertIn("page.once('dialog'", rb.SYSTEM_PROMPT)
+        self.assertIn("browser_handle_dialog", rb.SYSTEM_PROMPT)
+
     def test_system_prompt_keeps_the_full_verify_run_to_the_end_of_implement(self):
         implement = next(l for l in rb.SYSTEM_PROMPT.splitlines() if l.startswith("- implement:"))
         self.assertIn("verify command green", implement)
@@ -387,6 +392,27 @@ class OpenBatch(Base):
         seen.clear()
         self.run_driver("--stage-timeout", "5")
         self.assertEqual(seen, [5 * 60])
+
+    def idle_limit_seen_by_a_turn(self, human):
+        """The idle limit a real child of rb.invoke finds in its environment."""
+        name = "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT"
+        with mock.patch.dict(os.environ):
+            os.environ.pop(name, None)
+            if human is not None:
+                os.environ[name] = human
+            rc, out, err = rb.invoke([sys.executable, "-c", f"import os; print(os.environ.get({name!r}), os.environ['HOME'])"], self.repo)
+        self.assertEqual(rc, 0, err)
+        limit, home = out.split()
+        self.assertEqual(home, self.home)  # the rest of the environment still reaches it
+        return limit
+
+    def test_a_silent_mcp_call_is_ended_after_five_minutes(self):
+        # two browser calls waited on a page with no limit and held their stage
+        # until something outside it stopped them (bear-cub, 0.11.3)
+        self.assertEqual(self.idle_limit_seen_by_a_turn(None), "300000")
+
+    def test_the_humans_own_idle_limit_wins(self):
+        self.assertEqual(self.idle_limit_seen_by_a_turn("0"), "0")
 
     def test_first_stage_names_its_session(self):
         s = self.stub([(None, reply("RESULT: blocked — x", "a"))])

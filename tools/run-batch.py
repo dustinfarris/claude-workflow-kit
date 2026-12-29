@@ -20,6 +20,9 @@ question, never retries a stop with another prompt, and sends "continue" once
 only for a connection lost mid-response. A stage with no result within
 --stage-timeout minutes (default 60) is killed and is a stop: in -p mode a
 step waiting on a permission prompt would otherwise hang without a word.
+Inside a stage, an MCP call that sends nothing for five minutes is ended by
+Claude Code and the turn goes on; a CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT you have
+set yourself (milliseconds, 0 for no limit) is used instead.
 Stopping the driver (Ctrl-C, SIGTERM, SIGHUP) stops the session in flight with
 it; kill -9 cannot be caught and leaves that session running.
 
@@ -80,6 +83,10 @@ PROMPTS = {
 CONTINUE = "continue"
 CLAUDE = ["claude"]
 STAGE_TIMEOUT_MIN = 60.0  # wall clock per stage; a -p step waiting on a permission prompt would otherwise hang
+# Claude Code ends an MCP call that has sent nothing for this long, and the turn
+# goes on with an error. Its own default is 30 minutes on a stdio server, which
+# Playwright's is; five is already its default on a network server.
+MCP_IDLE_VAR, MCP_IDLE_MS = "CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT", "300000"
 DONE_LINE = "RESULT: done"
 # The two shapes seen, both in interactive transcripts: "lost" (CLI, bear-cub
 # weather-indicator Story 02) and "closed" (desktop). No -p session on record
@@ -97,6 +104,8 @@ RESULT: blocked — <what the human must decide>
 Write RESULT: done only when the turn reached its expected outcome. When anything needs a human — a question, a ruling, a STOP, a failure you cannot fix inside the stage's own scope — do not guess and do not ask in the middle of the turn: stop, say what is needed, and end with RESULT: blocked. A blocked turn is the correct result whenever a person would otherwise have been asked. The script checks the files after each turn, so a turn that says done without its artifact is a stop anyway.
 
 Run subagents in the foreground: set run_in_background to false on every Agent call, so its report comes back as the call's result; a call that leaves it out runs in the background. If one runs in the background anyway, never wait on one by sleeping or by polling its output file: a loop that greps a subagent's transcript for its end has never matched, and ran its full ten minutes while the subagent finished in two. Instead end your message with no RESULT line, saying what you are waiting on; the subagent's report wakes this session and the turn goes on. That message is not the turn's final one, and if no report comes, the missing RESULT line stops the run where a person can see it.
+
+Before a browser step that can raise a confirm, alert or prompt box, have its answer ready: page.once('dialog', …) registered earlier in the same browser_run_code_unsafe script, or browser_handle_dialog as your next call. Either way the call that raised the box returns without the script's result, so read the page again afterwards.
 
 Expected outcome of each turn:
 - implement: the story's code and tests written test-first and the repo's verify command green. Load the superpowers:test-driven-development skill before your first edit and follow it for every change the story makes. A clause about how something looks (size, colour, shape, spacing, position) is proved by the review screenshot, not by a test of its CSS classes: name the screenshot for it when you report done. When the code is done and before the full verify run, search the repo for every name the story removed or renamed (a function, module, option, file or command) and bring the comments, docstrings, docs and CLAUDE.md that still describe the old behaviour into line. While you work, run only the tests the change touches — one test file, one test name, one package — and run the full verify command once, when the code is done; rerun it only after fixing what that run failed on. The close-out verifier runs it again first thing, so a full run between edits proves nothing the next one will not.
@@ -587,7 +596,7 @@ def invoke(argv, cwd, timeout=None, on_line=None):
     handing each stdout line to on_line as it arrives; raises StageTimeout after
     killing the session's whole process group, and kills it the same way when
     the driver itself is interrupted."""
-    p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+    p = subprocess.Popen(argv, cwd=cwd, env={MCP_IDLE_VAR: MCP_IDLE_MS, **os.environ}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, text=True, start_new_session=True)
     out, err = [], []
 

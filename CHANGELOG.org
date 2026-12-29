@@ -1,5 +1,20 @@
 #+title: Changelog — workflow-kit
 
+* 0.11.3 — [2026-12-28]
+
+A browser call that never returns no longer holds a driven stage. Applies at every weight class; no new ceremony.
+
+Twice in bear-cub a stage sat with no output behind one Playwright call: a page script that looped with no limit (2026-12-21, two and a half hours, the laptop asleep for part of it) and a call that probably waited on an unanswered confirm box (2026-12-23, ten and a half minutes). Something outside the stage ended each. Claude Code has a limit for a call that sends nothing, but on a stdio server, which Playwright's is, it defaults to 30 minutes.
+
+- ~tools/run-batch.py~ starts each turn with ~CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT~ at five minutes, already Claude Code's default for a network server, so only stdio servers change. A value the human has set wins, in the environment or in their Claude Code settings. It needs Claude Code 2.1.203 or later on a stdio server.
+- The driver's prompt says to have an answer ready before a step that can raise a confirm, alert or prompt box, and to read the page again afterwards, since the call that raised the box returns without its script's result.
+
+Tried first in headless sessions (Claude Code 2.1.356, the current Playwright server) with the limit at 20 seconds: an endless ~browser_evaluate~ and an endless ~browser_run_code_unsafe~ each ended with an error after about 30 seconds, so the check is coarse, and the next calls on the same page worked. An unanswered confirm box did not hang there: the call came back at once and named ~browser_handle_dialog~. So the second hang was not reproduced, and its cause stays unconfirmed; the limit covers it whatever it was. The five-minute value itself was not waited out.
+
+Not taken: a sentence asking that every wait written into a page script carry a limit. The idle limit covers a script whatever the turn writes.
+
+~docs/backlog.org~ closes the entry.
+
 * 0.11.2 — [2026-12-28]
 
 A story inserted into an open batch no longer closes it, and the gate says what to do with a bug it finds. Applies at every weight class; no new ceremony.
