@@ -194,6 +194,7 @@ class Story:
 class Batch:
     def __init__(self, title):
         self.title, self.stories, self.gated = title, [], False
+        self.unread = []  # headings that name a story file and are not one STORY_RE reads
 
     def todo(self, init):
         out = [s for s in self.stories if s.status == "TODO"]
@@ -203,7 +204,8 @@ class Batch:
 
 
 def batches(text):
-    """Top-level headings that carry stories, each with its gate state."""
+    """Top-level headings that carry stories, each with its gate state. The
+    Deferred section may name the story an entry came from, so it is no batch."""
     found, cur, in_body = [], None, False
     for line in text.splitlines():
         if line.startswith("* "):
@@ -214,10 +216,12 @@ def batches(text):
             m = STORY_RE.match(line)
             if cur is not None and m:
                 cur.stories.append(Story(m.group(1), m.group(2)))
+            elif cur is not None and "stories/" in line and not line.startswith("** DEFERRED "):
+                cur.unread.append(line)
         elif cur is not None and in_body and line.strip() == ":LOGBOOK:":
             # a LOGBOOK on the batch heading itself is the gate record
             cur.gated = True
-    return [b for b in found if b.stories]
+    return [b for b in found if b.stories or (b.unread and b.title != "Deferred")]
 
 
 def open_batch(text):
@@ -227,6 +231,10 @@ def open_batch(text):
     if len(ungated) > 1:
         raise Refusal("more than one batch without a gate record: " + "; ".join(b.title for b in ungated)
                       + ". At most one batch is open at a time; gate the earlier one first")
+    if ungated[0].unread:
+        raise Refusal("cannot read these story headings in PLAN.org, and would skip them: " + "; ".join(ungated[0].unread)
+                      + ". A story heading is ** TODO or ** DONE, then its [[file:stories/...][title]] link;"
+                      " mark one to be left out ** DEFERRED")
     return ungated[0]
 
 

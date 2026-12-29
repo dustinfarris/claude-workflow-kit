@@ -264,6 +264,30 @@ check "phase-close lists the builder's readings and STOPs for a ruling" "$(grep 
 check "phase-close passes a batch with no such note without a stop" "$(grep -c '^3\. .*When no note holds such a call, go on without stopping' "$pcs")" 1
 check "phase-close writes the rulings into the gate record" "$(grep -c "^7\. .*builder's readings from step 3" "$pcs")" 1
 check "org-conventions gate-record format names the builder's readings" "$(grep -c "^Gate record format:.*builder's readings" "$ROOT/skills/org-conventions/SKILL.md")" 1
+# A re-verify covers the items that failed, and skips the verify command when
+# only prose changed since a green run (0.11.5).
+sc="$ROOT/skills/story-closeout/SKILL.md"; sv="$ROOT/agents/story-verifier.md"
+check "story-closeout re-dispatches on the items the last pass found open" "$(grep -c '^2\. .*re-audits only those items' "$sc")" 1
+check "story-closeout says whether code or tests changed since the green run" "$(grep -c '^2\. .*whether anything but prose changed since the last green' "$sc")" 1
+check "story-closeout keeps an earlier pass's MET" "$(grep -c 'found met keeps that verdict' "$sc")" 1
+check "story-closeout still ends with its STOP" "$(grep -c '^STOP\. You are done when these instructions are complete\. Do not modify PLAN\.org or the DESIGN document' "$sc")" 1
+check "story-verifier skips the verify run only on prose after a green run" "$(grep -c 'Skip the run only when' "$sv")" 1
+# A copied link keeps working, repo-level lessons leave the chain, and the
+# backlog and decision log have one stated shape and lookup (0.11.5).
+oc="$ROOT/skills/org-conventions/SKILL.md"; ud="$ROOT/skills/update-design/SKILL.md"
+check "org-conventions rewrites a copied link's path" "$(grep -c '^- Citation form:.*from `stories/` it is `../../decisions.org`' "$oc")" 1
+check "user-stories points at the citation form for links" "$(grep -c "path is the one thing rewritten, per org-conventions' citation form" "$ROOT/skills/user-stories/SKILL.md")" 1
+check "update-design sends repo facts to learnings.org" "$(grep -c '^1\. .*goes to the repo-level `docs/learnings.org`' "$ud")" 1
+check "update-design's STOP names the files it may write" "$(grep -c '^STOP\. .*other than PLAN.org, DESIGN.org, the unimplemented stories, `docs/decisions.org` and `docs/learnings.org`\.$' "$ud")" 1
+check "org-conventions gives the backlog entry format" "$(grep -c '^\* TODO \[#B\] <title> :<tag>:$' "$oc")" 1
+check "create-prd points at the backlog entry format" "$(grep -c "org-conventions' Backlog entries section" "$ROOT/skills/create-prd/SKILL.md")" 1
+for f in skills/org-conventions/SKILL.md project-setup/CLAUDE.md.mvp project-setup/CLAUDE.md.workgrade; do
+  # run the command the file gives, on a log of two entries
+  cmd="$(grep -o "awk '/^\\\\\* /[^\`]*docs/decisions.org" "$ROOT/$f" | head -1)"
+  LD="$(mktemp -d)"; mkdir "$LD/docs"; printf '* D2 (x) — two\nbody two\n* D27 (x) — it\nbody it\n* D28 (x) — next\n' > "$LD/docs/decisions.org"
+  check "$f gives a command that prints one decision" "$(cd "$LD" && eval "${cmd:-false}")" "$(printf '* D27 (x) — it\nbody it')"
+  rm -rf "$LD"
+done
 check "copy-in settings default model is sonnet" "$(jq -r '.model' "$ROOT/project-setup/copy-in-settings.json")" sonnet
 
 echo "== story-metrics script =="
@@ -271,7 +295,7 @@ FIX="$ROOT/test/fixtures/story-metrics"
 OUT="$(python3 "$ROOT/tools/story-metrics.py" --repo /fixture/repo --projects-dir "$FIX/projects" --no-git story-01-widget 2>/dev/null)"
 check "story-metrics exits 0"        "$(python3 "$ROOT/tools/story-metrics.py" --repo /fixture/repo --projects-dir "$FIX/projects" --no-git story-01-widget >/dev/null 2>&1; echo $?)" 0
 check "story-metrics row present"    "$(echo "$OUT" | grep -c '^| story-01 ')" 1
-check "story-metrics phase minutes"  "$(echo "$OUT" | grep '^| story-01 ' | awk -F'|' '{gsub(/ /,"",$3); gsub(/ /,"",$4); gsub(/ /,"",$5); print $3"/"$4"/"$5}')" "5/3/3"
+check "story-metrics phase minutes"  "$(echo "$OUT" | grep '^| story-01 ' | awk -F'|' '{gsub(/ /,"",$3); gsub(/ /,"",$4); gsub(/ /,"",$5); print $3"/"$4"/"$5}')" "5/2/3"
 check "story-metrics test runs"      "$(echo "$OUT" | grep '^| story-01 ' | awk -F'|' '{gsub(/ /,"",$6); print $6}')" 2
 check "story-metrics verifier"       "$(echo "$OUT" | grep '^| story-01 ' | awk -F'|' '{gsub(/ /,"",$7); print $7}')" "1(2.0m)"
 check "story-metrics output tokens"  "$(echo "$OUT" | grep '^| story-01 ' | awk -F'|' '{gsub(/ /,"",$8); print $8}')" "5.0k"
@@ -296,11 +320,11 @@ sm_moved() { # sm_moved <new cwd> <repo> — story-01-widget's row, phase minute
   for f in "$SMTMP"/projects/*/*.jsonl; do sed -i.bak "s#\"cwd\": \"/fixture/repo\"#\"cwd\": \"$1\"#" "$f" && rm "$f.bak"; done
   python3 "$ROOT/tools/story-metrics.py" --repo "$2" --projects-dir "$SMTMP/projects" --no-git story-01-widget 2>/dev/null | grep '^| story-01 ' | awk -F'|' '{gsub(/ /,"",$3); gsub(/ /,"",$4); gsub(/ /,"",$5); print $3"/"$4"/"$5}'
 }
-check "story-metrics counts a removed claude --worktree session" "$(sm_moved /fixture/repo/.claude/worktrees/story-01 /fixture/repo)" "5/3/3"
-check "story-metrics does not count a sibling directory" "$(sm_moved /fixture/repo-other /fixture/repo | grep -c '5/3/3')" 0
+check "story-metrics counts a removed claude --worktree session" "$(sm_moved /fixture/repo/.claude/worktrees/story-01 /fixture/repo)" "5/2/3"
+check "story-metrics does not count a sibling directory" "$(sm_moved /fixture/repo-other /fixture/repo | grep -c '5/2/3')" 0
 git -c init.defaultBranch=main init -q "$SMTMP/main" && git -C "$SMTMP/main" -c core.hooksPath=/dev/null -c user.name=f -c user.email=f@example.invalid commit -q --allow-empty -m fixture && git -C "$SMTMP/main" worktree add -q "$SMTMP/wt" 2>/dev/null
 SMWT="$(cd "$SMTMP/wt" && pwd -P)"; SMMAIN="$(cd "$SMTMP/main" && pwd -P)"
-check "story-metrics counts a live worktree outside the repo" "$(sm_moved "$SMWT" "$SMMAIN")" "5/3/3"
+check "story-metrics counts a live worktree outside the repo" "$(sm_moved "$SMWT" "$SMMAIN")" "5/2/3"
 rm -rf "$SMTMP"
 # A batch run in a sibling worktree that was removed after the merge (dotfiles
 # rust-backends, batch 2). The worktree fixture's sessions ran in /fixture/wt,
@@ -316,7 +340,7 @@ check "story-metrics counts a removed sibling worktree whose sessions name the b
 check "story-metrics keeps lettered stories apart, in order" "$(echo "$WTOUT" | grep -o '^| story-29[a-c] ' | tr -d '| ' | tr '\n' ' ')" "story-29a story-29b story-29c "
 check "story-metrics does not match a removed directory naming a story outside its cwd" "$(echo "$WTOUT" | sm_col story-29c 8)" "0.3k"
 check "story-metrics counts cargo and make test runners, not build or lint" "$(echo "$WTOUT" | sm_col story-29a 6)" 2
-check "story-metrics Note never lists the row's own story" "$(echo "$WTOUT" | sm_col story-29a 11)" ""
+check "story-metrics Note never lists the row's own story" "$(echo "$WTOUT" | sm_col story-29a 13)" ""
 check "story-metrics leaves a TDD-only session that names no story out of the story's row" "$(echo "$WTOUT" | sm_col story-29a 8)" "1.0k"
 check "story-metrics gives that session an outside-any-story row" "$(echo "$WTOUT" | sm_col 'outside any story' 3)/$(echo "$WTOUT" | sm_col 'outside any story' 8)" "20/4.0k"
 check "story-metrics total includes the outside row" "$(echo "$WTOUT" | sm_col total 3)" 31
@@ -341,10 +365,20 @@ check "story-metrics gives a gate's update-design, and a later pass, to no story
 check "story-metrics gate does not stretch the batch over the review before it" "$(echo "$G18" | grep -c '^| outside any story ')" 0
 G20="$(sm_gate story-20-tail)"
 check "story-metrics stops a story's session at the gate it goes on to run" "$(echo "$G20" | sm_cells story-20)/$(echo "$G20" | sm_col story-20 6)" "4/4/3/0.5k/0"
-check "story-metrics keeps a story built in a stopped gate's session" "$(sm_gate story-21-first story-22-inserted | sm_cells story-22)" "10/4/0/1.0k"
+check "story-metrics keeps a story built in a stopped gate's session" "$(sm_gate story-21-first story-22-inserted | sm_cells story-22)" "9/4/0/1.0k"
 G24="$(sm_gate story-23-first story-24-inserted)"
 check "story-metrics keeps a story inserted after a stopped gate" "$(echo "$G24" | sm_cells story-24)" "4/4/3/0.5k"
-check "story-metrics counts a stopped gate as outside any story" "$(echo "$G24" | sm_cells 'outside any story')/$(echo "$G24" | sm_col 'outside any story' 11)" "6/0/0/6.0k/1 session"
+check "story-metrics counts a stopped gate as outside any story" "$(echo "$G24" | sm_cells 'outside any story')/$(echo "$G24" | sm_col 'outside any story' 13)" "6/0/0/6.0k/1 session"
+# A verifier's minutes leave out its stalls and name the share its test runs
+# took; waits on the human are their own column; a row says what it ran on. The
+# transcript's shape is dotfiles Story 07's (2026-12-11), its stall stretched
+# past the idle limit. The second dispatch has no transcript: wall clock.
+V31="$(python3 "$ROOT/tools/story-metrics.py" --repo /fixture/repo --projects-dir "$ROOT/test/fixtures/story-metrics/verifier/projects" --no-git docs/2026-12-10-demo/stories/story-31-watch.org 2>/dev/null)"
+check "story-metrics verifier minutes leave out a stall and name the test runs" "$(echo "$V31" | sm_col story-31 7)" "2(8.0m, 3.0m tests)"
+check "story-metrics total carries the test share" "$(echo "$V31" | sm_col total 7)" "2(8.0m, 3.0m tests)"
+check "story-metrics takes waits on the human out of the stage minutes" "$(echo "$V31" | sm_col story-31 3)/$(echo "$V31" | sm_col story-31 4)" "4/6"
+check "story-metrics counts waits on the human, over the idle limit too" "$(echo "$V31" | sm_col story-31 11)/$(echo "$V31" | sm_col total 11)" "37/37"
+check "story-metrics names what each stage ran on" "$(echo "$V31" | sm_col story-31 12)" "impl sonnet-5-5 medium; closeout sonnet-5-5 medium, opus-5-5 high"
 # Commit deltas against a real git repo whose commits carry the fixture's times:
 # each commit belongs to the session whose git commit call last preceded it
 # (a subagent's call counts for its parent), merges count for nobody, and a
@@ -373,7 +407,7 @@ check "story-metrics Δ leaves a merge out and reads test_*.py as test" "$(echo 
 check "story-metrics Δ nets deletions and gives unclaimed commits of the repo's user to the outside row" "$(echo "$GOUT" | sm_col 'outside any story' 9)/$(echo "$GOUT" | sm_col 'outside any story' 10)" "-19/6"
 check "story-metrics Δ total is the sum of the rows" "$(echo "$GOUT" | sm_col total 9)/$(echo "$GOUT" | sm_col total 10)" "-2/15"
 check "story-metrics counts the declared Verify command as a test run" "$(echo "$GOUT" | sm_col story-29a 6)" 3
-check "story-metrics outside row names its sessions and commits" "$(echo "$GOUT" | sm_col 'outside any story' 11)" "1 session, 2 commits"
+check "story-metrics outside row names its sessions and commits" "$(echo "$GOUT" | sm_col 'outside any story' 13)" "1 session, 2 commits"
 rm -rf "$SMG"
 
 echo "== run-batch driver =="

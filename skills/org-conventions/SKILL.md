@@ -27,7 +27,30 @@ Lessons live at the repo level, never inside an initiative directory: `docs/lear
 
 ## Set-aside ideas
 
-Ideas the PRD conversation sets aside are recorded at the repo level in `docs/backlog.org`, never inside an initiative directory: one dated heading per idea carrying the verdict, the reason in the human's words, and any lines parked in SKETCH.org. create-prd creates the file with a `#+title:` line if absent. An entry is reopened by starting a new PRD conversation from it.
+Ideas the PRD conversation sets aside are recorded at the repo level in `docs/backlog.org`, never inside an initiative directory: one entry per idea, in the format below, its body carrying the verdict, the reason in the human's words, and any lines parked in SKETCH.org. create-prd creates the file with a `#+title:` line if absent. An entry is reopened by starting a new PRD conversation from it.
+
+## Backlog entries
+
+Every entry in `docs/backlog.org`, whatever wrote it, has one shape, in every repo:
+
+```org
+* TODO [#B] <title> :<tag>:
+:PROPERTIES:
+:CREATED:  [2026-12-28 Mon 13:54]
+:END:
+:LOGBOOK:
+- Note taken on [2026-12-28 Mon 13:54] \\
+  <what was found, ruled or changed>
+:END:
+<what was seen, the files it touches, what would make it worth doing>
+```
+
+- The keyword is `TODO` while the entry is open, `DONE` when it is done, and `KILL` when it is dropped. The priority and the tag are left out until the entry is triaged; what the tags mean is the file's own preamble's to say.
+- `:CREATED:` is when it was written down. The drawer is there once there is something to log, newest note first, and holds as many notes as the entry has gathered.
+- Entries carry no ID. One entry refers to another by its quoted title, never by "above" or "below", which a re-sort makes wrong. A retitled entry's note keeps the old title, so a search still finds it.
+- `docs/completed.org` and `docs/wontdo.org` hold entries moved from the backlog and keep this shape.
+
+A file that predates this format keeps its old entries until someone converts them; new entries use it.
 
 ## Document chain & version control
 
@@ -139,9 +162,10 @@ Format: each entry is a heading in the shared log with a `:CUSTOM_ID:` (the lowe
 What was decided; compressed rationale; rejected alternative if one was live; what it settles (FR-x, PRD deferrals); → § pointers to where the body reflects it.
 ```
 
+- Lookup: an entry starts at its level-one heading. Print one with `awk '/^\* /{p=/^\* D27 /} p' docs/decisions.org` (here D27) rather than reading the whole log.
 - → § pointers target PRD or DESIGN sections only. Pre-chain working documents (the brainstorm spec) are never pointer targets: a rejected alternative that originated in the brainstorm is restated in words within the entry, never cited by spec section.
 - Once the log serves more than one chain, "settles" targets and → § pointers are chain-qualified with the initiative slug (e.g. "settles extras/SC-2", "→ extras/Key Behaviors") — bare "FR-13"/"§6" is ambiguous across initiatives.
-- Citation form: from a chain document, `[[file:../decisions.org::#d27][D27]]` (path relative to the citing file); within the shared log, `[[#d27][D27]]`. Historical list-format entries keep their bare `(Dx)` citations — the link convention applies from adoption forward, no retroactive conversion.
+- Citation form: from a chain document, `[[file:../decisions.org::#d27][D27]]` (path relative to the citing file, so from `stories/` it is `../../decisions.org`; text copied into a file in another directory has its link paths rewritten for that directory, which does not count as changing the text); within the shared log, `[[#d27][D27]]`. Historical list-format entries keep their bare `(Dx)` citations — the link convention applies from adoption forward, no retroactive conversion.
 
 Example — an entry, and an Advisory line citing it as a link:
 

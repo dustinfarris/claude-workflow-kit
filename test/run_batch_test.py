@@ -162,6 +162,30 @@ class OpenBatch(Base):
         with self.assertRaises(rb.Refusal):
             rb.open_batch(plan.replace(heading, heading + note, 1))
 
+    def test_story_heading_it_cannot_read_is_refused(self):
+        plan = rb.read(os.path.join(self.repo, INIT, "PLAN.org"))
+        story = next(l for l in plan.splitlines() if l.startswith("** TODO") and "story-05" in l)
+        for bad in (story.replace("** TODO", "** TODO [#A]"), story.replace("[[file:", "[file:"),
+                    story.replace("** TODO", "** NEXT")):
+            with self.assertRaises(rb.Refusal) as r:
+                rb.open_batch(plan.replace(story, bad))
+            self.assertIn(bad, str(r.exception))
+        # the batch's only story: without the check the batch itself disappears
+        with self.assertRaises(rb.Refusal) as r:
+            rb.open_batch("* Batch 1\n** TODO [file:stories/story-01-a.org][Story 01]]\n")
+        self.assertIn("story-01-a", str(r.exception))
+
+    def test_deferred_and_gated_headings_are_not_refused(self):
+        plan = rb.read(os.path.join(self.repo, INIT, "PLAN.org"))
+        story = next(l for l in plan.splitlines() if l.startswith("** TODO") and "story-05" in l)
+        batch = rb.open_batch(plan.replace(story, story.replace("** TODO", "** DEFERRED")))
+        self.assertEqual([s.path for s in batch.todo(INIT)], [S04])
+        swept = plan + "\n** From [[file:stories/story-04-shows-weather-flag.org][Story 04]]: a second flag\n"
+        self.assertEqual(len(rb.open_batch(swept).todo(INIT)), 2)
+        gated = ("* Batch 0\n:LOGBOOK:\n- Note taken on [2026-10-07 Wed 09:00] \\\\\n  Gate.\n:END:\n"
+                 "** NEXT [[file:stories/story-00-old.org][Story 00]]\n\n")
+        self.assertEqual(len(rb.open_batch(gated + plan).todo(INIT)), 2)
+
     def test_initiative_from_claude_local_md(self):
         self.assertEqual(rb.active_initiative(self.repo), INIT)
 

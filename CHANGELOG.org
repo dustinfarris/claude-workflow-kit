@@ -1,5 +1,34 @@
 #+title: Changelog — workflow-kit
 
+* 0.11.5 — [2026-12-29]
+
+The rest of the backlog's oneshot entries: a cheaper re-verify, a retro table that separates audit from test runs and waiting, a driver that refuses what it cannot read, and three document rules. Applies at every weight class; no new ceremony.
+
+A second verifier pass audited every item again and ran the whole verify command, even when the fix was a comment. In dotfiles' pr-home four of seven second passes followed prose fixes only, and test runs took about 100 of the batch's 112 verifier minutes.
+
+- story-closeout: a re-verify covers the items the last pass did not find met, and an item already found met keeps its verdict. The dispatch says whether anything but prose changed since the last green run, and the session runs the lint itself after a prose fix. Every change still takes a verifier pass before anything is ticked.
+- story-verifier: skips the verify command only on that word, after checking it against the changed files; when in doubt it runs.
+
+~tools/story-metrics.py~ gave a verifier's wall time as its minutes, and counted short waits on the human as close-out work.
+
+- The Verifier cell reads each dispatch's own transcript, leaves out idle gaps and names the share spent on tests: =3(8.6m, 4.5m tests)=. A dispatch with no transcript on the machine keeps its wall time.
+- Two new columns: Human wait min, which the stage minutes no longer include, and Ran on, the model and effort of each stage. Frozen tables in a ~retro.org~ stay as they are, and a table printed now for an old batch can show fewer stage minutes.
+
+~tools/run-batch.py~ dropped a story whose heading it could not read, and could then report that no story was left.
+
+- It refuses, naming the heading, when one under the open batch mentions ~stories/~ and is not a TODO or DONE link. A heading marked DEFERRED and the Deferred section are exempt.
+
+Of 335 decision links in the story files of three repos, 130 pointed at a file that is not there, because an excerpt copied from DESIGN.org kept its relative path. Lessons about a repo stayed in the PLAN that met them, and three repos had three backlog formats.
+
+- org-conventions: a copied link's path is rewritten for the file it lands in, which does not count as changing the text; user-stories points at it. The wording is the human's approval, since both passages are protected.
+- org-conventions, Backlog entries: one format for ~docs/backlog.org~ in every repo, this repo's by the human's ruling. create-prd, phase-close and backlog-review point at it. Existing files are not converted.
+- update-design step 1 sends a fact about the repo to ~docs/learnings.org~, and its STOP line names the files it may write, as the human approved.
+- org-conventions and both CLAUDE.md templates give a command that prints one decision. Every subagent type checked is handed CLAUDE.md except Explore and Plan, so those two do not see it.
+
+Not taken: re-auditing items whose evidence a fix touched but which had passed. The human's ruling is the failed items only.
+
+Checked on dotfiles' pr-prep-durable-handoff Batch 2, where the test share comes to 39.4 of 79.5 verifier minutes against 38.5 worked out by hand at its retro. No PLAN.org in dotfiles, galileo or this repo is refused by the new check. No close-out or update-design has been run with the new text yet, and bear-cub is not on this machine for a read-through. The verifier fixture has the shape of a real transcript with its stall stretched past ten minutes, because the one with a longer stall is gone.
+
 * 0.11.4 — [2026-12-28]
 
 The gate puts the stories' own readings of the design to the human, and story-metrics stops counting work after the gate in a story's row. Applies at every weight class; a batch whose Plan notes hold no such call meets no new stop.

@@ -31,6 +31,13 @@ update-design pass in a later session is likewise no story's when a gate ran
 this script between it and the last close-out. A gate that stopped, and was
 followed by another story of the batch, counts as outside any story.
 
+Minutes leave out waits on the human, which have their own column: from a
+session's last output to the human's next prompt, and from a question dialog to
+its answer. A wait counts there whole, a night included. Verifier minutes are
+read from each dispatch's own transcript, without its idle gaps, and name the
+share spent running tests; a dispatch with no transcript on this machine counts
+its wall time and no test share.
+
 Commits are given to the session whose `git commit` call (its own or a
 subagent's) last preceded the commit's author time, within 15 minutes; merges
 are skipped, so each commit is counted once and a merge's whole-branch diff
@@ -296,6 +303,83 @@ def metrics_runs(events):
             if tu["name"] == "Bash" and "story-metrics.py" in tu.get("input", {}).get("command", "")]
 
 
+def is_prompt(e):
+    """True for a message the human (or the batch driver) sent, not a tool
+    result, a notification, or text the harness put in."""
+    if e["type"] != "user" or e.get("isMeta"):
+        return False
+    c = (e.get("message") or {}).get("content")
+    if isinstance(c, list):
+        if any(isinstance(b, dict) and b.get("type") == "tool_result" for b in c):
+            return False
+        c = next((b.get("text", "") for b in c if isinstance(b, dict) and b.get("type") == "text"), "")
+    return isinstance(c, str) and not c.startswith(
+        ("<task-notification>", "<local-command-", "<system-reminder>", "[Request interrupted", "Base directory for this skill:"))
+
+
+def mark_waits(events):
+    """Mark one session's waits on the human: each event inside a wait gets
+    _wait, the wait's start, and the event that ends it _waited, its seconds.
+    Done per session, since a row's events mix sessions that may overlap."""
+    last = None   # index of the session's last output
+    asked = {}    # AskUserQuestion id -> index of the call
+    for i, e in enumerate(events):
+        start = None
+        if is_prompt(e):
+            start = last
+        elif e["type"] == "user" and isinstance((e.get("message") or {}).get("content"), list):
+            for b in e["message"]["content"]:
+                if isinstance(b, dict) and b.get("tool_use_id") in asked:
+                    start = asked.pop(b["tool_use_id"])
+        if start is not None:
+            t0 = events[start]["_t"]
+            e["_waited"] = max(0, (e["_t"] - t0).total_seconds())
+            for x in events[start + 1:i + 1]:
+                x["_wait"] = t0
+        for tu in tool_uses(e):
+            if tu["name"] == "AskUserQuestion":
+                asked[tu["id"]] = i
+        if e["type"] in ("assistant", "user"):
+            last = i
+
+
+def is_test_run(cmd, verify):
+    return bool(TEST_RE.search(cmd) or (verify and verify in " ".join(cmd.split())))
+
+
+def verifier_times(path, verify):
+    """{dispatch's tool_use id: (minutes in ms, test-run ms)} from the
+    transcripts of a session's subagents. An idle gap is left out unless a tool
+    call was running through it."""
+    times = {}
+    for meta in glob.glob(os.path.join(glob.escape(path[:-len(".jsonl")]), "subagents", "*.meta.json")):
+        try:
+            with open(meta) as f:
+                tid = json.load(f).get("toolUseId")
+            events = load_session(meta[:-len(".meta.json")] + ".jsonl")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if not tid or not events:
+            continue
+        active = tests = 0.0
+        running = {}  # tool_use id -> is a test run
+        prev = events[0]["_t"]
+        for e in sorted(events, key=lambda e: e["_t"]):
+            gap = (e["_t"] - prev).total_seconds()
+            if gap < IDLE_GAP or running:
+                active += gap
+                tests += gap if any(running.values()) else 0
+            prev = e["_t"]
+            for tu in tool_uses(e):
+                running[tu["id"]] = tu["name"] == "Bash" and is_test_run(tu.get("input", {}).get("command", ""), verify)
+            content = (e.get("message") or {}).get("content")
+            for b in content if e["type"] == "user" and isinstance(content, list) else []:
+                if isinstance(b, dict) and b.get("type") == "tool_result":
+                    running.pop(b.get("tool_use_id"), None)
+        times[tid] = (active * 1000, tests * 1000)
+    return times
+
+
 def phase_of(skill):
     return PHASE_SKILLS.get(skill) or PHASE_SKILLS.get((skill or "").split(":")[-1])
 
@@ -309,14 +393,17 @@ def tool_uses(e):
             yield c
 
 
-def analyse(events, verify=None):
-    """Return metrics and timeline for one story from its (sorted) events."""
+def analyse(events, verify=None, audits=None):
+    """Return metrics and timeline for one story from its (sorted) events.
+    audits maps a dispatch to its verifier_times."""
     phase = "implement"
     starts = {}
     active = defaultdict(float)
     out_tokens = 0
     tests = 0
-    verifier = {"count": 0, "ms": 0}
+    verifier = {"count": 0, "ms": 0, "tests": 0}
+    human = 0.0
+    models = defaultdict(list)  # phase -> "model effort" of its replies, in order
     pending = {}  # tool_use id -> (description, dispatch time), for completions
     timeline = []
     prev_t = None
@@ -355,12 +442,17 @@ def analyse(events, verify=None):
                 timeline.append((t, f"question: {q[:100]}"))
             elif name == "Bash":
                 cmd = inp.get("command", "")
-                if TEST_RE.search(cmd) or (verify and verify in " ".join(cmd.split())):
+                if is_test_run(cmd, verify):
                     tests += 1
                 if "git commit" in cmd:
                     timeline.append((t, "commit"))
         if e["type"] == "assistant":
             out_tokens += (m.get("usage") or {}).get("output_tokens", 0) or 0
+            model = m.get("model") or ""
+            if model and model != "<synthetic>":
+                ran = f"{model.split('claude-')[-1]} {e.get('effort') or ''}".strip()
+                if ran not in models[phase]:
+                    models[phase].append(ran)
         def finish(tid, ms):
             if tid not in pending:
                 return  # a repeat notification for a dispatch already completed
@@ -368,7 +460,9 @@ def analyse(events, verify=None):
             if ms is None:
                 ms = int((t - t0).total_seconds() * 1000)  # wall time since dispatch
             if "verif" in desc.lower():
+                ms, tests_ms = (audits or {}).get(tid, (ms, 0))
                 verifier["ms"] += ms
+                verifier["tests"] += tests_ms
             timeline.append((t, f"done ({ms/60000:.1f} min): {desc}"))
 
         def notified(c):
@@ -407,15 +501,36 @@ def analyse(events, verify=None):
         if prev_t is not None:
             gap = (t - prev_t).total_seconds()
             if 0 <= gap < IDLE_GAP:
-                active[phase] += gap
+                # the part of the gap that was a wait on the human is not work
+                waited = (t - max(prev_t, e["_wait"])).total_seconds() if "_wait" in e else 0
+                active[phase] += gap - waited
+        human += e.get("_waited", 0)
         prev_t = t
     return {
         "active": {p: active[p] / 60 for p in PHASES},
         "tests": tests,
         "verifier": verifier,
         "out_tokens": out_tokens,
+        "human": human / 60,
+        "ran_on": ran_on(models),
         "timeline": timeline,
     }
+
+
+def ran_on(models):
+    """What the stages ran on, one entry when every stage agrees."""
+    label = {"implement": "impl"}
+    each = [(label.get(p, p), ", ".join(models[p])) for p in PHASES if models.get(p)]
+    groups = {}  # what ran -> the stages it ran, in stage order
+    for p, m in each:
+        groups.setdefault(m, []).append(p)
+    if len(groups) == 1:
+        return each[0][1]
+    return "; ".join(f"{', '.join(ps)} {m}" for m, ps in groups.items())
+
+
+def fmt_verifier(count, ms, tests):
+    return f"{count:.0f}({ms/60000:.1f}m" + (f", {tests/60000:.1f}m tests)" if tests else ")")
 
 
 TEST_DIRS = {"test", "tests", "spec", "__tests__"}
@@ -524,8 +639,10 @@ def find_sessions(projects_dir, repo, needles):
 
 
 FOOTNOTE = (
-    "Minutes are active time (idle gaps over 10 min excluded). Test runs count the repo's declared Verify command and common"
-    " test runners in the sessions' own Bash calls, not a verifier's. Verifier is dispatch count (total minutes)."
+    "Minutes are active time (idle gaps over 10 min and waits on the human excluded). Test runs count the repo's declared Verify command and common"
+    " test runners in the sessions' own Bash calls, not a verifier's. Verifier is dispatch count (total minutes, and how many of them were test runs), idle gaps excluded where the"
+    " verifier's own transcript is on this machine. Human wait is from a session's last output or question to the human's reply,"
+    " nights included. Ran on is the model and effort of the sessions' own replies, per stage where stages differ; the commit turn counts as update-design."
     " Δ is net lines (added minus deleted) in the non-merge commits the row's sessions made, each commit counted once:"
     " a commit is the session's whose git commit call last preceded it. docs/ is excluded, and test/, tests/, spec/,"
     " *_test.*, *-test.*, *.test.* and test_*.py count as Δtest. The outside-any-story row holds the sessions that"
@@ -558,6 +675,7 @@ def main():
         events = load_session(path)
         if not events:
             continue
+        mark_waits(events)
         cut = gate_index(events)
         if cut is not None:
             gate_start[path] = events[cut]["_t"]
@@ -628,17 +746,23 @@ def main():
 
     def row(label, k, paths, note):
         events = sorted((e for p in paths for e in events_of[p]), key=lambda e: e["_t"])
-        r = analyse(events, verify)
+        audits = {}
+        for p in {p.removesuffix(GATE) for p in paths}:
+            audits.update(verifier_times(p, verify))
+        r = analyse(events, verify, audits)
         code, test = (delta[k][0], delta[k][1]) if delta is not None else ("-", "-")
         v = r["verifier"]
         rows.append(
             f"| {label} | {r['active']['implement']:.0f} | {r['active']['closeout']:.0f} | {r['active']['update-design']:.0f}"
-            f" | {r['tests']} | {v['count']}({v['ms']/60000:.1f}m) | {fmt_k(r['out_tokens'])} | {code} | {test} | {note} |")
+            f" | {r['tests']} | {fmt_verifier(v['count'], v['ms'], v['tests'])} | {fmt_k(r['out_tokens'])} | {code} | {test}"
+            f" | {r['human']:.0f} | {r['ran_on']} | {note} |")
         for p in PHASES:
             totals[p] += r["active"][p]
         totals["tests"] += r["tests"]
         totals["vcount"] += v["count"]
         totals["vms"] += v["ms"]
+        totals["vtests"] += v["tests"]
+        totals["human"] += r["human"]
         totals["tok"] += r["out_tokens"]
         if delta is not None:
             totals["code"] += code
@@ -648,7 +772,7 @@ def main():
     for k in keys:
         paths = [p for p in batch if owner[p] == k]
         if not paths:
-            rows.append(f"| {short(k)} | - | - | - | - | - | - | - | - | no transcript on this machine |")
+            rows.append(f"| {short(k)} | - | - | - | - | - | - | - | - | - | - | no transcript on this machine |")
             continue
         others = sorted({short(o) for o in flagged[k]}, key=story_order)
         timelines[k] = row(short(k), k, paths, f"also read {', '.join(others)}" if others else "")
@@ -660,13 +784,13 @@ def main():
         tl += [(events_of[p][0]["_t"], f"session {os.path.basename(p)[:8]} starts") for p in outside]
         timelines[OUTSIDE] = sorted(tl, key=lambda x: x[0])
 
-    print("| Story | Impl min | Closeout min | Update-design min | Test runs | Verifier | Out tokens | Δcode | Δtest | Note |")
-    print("|-------+----------+--------------+-------------------+-----------+----------+------------+-------+-------+------|")
+    print("| Story | Impl min | Closeout min | Update-design min | Test runs | Verifier | Out tokens | Δcode | Δtest | Human wait min | Ran on | Note |")
+    print("|-------+----------+--------------+-------------------+-----------+----------+------------+-------+-------+----------------+--------+------|")
     for r in rows:
         print(r)
     print(f"| total | {totals['implement']:.0f} | {totals['closeout']:.0f} | {totals['update-design']:.0f} | {totals['tests']:.0f}"
-          f" | {totals['vcount']:.0f}({totals['vms']/60000:.1f}m) | {fmt_k(totals['tok'])}"
-          f" | {'-' if delta is None else int(totals['code'])} | {'-' if delta is None else int(totals['test'])} | |")
+          f" | {fmt_verifier(totals['vcount'], totals['vms'], totals['vtests'])} | {fmt_k(totals['tok'])}"
+          f" | {'-' if delta is None else int(totals['code'])} | {'-' if delta is None else int(totals['test'])} | {totals['human']:.0f} | | |")
     print()
     print(FOOTNOTE)
     print()

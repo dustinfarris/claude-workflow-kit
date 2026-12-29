@@ -102,7 +102,7 @@ The Design excerpt section contains the verbatim relevant content from DESIGN.or
 
 - For test stories (shape tests, coverage tests, seeded fixtures): copy the assertion shape, helper definitions, fixture file contents, and the verification criteria.
 
-Scope each excerpt tightly to what the story implements. If a story covers two adjacent design subsections, include both. Do not include unrelated parts of the same workstream. Do not modify the design's prose during extraction; if something looks wrong, flag it but copy the existing version.
+Scope each excerpt tightly to what the story implements. If a story covers two adjacent design subsections, include both. Do not include unrelated parts of the same workstream. Do not modify the design's prose during extraction; if something looks wrong, flag it but copy the existing version. A relative link's path is the one thing rewritten, per org-conventions' citation form.
 
 ## Emit the plan
 
