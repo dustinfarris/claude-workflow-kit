@@ -222,6 +222,7 @@ for pair in \
   "skills/phase-close/SKILL.md=opus" \
   "skills/claude-design-prompt/SKILL.md=opus" \
   "skills/backlog-review/SKILL.md=opus" \
+  "skills/backlog-entry/SKILL.md=opus" \
   "agents/story-verifier.md=opus" \
   "agents/skeptic-reviewer.md=opus"; do
   rel="${pair%%=*}"; want="${pair##*=}"
@@ -238,6 +239,16 @@ check "effort pin skills/backlog-review/SKILL.md is high" "$(sed -n '2,/^---$/p'
 check "backlog-review drops only what evidence settles" "$(grep -c 'Drop an entry on your own only when evidence settles it' "$br")" 1
 check "backlog-review never reverses a human ruling alone" "$(grep -c 'would reverse a ruling the human made' "$br")" 1
 check "backlog-review ends with a STOP" "$(grep -c '^STOP\. ' "$br")" 1
+# backlog-entry runs unattended too, where no session sets an effort, and its
+# text result is read by a program (0.12.0).
+be="$ROOT/skills/backlog-entry/SKILL.md"
+check "effort pin skills/backlog-entry/SKILL.md is medium" "$(sed -n '2,/^---$/p' "$be" | sed -n 's/^effort: *//p')" medium
+check "backlog-entry never asks the human" "$(grep -c 'Never ask the human anything' "$be")" 1
+check "backlog-entry changes nothing but the backlog" "$(grep -c 'the backlog is the one thing this skill changes' "$be")" 1
+check "backlog-entry leaves priority and size to triage" "$(grep -c 'No priority and no size tag' "$be")" 1
+check "backlog-entry's text result opens with NEW or NOTE" "$(grep -c '^   - `NEW`\|^   - `NOTE <title>`' "$be")" 2
+check "backlog-entry ends with a STOP" "$(grep -c '^STOP\. ' "$be")" 1
+check "backlog-review points at backlog-entry for one entry" "$(sed -n 's/^description: //p' "$br" | grep -c 'Not for adding one entry (use backlog-entry)')" 1
 # The verifier and close-out read a ruled run the same way, and the verifier
 # never stashes the tree it audits (0.10.6, bear-cub standing-at-a-glance Batch 2).
 check "story-verifier audits the report of a ruled run" "$(grep -c 'audit the report rather than repeating the run' "$ROOT/agents/story-verifier.md")" 1

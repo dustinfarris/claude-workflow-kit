@@ -1,5 +1,19 @@
 #+title: Changelog — workflow-kit
 
+* 0.12.0 — [2026-12-30]
+
+A new skill, =/workflow-kit:backlog-entry=, writes one line up as a backlog entry. Applies at every weight class; it runs only when called for and no other stage depends on it.
+
+An entry a review can act on took a session in which the human talked it through, so small things went unrecorded or went in as a bare title. Leaving bare titles for backlog-review to write up was rejected, because the context of the moment is gone by then.
+
+- backlog-entry: looks into the line with any source at hand, never asks anything, and records what was seen, the files it touches, "Act only if" and what it could not settle. An open entry on the same thing gets a dated note instead; a finished or dropped one is named by its title in a new entry. It gives no priority and no size, and it does not commit.
+- The entry quotes the line as given. Nobody reads the entry before it goes in, so this is how a misreading can be caught later.
+- =--text= returns the result and touches no file, for an unattended caller such as the one dotfiles plans. The first line is =NEW=, or =NOTE= and the title of the open entry; the org text follows.
+- Pinned to =model: opus= and =effort: medium=: the entry goes in unread, but unlike backlog-review the skill removes nothing.
+- backlog-review's description points at it for adding one entry.
+
+Run headless on seven lines: five in clones of this repo (a new entry written to the file, twice, and as text, a note for an open entry, a new entry naming a dropped one) and one each in dotfiles and galileo as text. Each took under a minute and cost $0.33 to $0.60. After the first four, the skill was told to keep the body short and to list only open questions whose answer would change whether or how to act. MCP servers were off in these runs, so a lookup in Jira or notes has not been seen. bear-cub is not on this machine for a read-through.
+
 * 0.11.6 — [2026-12-30]
 
 Every backlog has the same two size tags, and a review puts one on every open entry. Applies at every weight class; no new ceremony.

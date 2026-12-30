@@ -1,6 +1,6 @@
 ---
 name: backlog-review
-description: Review docs/backlog.org end to end — check every entry against the code and the record, correct what has gone stale, move out what is done or no longer relevant, then re-prioritize and sort what is left. Use whenever the user asks to review, groom, triage, clean up, validate, re-prioritize or sort the backlog, even when they only say "let's do backlog review". Not for adding one entry, and not for starting work on one.
+description: Review docs/backlog.org end to end — check every entry against the code and the record, correct what has gone stale, move out what is done or no longer relevant, then re-prioritize and sort what is left. Use whenever the user asks to review, groom, triage, clean up, validate, re-prioritize or sort the backlog, even when they only say "let's do backlog review". Not for adding one entry (use backlog-entry), and not for starting work on one.
 model: opus
 effort: high
 ---

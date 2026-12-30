@@ -56,27 +56,36 @@ Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipp
   Retro-born (dotfiles rust-backends retro, Batch 2, consultant session). Untriaged: no priority or size tag until a groom. Proposed and not ruled in at 0.9.15, so parked here with its evidence. The proposal: a whole-branch review is a planned story before a switch or merge, not unplanned rework, and its fixes run as stories through story-closeout, so they get a verifier and a metrics row. Evidence: after all 25 stories closed, two whole-branch review rounds made 66 commits. The overnight round on 2026-12-08 (session ~446970a6~, 33 commits) executed a review plan; the 2026-12-09 round (~8eb46f38~, ~review-fixes.org~, 33 commits between 19:25 and 23:58) ran subagent-driven from a plan. Neither had a verifier or a type review. Three of the second round's findings were against the first round's exit 2 and ~gave up~ changes, and several commits fix a commit made an hour earlier. Neither round had a row until story-metrics 0.9.14 added the =outside any story= row. Open questions for a groom: the review story's Acceptance Criteria cannot list findings before the review runs, so its fixes arrive as inserted stories, and user-stories already requires the human's authorization for an insertion into an open batch; and Superpowers already owns code review, so the kit would own only the planning and the close-out.
 :END:
 
-* TODO [#B] backlog-entry: a skill that writes one line up as a backlog entry :oneshot:
+* DONE [#B] backlog-entry: a skill that writes one line up as a backlog entry :oneshot:
 :PROPERTIES:
 :CREATED:  [2026-12-30 Wed 11:46]
 :END:
 :LOGBOOK:
+- State "DONE"       from "TODO"       [2026-12-30 Wed 12:55]
+- Note taken on [2026-12-30 Wed 12:55] \\
+  Shipped in 0.12.0. The two open questions, settled by the session that built it and not by a human ruling: ~model: opus~ with ~effort: medium~; and with ~--text~ the first line of the result is =NEW=, or =NOTE= and the open entry's title, with the org text after it. The entry also quotes the line as given, which was not in the list below. dotfiles' half no longer waits on this one.
+- Note taken on [2026-12-30 Wed 12:33] \\
+  PRD conversation held. Human ruling: bounded, no chain; build it from this entry. Four of the five open questions are answered and the body now carries the answers. The skill is needed: small things are lost as often because no session is open as because asking derails the one that is, and backlog-review writing up bare titles later would lose the context of the moment. The investigation may use any source, not the repository alone. A duplicate becomes a note on the open entry. By hand it writes the entry without showing it first. Considered and rejected by the human: a rule keeping private material out of the entry.
 - Note taken on [2026-12-30 Wed 11:55] \\
   Review [2026-12-30 Wed] (the review's own disposition, not a human ruling): TRIAGED [#B] oneshot, captured today. Its condition is met: sessions opened in dotfiles to talk an entry through were found on this machine on 2026-12-22 ("Two backlog items") and 2026-12-29 ("Add to the backlog a way to capture backlog items"). Checked: no skill does this, backlog-review's description excludes adding one entry, and the entry in ~docs/wontdo.org~ declines a different tool. dotfiles' half, "Capture a backlog entry as one line and let Claude write it up in the background", is [#B] promote there and waits on this one. Sized oneshot because it is one skill file with its pins, and backlog-review was built the same way with no chain; the open questions are the human's to answer at the start of that session, the first of them before anything is written.
 :END:
 An entry that a later review can act on says what was seen, which files it touches and "Act only if". Today that takes a session in which the human talks it through, so small things go unrecorded or go in as a bare title. No skill covers it: org-conventions gives the format, and backlog-review says it is not for adding one entry.
 
-Wanted: a skill that takes one line, with optional context (a file, a region), investigates the repository read-only, and gives back an entry in org-conventions' format with what it could not settle listed as open questions. No priority and no size tag, since those wait for triage. It works in every repo and is useful by hand, with no background job.
+Wanted: a skill that takes one line, with optional context (a file, a region), looks into it, and gives back an entry in org-conventions' format. No priority and no size tag, since those wait for triage. It works in every repo and is useful by hand, with no background job. What was settled:
 
-Split from dotfiles' "Capture a backlog entry as one line and let Claude write it up in the background", which would run this skill unattended and waits on it. So it should be able to return the entry as text without touching the file, and must not depend on asking the human anything.
+- It never asks the human anything, by hand or unattended.
+- The entry says what was seen, which files it touches and "Act only if". It separates what was checked from what was not, and lists what it could not settle as open questions, because an unattended entry goes in unread until the next review.
+- By hand, it writes the entry into ~docs/backlog.org~ and says in a line or two what it recorded, with no approval step. An unattended caller can have the same result as text, with no file touched.
+- The investigation may read anything available: the code, git history, GitHub, Jira, notes, any MCP or plugin. It goes as far as the entry needs for context and clarity and no further; it does not solve the problem or design the fix. It only reads: the backlog is the one thing it changes. A source it cannot reach is named in the entry as not checked.
+- When an open entry covers the same thing, that entry gets a dated LOGBOOK note with what was seen this time. When the match was declined or finished (~docs/wontdo.org~, ~docs/completed.org~), it writes a new entry that names the old one by its quoted title. When the match is unclear, it writes a new entry.
+- It does not start work on the entry. The capture, the job, the landing and the failures stay in the dotfiles entry.
 
-Open questions:
+Split from dotfiles' "Capture a backlog entry as one line and let Claude write it up in the background", which would run this skill unattended and waits on it.
 
-- Whether a skill is needed at all. backlog-review could write up bare entries as it validates them, which adds no skill, but loses the context of the moment and waits for the next review.
-- How far the investigation goes. Reading the code and ~git log~ is the floor; may it read notes, GitHub or Jira when the line names a PR or a ticket?
-- Duplicates. May it answer with a LOGBOOK note for an open entry, or a pointer to one in ~docs/wontdo.org~, or must it always write a new entry that names the related one by its quoted title?
-- By hand, whether it writes the entry into ~docs/backlog.org~ itself or shows it first.
+Open questions, both for the session that builds it:
+
 - Its model and effort pins.
+- How the text result tells an unattended caller whether it is a new entry or a note for an existing one, and which one.
 
 Not the tool declined in "tools: read and edit entries in the chain's org files" (~docs/wontdo.org~): that one was about the mechanics of lookups and edits, which sessions already get right. This is about entries that are never written, or that cost an attended session.
 
