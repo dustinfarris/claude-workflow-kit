@@ -27,14 +27,14 @@ Lessons live at the repo level, never inside an initiative directory: `docs/lear
 
 ## Set-aside ideas
 
-Ideas the PRD conversation sets aside are recorded at the repo level in `docs/backlog.org`, never inside an initiative directory: one entry per idea, in the format below, its body carrying the verdict, the reason in the human's words, and any lines parked in SKETCH.org. create-prd creates the file with a `#+title:` line if absent. An entry is reopened by starting a new PRD conversation from it.
+Ideas the PRD conversation sets aside are recorded at the repo level in `docs/backlog.org`, never inside an initiative directory: one entry per idea, in the format below, its body carrying the verdict, the reason in the human's words, and any lines parked in SKETCH.org. create-prd creates the file with a `#+title:` line and the `#+TAGS:` line if absent. An entry is reopened by starting a new PRD conversation from it.
 
 ## Backlog entries
 
 Every entry in `docs/backlog.org`, whatever wrote it, has one shape, in every repo:
 
 ```org
-* TODO [#B] <title> :<tag>:
+* TODO [#B] <title> :<size>:
 :PROPERTIES:
 :CREATED:  [2026-12-28 Mon 13:54]
 :END:
@@ -45,12 +45,18 @@ Every entry in `docs/backlog.org`, whatever wrote it, has one shape, in every re
 <what was seen, the files it touches, what would make it worth doing>
 ```
 
-- The keyword is `TODO` while the entry is open, `DONE` when it is done, and `KILL` when it is dropped. The priority and the tag are left out until the entry is triaged; what the tags mean is the file's own preamble's to say.
+- The keyword is `TODO` while the entry is open, `DONE` when it is done, and `KILL` when it is dropped. The priority and the size tag are left out until the entry is triaged, at a backlog review or when it is pulled.
+- The size tag is one of two, in every repo: `oneshot` is work for one session from a single prompt, however small, and `promote` is a candidate for an initiative of its own, starting with a PRD. A triaged entry carries exactly one of them. The file declares them under its title with the `#+TAGS:` line shown after this list. Any other tag a repo uses is its preamble's to explain, and never stands in for a size.
 - `:CREATED:` is when it was written down. The drawer is there once there is something to log, newest note first, and holds as many notes as the entry has gathered.
 - Entries carry no ID. One entry refers to another by its quoted title, never by "above" or "below", which a re-sort makes wrong. A retitled entry's note keeps the old title, so a search still finds it.
 - `docs/completed.org` and `docs/wontdo.org` hold entries moved from the backlog and keep this shape.
 
-A file that predates this format keeps its old entries until someone converts them; new entries use it.
+```org
+#+title: Backlog
+#+TAGS: oneshot(o) promote(p)
+```
+
+A file that predates this format keeps its old entries until someone converts them; new entries use it. Size tags are the exception: a backlog review puts them on every open entry, old ones included.
 
 ## Document chain & version control
 

@@ -1,5 +1,18 @@
 #+title: Changelog — workflow-kit
 
+* 0.11.6 — [2026-12-30]
+
+Every backlog has the same two size tags, and a review puts one on every open entry. Applies at every weight class; no new ceremony.
+
+backlog-review gave an entry a size only when the file already used size tags, so a backlog that started without them never got any: galileo's has none. What the tags meant was left to each file, and this repo had a third, hand, which dotfiles did not.
+
+- org-conventions, Backlog entries: =oneshot= and =promote= are defined there, in dotfiles' wording, with the ~#+TAGS:~ line that declares them. A new capture still carries neither until it is triaged.
+- backlog-review: every entry that stays leaves with exactly one of the two, added, corrected or replacing an older tag, and the preamble's declaration is brought into line.
+- create-prd writes the ~#+TAGS:~ line when it creates the file.
+- hand is retired, since =oneshot= covers work however small. The one open entry that had it here is retagged; ~docs/completed.org~ keeps its old tags.
+
+Untagged open entries, here and in other repos, get their size at the next review.
+
 * 0.11.5 — [2026-12-29]
 
 The rest of the backlog's oneshot entries: a cheaper re-verify, a retro table that separates audit from test runs and waiting, a driver that refuses what it cannot read, and three document rules. Applies at every weight class; no new ceremony.

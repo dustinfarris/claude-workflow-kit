@@ -279,7 +279,11 @@ check "org-conventions rewrites a copied link's path" "$(grep -c '^- Citation fo
 check "user-stories points at the citation form for links" "$(grep -c "path is the one thing rewritten, per org-conventions' citation form" "$ROOT/skills/user-stories/SKILL.md")" 1
 check "update-design sends repo facts to learnings.org" "$(grep -c '^1\. .*goes to the repo-level `docs/learnings.org`' "$ud")" 1
 check "update-design's STOP names the files it may write" "$(grep -c '^STOP\. .*other than PLAN.org, DESIGN.org, the unimplemented stories, `docs/decisions.org` and `docs/learnings.org`\.$' "$ud")" 1
-check "org-conventions gives the backlog entry format" "$(grep -c '^\* TODO \[#B\] <title> :<tag>:$' "$oc")" 1
+check "org-conventions gives the backlog entry format" "$(grep -c '^\* TODO \[#B\] <title> :<size>:$' "$oc")" 1
+# Two size tags in every repo, and the review puts one on every open entry (0.11.6).
+check "org-conventions declares the two size tags" "$(grep -c '^#+TAGS: oneshot(o) promote(p)$' "$oc")" 1
+check "backlog-review upserts the size tag" "$(grep -c 'Every entry leaves the review with exactly one size tag' "$br")" 1
+check "backlog-review does not make size tags conditional" "$(grep -c 'if the file uses them' "$br")" 0
 check "create-prd points at the backlog entry format" "$(grep -c "org-conventions' Backlog entries section" "$ROOT/skills/create-prd/SKILL.md")" 1
 for f in skills/org-conventions/SKILL.md project-setup/CLAUDE.md.mvp project-setup/CLAUDE.md.workgrade; do
   # run the command the file gives, on a log of two entries

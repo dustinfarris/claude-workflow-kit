@@ -1,10 +1,10 @@
 #+title: Backlog
 #+startup: showall
-#+TAGS: oneshot(o) hand(h) promote(p)
+#+TAGS: oneshot(o) promote(p)
 
 Repo-level backlog, cumulative across initiatives. Items land here from PLAN Deferred sections at the batch gate, from ad-hoc discovery (org-capture or mid-session), and from work surfaced out of scope during execution. Items leave by being done, claimed by an initiative, or deliberately dropped. Rule [2026-10-10 Sat]: DONE entries do not stay here and are not pruned — at each backlog review, move every DONE entry to docs/completed.org (heading, properties, and full capture/triage/done trail intact), so this file only ever holds open work. KILL entries likewise move to docs/wontdo.org with their full trail, where they still fence off relitigation.
 
-Size tags: oneshot (compiled single-session prompt), hand (inert edit, no session), promote (candidate for initiative-scale work). Untagged means untriaged — sizing happens at review or pull time, not capture time.
+Size tags: ~oneshot~ is work for one session from a single prompt, however small, and ~promote~ is a candidate for an initiative of its own, starting with a PRD. Untagged means untriaged — sizing happens at review or pull time, not capture time.
 
 * [2026-07-13 Mon]
 Reviewed [2026-12-28 Mon 13:42]: eighth review, at 0.11.0, six days after the seventh. Dispositions are the review's own except where a note says human ruling. Kit source has not changed since the seventh, so the new evidence is from the consuming repos on this machine: dotfiles, with the Batch 2 retro and gate the last review could not read, and galileo, which the last two did not have. bear-cub is not here, so its streak-celebration batch (driven 2026-12-23) is unread, and five entries that wait on a driven batch or a UI initiative may already have their answer there: stale prose, the verifier's probe, the first dispatch, Claude Design, and the "no" criteria. No DONE entry and no KILL. One untriaged capture triaged [#C]; the broken decision links it had found are split off as a new entry. The hung browser call raised to [#B] on its second occurrence. governance-file reconciliation is sized and ready, its third appearance found in galileo. The too-large story's condition is met by two dotfiles batches the last review missed. Reproduced: the insertion note that closes a batch, the story heading the driver drops, and story-metrics' drift after the gate, on a second chain. Order: by priority; within [#C], entries that can be built now, then entries waiting on a condition. Two questions were put to the human after the walk, and those rulings are the human's: the captured script for the chain's org files shrinks to a refusal in the driver, and the too-large story waits on a new condition, a continuation shown to have cost something.
@@ -256,11 +256,13 @@ Say in one place that a link's path is rewritten for the file it lands in, and t
 :END:
 Split from "org-conventions: one heading format for docs/backlog.org in every repo", done in 0.11.5. dotfiles' ~docs/backlog.org~ uses =* [#A] [date] title=, its CLAUDE.md states that format, and its capture template in ~doom/config.el~ writes it; all three change together, with ~doom/config-test.el~. galileo's file uses =* [date] title= and is git-ignored. bear-cub's was not looked at. The work is in those repos, not here.
 
-* TODO [#C] run-batch: the comment on the stage limit says wall clock, which is wrong on a machine that sleeps :hand:
+* TODO [#C] run-batch: the comment on the stage limit says wall clock, which is wrong on a machine that sleeps :oneshot:
 :PROPERTIES:
 :CREATED:  [2026-12-22 Tue 14:11]
 :END:
 :LOGBOOK:
+- Note taken on [2026-12-29 Tue 18:16] \\
+  Retagged from hand to oneshot: 0.11.6 leaves two size tags, and oneshot covers work however small.
 - Note taken on [2026-12-28 Mon 13:42] \\
   Review [2026-12-28 Mon] (the review's own disposition, not a human ruling): KEPT [#C] hand, body corrected. The phrase is in two places, the comment (~tools/run-batch.py:82~) and the ~--stage-timeout~ help text (~:818~, "wall-clock limit for one stage"); the docstring does not use it. Python's monotonic clock on macOS is ~mach_absolute_time()~, which stops while the machine sleeps, so the correction is right. Can ride with the browser-call entry, which edits the same file.
 - Note taken on [2026-12-22 Tue 14:11] \\
