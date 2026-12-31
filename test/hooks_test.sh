@@ -275,6 +275,11 @@ check "phase-close lists the builder's readings and STOPs for a ruling" "$(grep 
 check "phase-close passes a batch with no such note without a stop" "$(grep -c '^3\. .*When no note holds such a call, go on without stopping' "$pcs")" 1
 check "phase-close writes the rulings into the gate record" "$(grep -c "^7\. .*builder's readings from step 3" "$pcs")" 1
 check "org-conventions gate-record format names the builder's readings" "$(grep -c "^Gate record format:.*builder's readings" "$ROOT/skills/org-conventions/SKILL.md")" 1
+# A batch went live with no review of the whole of it, and nothing said so (0.12.1).
+check "phase-close says when no whole-branch review is found, before any Rollout step" "$(grep -c '^1\. .*Before presenting any manual check or Rollout step, .*no whole-branch review was found' "$pcs")" 1
+check "phase-close reminds without running the review or holding the gate" "$(grep -c '^1\. .*do not run it, wait for an answer or hold the gate for it' "$pcs")" 1
+check "phase-close repeats the reminder in its report" "$(grep -c '^9\. .*no whole-branch review was found' "$pcs")" 1
+check "org-conventions gate-record format carries the missing review" "$(grep -c '^Gate record format:.*no whole-branch review was found' "$ROOT/skills/org-conventions/SKILL.md")" 1
 # A re-verify covers the items that failed, and skips the verify command when
 # only prose changed since a green run (0.11.5).
 sc="$ROOT/skills/story-closeout/SKILL.md"; sv="$ROOT/agents/story-verifier.md"

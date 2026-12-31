@@ -1,5 +1,18 @@
 #+title: Changelog — workflow-kit
 
+* 0.12.1 — [2026-12-31]
+
+The gate says when no review of the whole batch was found. Applies at every weight class: it is a sentence, and it never holds the gate.
+
+dotfiles' pr-prep-durable-handoff Batch 1 passed its gate at 20:55 with the Rollout deferred, and was live by 21:18. No code review of the whole batch had run, and nothing said so. The review the next morning found a path that could post a reply twice, by then in the live binary.
+
+- phase-close step 1 looks for a review that covers every story's commits together, before it presents a manual check or a Rollout step, and tells the human when it finds none. The human decides; the skill does not run a review or wait for one.
+- The gate record carries the sentence, so a Rollout deferred past the gate still meets it, and the closing report repeats it.
+
+The step's new part was run headless on two dotfiles commits, read-only: Batch 1 as it stood at its gate, and Batch 2 after its review. bear-cub is not on this machine for a read-through, and no whole gate has run with this yet.
+
+Rejected in the PRD conversation: requiring a finished review, and requiring its fixes to pass a verifier, before a batch goes live. Review fixes that land outside a story are still unverified; that is known and accepted.
+
 * 0.12.0 — [2026-12-30]
 
 A new skill, =/workflow-kit:backlog-entry=, writes one line up as a backlog entry. Applies at every weight class; it runs only when called for and no other stage depends on it.

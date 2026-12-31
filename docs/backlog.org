@@ -27,11 +27,14 @@ Groomed [2026-07-22 Wed 21:20]: second manual groom (spec shakedown for the back
 
 Groomed [2026-07-13 Mon 22:53]: six DONE entries pruned per ruling — all shipped in 0.5.0 (commit 2969141), each verified against the kit source at groom time; full entry text remains in this file's git history at d0599f2 and in CHANGELOG.org. Dispositions below carry their evidence in per-entry LOGBOOK notes.
 
-* TODO [#A] user-stories / phase-close: plan the whole-branch review before a switch or merge :promote:
+* DONE [#A] user-stories / phase-close: plan the whole-branch review before a switch or merge :oneshot:
 :PROPERTIES:
 :CREATED:  [2026-12-10 Thu 20:50]
 :END:
 :LOGBOOK:
+- State "DONE"       from "TODO"       [2026-12-31 Thu 12:15]
+- Note taken on [2026-12-31 Thu 12:15] \\
+  PRD conversation held. Human ruling: bounded, no chain; retagged from promote to oneshot. The pain that leads is defects going live, and a reminder is enough. Shipped in 0.12.1: phase-close says when it finds no whole-branch review, before any Rollout step, in the gate record and in its report. Offered and not taken: requiring a finished review before a batch goes live, and requiring its fixes to pass a verifier as well. So planning the review as a story, closing out its fixes, a review per story and replacing the story-verifier are all out. Fixes that land outside a story, as in ~73d7ca9~ and the rust-backends rounds, stay unverified by choice; reopen only on new evidence, such as a batch that went live with a defect after the reminder was given, or a review fix that broke something live.
 - Note taken on [2026-12-30 Wed 11:55] \\
   Review [2026-12-30 Wed] (the review's own disposition, not a human ruling): KEPT [#A], promote. The next step is unchanged and still not taken: no ~create-prd~ run on this machine since the one of 2026-12-20 that stopped at its first question, and no design doc. Two releases since the last review bear on the design. 0.11.2 settles one obstacle this trail names: a fix story can be inserted into the open batch without closing it, and phase-close step 2 names that path for a divergence that needs code. 0.11.4 has the gate put the calls the stories logged in the PLAN to the human, which would catch a deliberate divergence that was logged and still not one that no note records. Neither plans the review nor closes out its fixes.
 - Note taken on [2026-12-28 Mon 13:42] \\
